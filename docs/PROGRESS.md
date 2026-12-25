@@ -249,3 +249,26 @@ wymusić); dołączanie tylko przed startem.
 - Testy: 264/264 (Core 44, Geo 62, Tracking 29, Sync 27, HideAndSeek 31, Tag 71); build Androida bez ostrzeżeń.
 
 **Do zrobienia przy wdrożeniu:** przebudować kontener serwera (`docker compose up -d --build`) — protokół 3.
+
+## ✅ Tag — pościg na żywo (2026-12-25)
+
+Zlecenie użytkownika: zasady jak najbliższe znanemu formatowi, bez cudzych nazw, tekstów i grafiki; stare zasady
+usunąć. Uzasadnienia: [DECISIONS.md](DECISIONS.md), sekcja „Tag — pościg na żywo”.
+
+**Działa:** stała kolejność uciekania, pozycja na żywo, bilety za minuty z rozkładu, weto na każdej karcie, zakłócenia do
+przyjęcia lub odrzucenia, kiosk z czterema wsparciami, przerwa nocna, strefy wygranej na mapie, zestawy „Miasto” i
+„Wyprawa”, nowa talia (22 wyzwania, 10 zakłóceń, pl/en), animacje, cel oszczędzania. Zapisane gry zamyka migracja
+`tag.v3-rules`. Protokół 4 (API serwera bez zmian).
+
+**Zweryfikowano na emulatorze** (Android 16, serwer uruchomiony z kodu, dwa boty na bibliotece Tag): pełna gra od dołączenia
+do wygranej przez dotarcie; karty wykonane i zawetowane, podwójna stawka, bilet kupiony i bilet odrzucony przed nocą,
+lornetka w obie strony, tunel i czerwone światło widziane przez goniącego, dwa złapania z rotacją, przerwa nocna (pozycje
+nie wychodziły), powrót do gry po ponownym uruchomieniu aplikacji, wyniki, kreator z oboma zestawami.
+
+**Niesprawdzone na urządzeniu:** przyjęcie zakłócenia, koniec po czasie, wymuszone złapanie i korekta monet z ekranu, migracja
+prawdziwej starej bazy, telefony fizyczne, iOS (logikę większości pokrywają testy).
+
+- Testy: 287/287 (Core 44, Geo 62, Tracking 29, Sync 27, HideAndSeek 31, Tag 94).
+
+**Do zrobienia przy wdrożeniu:** przebudować kontener serwera (`docker compose up -d --build`, protokół 4) i zaktualizować
+aplikację na wszystkich telefonach.

@@ -195,7 +195,7 @@ public sealed partial class ActiveSessionViewModel : ObservableObject
             ? $"{state} · {string.Format(UiStrings.OnlinePlayersFormat, peers.Count(p => p.IsConnected), peers.Count)}"
             : state;
         CodeText = string.Format(UiStrings.OnlineCodeFormat, link.Code);
-        SharingText = DescribeSharing(_online.Sharing);
+        SharingText = SharingNow();
         RefreshPlayers();
     }
 
@@ -210,6 +210,8 @@ public sealed partial class ActiveSessionViewModel : ObservableObject
                 Id: p.DeviceId.ToString()))
             .ToList();
     }
+
+    private string SharingNow() => _online.IsSharingPaused ? UiStrings.OnlineSharingPaused : DescribeSharing(_online.Sharing);
 
     private static string DescribeSharing(LocationShareInfo sharing)
     {
@@ -272,6 +274,12 @@ public sealed partial class ActiveSessionViewModel : ObservableObject
         {
             var elapsed = _clock.UtcNow - session.CreatedAt;
             ElapsedText = elapsed < TimeSpan.Zero ? "00:00:00" : elapsed.ToString(@"hh\:mm\:ss");
+        }
+
+        // A pause starts and ends with the clock, not with a message.
+        if (IsOnlineGame)
+        {
+            SharingText = SharingNow();
         }
 
         // Player labels show the age of the position ("3 min ago").

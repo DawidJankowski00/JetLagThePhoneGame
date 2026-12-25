@@ -86,7 +86,7 @@ public class DestinationTests
         var random = new Random(2);
         for (var i = 0; i < 200; i++)
         {
-            var point = TagTestData.At(random.Next(-1000, 9000), random.Next(-2000, 5000));
+            var point = TagTestData.At(random.Next(0, 8000), random.Next(-1000, 4000)); // inside the drawn circle
             var at = GeometryFactories.Wgs84.CreatePoint(new NetTopologySuite.Geometries.Coordinate(point.Longitude, point.Latitude));
             var nearest = players.OrderBy(p => p.Destination!.Location.DistanceTo(point)).ToList();
             if (nearest[1].Destination!.Location.DistanceTo(point) - nearest[0].Destination!.Location.DistanceTo(point) < 20)

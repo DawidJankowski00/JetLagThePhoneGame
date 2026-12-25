@@ -109,6 +109,10 @@ public sealed class OnlineSessionCoordinator
 
     public LocationShareInfo Sharing => _sharing;
 
+    /// <summary>The local role is visible to others, but the game pauses sending right now (see IGameModule.IsLocationShared).</summary>
+    public bool IsSharingPaused =>
+        _sharing.IsShared && _session is { } session && _module is { } module && !module.IsLocationShared(session, DateTimeOffset.UtcNow);
+
     public IReadOnlyList<RemotePlayer> Players
     {
         get

@@ -113,6 +113,7 @@ Druga drużyna wybiera na ekranie startowym „Dołącz do gry online” i wpisu
   <data name="OnlineShareCodeText" xml:space="preserve"><value>Dołącz do mojej gry {0} w Transit Games. Kod gry: {1}</value></data>
   <data name="OnlineSharingFormat" xml:space="preserve"><value>📍 Twoją pozycję widzą: {0} · {1}</value></data>
   <data name="OnlineSharingLastFormat" xml:space="preserve"><value>{0} · ostatnio {1:HH:mm}</value></data>
+  <data name="OnlineSharingPaused" xml:space="preserve"><value>🔒 Twoja pozycja nie jest teraz wysyłana</value></data>
   <data name="OnlineSharingPrivate" xml:space="preserve"><value>🔒 Twoja pozycja nie jest udostępniana innym drużynom</value></data>
   <data name="RecordingIndicator" xml:space="preserve"><value>● GPS</value></data>
   <data name="RestartRequired" xml:space="preserve"><value>Zmiana języka zostanie zastosowana po ponownym uruchomieniu aplikacji.</value></data>

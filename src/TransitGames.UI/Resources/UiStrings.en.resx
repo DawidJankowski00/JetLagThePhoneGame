@@ -113,6 +113,7 @@ The other team taps “Join an online game” on the start screen and enters thi
   <data name="OnlineShareCodeText" xml:space="preserve"><value>Join my {0} game in Transit Games. Game code: {1}</value></data>
   <data name="OnlineSharingFormat" xml:space="preserve"><value>📍 Your position is visible to: {0} · {1}</value></data>
   <data name="OnlineSharingLastFormat" xml:space="preserve"><value>{0} · last {1:HH:mm}</value></data>
+  <data name="OnlineSharingPaused" xml:space="preserve"><value>🔒 Your position is not being sent right now</value></data>
   <data name="OnlineSharingPrivate" xml:space="preserve"><value>🔒 Your position is not shared with other teams</value></data>
   <data name="RecordingIndicator" xml:space="preserve"><value>● GPS</value></data>
   <data name="RestartRequired" xml:space="preserve"><value>The language change applies after restarting the app.</value></data>
