@@ -3,6 +3,8 @@ using NetTopologySuite.Geometries;
 using TransitGames.Core.Games;
 using TransitGames.Core.Geography;
 using TransitGames.Core.Sync;
+using TransitGames.Games.Tag.Coins;
+using TransitGames.Games.Tag.PowerUps;
 using TransitGames.Games.Tag.Sync;
 using TransitGames.Geo.Projection;
 
@@ -17,17 +19,20 @@ internal static class TagTestData
     /// <summary>A small deck whose cards the tests draw by id.</summary>
     public const string DeckJson = """
         { "cards": [
-          { "id": "ch-timed", "type": "challenge", "reward": 5, "timeLimitMinutes": 10, "title": "Timed", "description": "Do it fast." },
-          { "id": "ch-free", "type": "challenge", "reward": 3, "title": "Free", "description": "Any time." },
-          { "id": "cu-turn", "type": "curse", "reward": 4, "duration": "untilEndOfTurn",
+          { "id": "ch-timed", "type": "challenge", "reward": 500, "timeLimitMinutes": 10, "title": "Timed", "description": "Do it fast." },
+          { "id": "ch-free", "type": "challenge", "reward": 300, "title": "Free", "description": "Any time." },
+          { "id": "ch-count", "type": "challenge", "reward": 100, "maxCount": 5, "title": "Count", "description": "Per item." },
+          { "id": "cu-turn", "type": "curse", "reward": 400, "duration": "untilEndOfTurn",
             "restriction": { "kind": "onlyTransport", "modes": ["bus", "tram"] }, "title": "Surface", "description": "Buses and trams only." },
-          { "id": "cu-game", "type": "curse", "reward": 6, "duration": "wholeGame",
+          { "id": "cu-game", "type": "curse", "reward": 600, "duration": "wholeGame",
             "restriction": { "kind": "banTransport", "modes": ["train"] }, "title": "No trains", "description": "No trains." },
-          { "id": "cu-double", "type": "curse", "reward": 5, "duration": "minutes:45",
+          { "id": "cu-double", "type": "curse", "reward": 500, "duration": "minutes:45",
             "restriction": { "kind": "fareMultiplier", "factor": 2 }, "title": "Double", "description": "Fares x2." },
-          { "id": "cu-nodraw", "type": "curse", "reward": 2, "duration": "minutes:20", "restriction": { "kind": "noDraw" },
+          { "id": "cu-nodraw", "type": "curse", "reward": 200, "duration": "minutes:20", "restriction": { "kind": "noDraw" },
             "title": "Locked", "description": "No drawing." },
-          { "id": "cu-honour", "type": "curse", "reward": 1, "title": "Backwards", "description": "Sit backwards." }
+          { "id": "cu-veto", "type": "curse", "reward": 700, "duration": "untilEndOfTurn", "restriction": { "kind": "vetoMultiplier", "factor": 3 },
+            "title": "Long veto", "description": "Vetoes x3." },
+          { "id": "cu-honour", "type": "curse", "reward": 100, "title": "Backwards", "description": "Sit backwards." }
         ] }
         """;
 
@@ -39,8 +44,11 @@ internal static class TagTestData
         {
             GameDuration = TimeSpan.FromHours(2),
             HeadStart = TimeSpan.FromMinutes(30),
-            StartingCoins = 20,
-            TurnBonus = 10,
+            VetoDuration = TimeSpan.FromMinutes(30),
+            PowerUpDuration = TimeSpan.FromMinutes(10),
+            StartingCoins = 1000,
+            RewardPercent = 100,
+            TimeZoneId = "UTC",
             CardsJson = DeckJson,
             StartedAt = Start.AddMinutes(-10), // the lobby opened before the start
         };
@@ -106,7 +114,7 @@ internal sealed class TagTable
         }
     }
 
-    /// <summary>Every player picks a destination, the host starts; <paramref name="runner"/> overrides the draw.</summary>
+    /// <summary>Every player picks a destination, the host starts; with <paramref name="runner"/> the order is by id, from that player on.</summary>
     public void StartGame(Guid? runner = null, int seed = 1, Func<int, GeoPoint>? destinations = null)
     {
         for (var i = 0; i < Devices.Count; i++)
@@ -118,19 +126,43 @@ internal sealed class TagTable
 
         var start = Host.CreateStart(Start, TagTestData.Center, [.. Ids.Select(id => (id, Name(id)))], new Random(seed))
             ?? throw new InvalidOperationException("The game could not start.");
-        Send(TagMessages.StartGame(Host, runner is { } id ? start with { RunnerId = id } : start));
+        if (runner is { } first)
+        {
+            var from = Ids.ToList().IndexOf(first);
+            start = start with { Players = [.. Enumerable.Range(0, Ids.Count).Select(i => start.Players.Single(p => p.Id == Ids[(from + i) % Ids.Count]))] };
+        }
+
+        Send(TagMessages.StartGame(Host, start));
     }
 
-    public void Catch(DateTimeOffset at, Guid? catcher, GeoPoint? point = null, int seed = 1)
+    public void Catch(DateTimeOffset at, Guid? catcher = null, GeoPoint? point = null)
     {
         var runner = Runner;
-        var payload = runner.CreateCatch(at, catcher, point ?? TagTestData.At(100, 100), new Random(seed));
-        Send(TagMessages.ConfirmCatch(runner, payload, runner.LocalPlayerId));
+        Send(TagMessages.ConfirmCatch(runner, runner.CreateCatch(at, catcher, point ?? TagTestData.At(100, 100))));
     }
 
-    public void Draw(string cardId, DateTimeOffset at)
+    /// <summary>The runner draws <paramref name="cardId"/> (whatever the deck would give) and holds it.</summary>
+    public DrawnCard Draw(string cardId, DateTimeOffset at)
     {
         var runner = Runner;
-        Send(TagMessages.DrawCard(runner, new CardDrawPayload(runner.CurrentTurn!.Index, Guid.NewGuid(), cardId, at)));
+        Send(TagMessages.DrawCard(runner, runner.CreateDraw(at, new Random(1)) with { CardId = cardId }));
+        return runner.DrawnCards[^1];
+    }
+
+    public void Resolve(DrawnCard drawn, bool completed, DateTimeOffset at, int count = 1) =>
+        Send(TagMessages.ResolveCard(Runner, new CardResolvePayload(drawn.Id, completed, at, count)));
+
+    /// <summary>Draws a curse and takes it at once.</summary>
+    public void Take(string curseId, DateTimeOffset at) => Resolve(Draw(curseId, at), completed: true, at);
+
+    public void Veto(string cardId, DateTimeOffset at) => Resolve(Draw(cardId, at), completed: false, at);
+
+    public void Buy(PowerUpKind kind, DateTimeOffset at) => Send(TagMessages.BuyPowerUp(Runner, Runner.CreatePowerUp(kind, at)));
+
+    public void Ride(TransportMode mode, int minutes, DateTimeOffset at)
+    {
+        var runner = Runner;
+        Send(TagMessages.StartRide(runner, runner.CreateRideStart(mode, minutes, at)));
+        Send(TagMessages.EndRide(runner, new RideEndPayload(runner.OpenRide(runner.LocalPlayerId)!.Id, at.AddMinutes(minutes))));
     }
 }

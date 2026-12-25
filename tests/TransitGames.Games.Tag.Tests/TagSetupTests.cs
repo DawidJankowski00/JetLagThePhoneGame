@@ -7,6 +7,7 @@ using TransitGames.Core.Stations;
 using TransitGames.Games.Tag.Destinations;
 using TransitGames.Games.Tag.Legacy;
 using TransitGames.Games.Tag.Sync;
+using TransitGames.Geo.Projection;
 
 namespace TransitGames.Games.Tag.Tests;
 
@@ -75,6 +76,38 @@ public class DestinationTests
     }
 
     [Fact]
+    public void Win_zones_split_the_map_at_equal_distances()
+    {
+        var players = Enumerable.Range(0, 3).Select(i => new TagPlayer { Id = Guid.NewGuid(), Name = "P" + i, Destination = new TagDestination(TagTestData.At(i * 4000, i == 1 ? 3000 : 0), "D" + i) }).ToList();
+
+        var zones = WinZones.Compute(players);
+
+        Assert.Equal(players.Select(p => p.Id), zones.Select(z => z.PlayerId));
+        var random = new Random(2);
+        for (var i = 0; i < 200; i++)
+        {
+            var point = TagTestData.At(random.Next(-1000, 9000), random.Next(-2000, 5000));
+            var at = GeometryFactories.Wgs84.CreatePoint(new NetTopologySuite.Geometries.Coordinate(point.Longitude, point.Latitude));
+            var nearest = players.OrderBy(p => p.Destination!.Location.DistanceTo(point)).ToList();
+            if (nearest[1].Destination!.Location.DistanceTo(point) - nearest[0].Destination!.Location.DistanceTo(point) < 20)
+            {
+                continue; // on the border
+            }
+
+            Assert.Equal([nearest[0].Id], zones.Where(z => z.Wgs84.Contains(at)).Select(z => z.PlayerId));
+        }
+    }
+
+    [Fact]
+    public void Players_with_the_same_destination_share_a_zone_and_one_destination_has_none()
+    {
+        TagPlayer Player(double east) => new() { Id = Guid.NewGuid(), Destination = new TagDestination(TagTestData.At(east, 0), "D") };
+
+        Assert.Equal(3, WinZones.Compute([Player(0), Player(0), Player(5000)]).Count);
+        Assert.Empty(WinZones.Compute([Player(0), new TagPlayer { Id = Guid.NewGuid() }]));
+    }
+
+    [Fact]
     public void In_host_mode_only_the_host_sets_destinations()
     {
         var table = new TagTable(players: 2, s => s.DestinationMode = DestinationMode.HostSets);
@@ -135,12 +168,45 @@ public class LegacyTagTests
     }
 
     [Fact]
+    public void A_game_of_the_ping_rules_keeps_its_winner_ranking_and_balances()
+    {
+        const string settings = """
+            {"rulesVersion":2,"isLegacy":false,"gameDuration":"03:00:00","revealInterval":"00:15:00","nextRunner":"Catcher","turnBonusMode":"TopUp",
+             "fareModel":"PerKm","perKmRates":{"Other":3},"area":null,"stations":[]}
+            """;
+        const string state = """
+            {"players":[
+               {"id":"00000001-0000-0000-0000-000000000000","name":"Ola","destination":{"location":{"latitude":52.2,"longitude":21.0},"name":"Park"}},
+               {"id":"00000002-0000-0000-0000-000000000000","name":"Jan","destination":{"location":{"latitude":52.3,"longitude":21.0},"name":"Most"}}],
+             "startedAt":"2026-09-01T12:00:00+00:00",
+             "turns":[{"index":0,"runnerId":"00000001-0000-0000-0000-000000000000","startedAt":"2026-09-01T12:00:00+00:00","endedAt":"2026-09-01T15:00:00+00:00","endReason":"TimeUp"}],
+             "transactions":[{"playerId":"00000001-0000-0000-0000-000000000000","amount":20,"kind":"Start"},{"playerId":"00000001-0000-0000-0000-000000000000","amount":10,"kind":"TurnBonus"}],
+             "end":{"at":"2026-09-01T15:00:00+00:00","reason":"TimeUp","runnerId":"00000001-0000-0000-0000-000000000000","runnerPoint":{"latitude":52.29,"longitude":21.0},"source":"Gps"}}
+            """;
+        var old = OldSnapshot(SessionStatus.Running) with { SettingsJson = settings, StateJson = state };
+        IGameModule module = new TagModule();
+
+        Assert.Null(new LegacyTagMigration().Migrate(old));
+        var migrated = new PingRulesMigration().Migrate(old)!;
+        var session = (TagSession)module.RestoreSession(migrated);
+        var result = module.DescribeResult(session, DateTimeOffset.UtcNow);
+
+        Assert.Equal((true, SessionStatus.Finished), (session.Settings.IsLegacy, session.Status));
+        Assert.Contains("Jan", result.Headline);
+        Assert.StartsWith("1. Jan", result.Lines[0].Label);
+        Assert.Contains(result.Lines, l => l.Label == "Ola" && l.Value.Contains("30"));
+        Assert.Null(new PingRulesMigration().Migrate(migrated)); // once is enough
+        Assert.Null(new PingRulesMigration().Migrate(OldSnapshot(SessionStatus.Finished))); // the first version has its own migration
+    }
+
+    [Fact]
     public void New_games_are_left_alone_and_messages_do_not_touch_legacy_games()
     {
         IGameModule module = new TagModule();
         var session = module.CreateSession(new TagSettings(), TagRoles.Chaser);
         session.Start(DateTimeOffset.UtcNow);
         Assert.Null(new LegacyTagMigration().Migrate(session.CreateSnapshot(DateTimeOffset.UtcNow)));
+        Assert.Null(new PingRulesMigration().Migrate(session.CreateSnapshot(DateTimeOffset.UtcNow)));
 
         var legacy = (TagSession)module.RestoreSession(new LegacyTagMigration().Migrate(OldSnapshot(SessionStatus.Finished))!);
         new TagMessageHandler().Handle(legacy, TagMessages.AdjustCoins(legacy, new AdjustPayload(Guid.NewGuid(), Guid.Empty, 5, "x", DateTimeOffset.UtcNow)));

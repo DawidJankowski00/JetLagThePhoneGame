@@ -4,6 +4,7 @@ using TransitGames.Core.Geography;
 using TransitGames.Core.Sessions;
 using TransitGames.Core.Sync;
 using TransitGames.Games.Tag.Coins;
+using TransitGames.Games.Tag.PowerUps;
 
 namespace TransitGames.Games.Tag.Sync;
 
@@ -12,25 +13,31 @@ public sealed record DestinationPayload(Guid PlayerId, GeoPoint Location, string
 
 public sealed record StartPlayer(Guid Id, string Name, GeoPoint? Destination, string? DestinationName);
 
-/// <summary>The host starts the game: the players, their destinations and the first runner, drawn on the host.</summary>
-public sealed record StartPayload(DateTimeOffset StartedAt, GeoPoint StartPoint, IReadOnlyList<StartPlayer> Players, Guid RunnerId);
+/// <summary>The host starts the game: the players in their running order (the first one starts) and their destinations.</summary>
+public sealed record StartPayload(DateTimeOffset StartedAt, GeoPoint StartPoint, IReadOnlyList<StartPlayer> Players);
 
-public sealed record RideStartPayload(int Turn, Guid RideId, TransportMode Mode, FareModel FareModel, int Upfront, double Multiplier, DateTimeOffset At);
+public sealed record RideStartPayload(int Turn, Guid RideId, TransportMode Mode, int Minutes, int Fare, DateTimeOffset At);
 
-public sealed record RideEndPayload(Guid RideId, double DistanceMeters, int TotalFare, DateTimeOffset At);
+public sealed record RideEndPayload(Guid RideId, DateTimeOffset At);
 
-public sealed record CardDrawPayload(int Turn, Guid DrawId, string CardId, DateTimeOffset At);
+public sealed record CardDrawPayload(int Turn, Guid DrawId, string CardId, bool Doubled, DateTimeOffset At);
 
-/// <param name="Completed">True: challenge done; false: given up.</param>
-public sealed record CardResolvePayload(Guid DrawId, bool Completed, DateTimeOffset At);
+/// <param name="Completed">True: challenge done, or curse taken; false: vetoed.</param>
+/// <param name="Count">Items done, for challenges paid per item.</param>
+public sealed record CardResolvePayload(Guid DrawId, bool Completed, DateTimeOffset At, int Count = 1);
+
+public sealed record PowerUpPayload(int Turn, Guid Id, PowerUpKind Kind, int Price, DateTimeOffset At);
+
+/// <summary>A chaser's position, sent once as the answer to a bought <see cref="PowerUpKind.LocateChasers"/>.</summary>
+public sealed record ChaserSightingPayload(Guid PowerUpId, Guid PlayerId, GeoPoint Point, DateTimeOffset At);
 
 public sealed record CatchRequestPayload(int Turn, Guid RequestId, Guid ChaserId, DateTimeOffset At);
 
 /// <summary>
-/// The runner (or, <paramref name="Forced"/>, the host) confirms the catch. The next runner is drawn by the sender.
+/// The runner (or, <paramref name="Forced"/>, the host) confirms the catch; the next player in the order runs.
 /// <paramref name="Point"/> is where the next turn starts: the runner's GPS, or the last known position when forced.
 /// </summary>
-public sealed record CatchPayload(int Turn, DateTimeOffset At, Guid? CatcherId, GeoPoint Point, Guid NextRunnerId, bool Forced);
+public sealed record CatchPayload(int Turn, DateTimeOffset At, Guid? CatcherId, GeoPoint Point, bool Forced);
 
 public sealed record ArrivedPayload(int Turn, DateTimeOffset At);
 
@@ -41,8 +48,8 @@ public sealed record AdjustPayload(Guid Id, Guid PlayerId, int Amount, string Re
 
 /// <summary>
 /// Message types of Tag and builders for them. All go to everybody: the game state is the same on every device.
-/// The runner's position is never part of a message except where it is public anyway: the place of a catch (the
-/// chasers are there) and the end of the game. Chasers' positions are never sent.
+/// The runner's live position goes separately (<see cref="SyncMessageTypes.Location"/>); here it is only the place of a
+/// catch and the end of the game. A chaser's position is sent only as the single answer to a bought request.
 /// </summary>
 public static class TagMessages
 {
@@ -52,6 +59,8 @@ public static class TagMessages
     public const string RideEnd = "tag.ride.end";
     public const string CardDraw = "tag.card.draw";
     public const string CardResolve = "tag.card.resolve";
+    public const string PowerUp = "tag.powerup";
+    public const string ChaserSighting = "tag.chaser.sighting";
     public const string CatchRequest = "tag.catch.request";
     public const string Catch = "tag.catch";
     public const string Arrived = "tag.arrived";
@@ -68,7 +77,7 @@ public static class TagMessages
     public static SyncMessage StartGame(IGameSession session, StartPayload payload) =>
         Create(session, Start, payload, payload.StartedAt) with
         {
-            RoleChange = RoleChange.Assign(StartRolesVersion, new Dictionary<Guid, string> { [payload.RunnerId] = TagRoles.Runner }),
+            RoleChange = RoleChange.Assign(StartRolesVersion, new Dictionary<Guid, string> { [payload.Players[0].Id] = TagRoles.Runner }),
         };
 
     public static SyncMessage StartRide(IGameSession session, RideStartPayload payload) => Create(session, RideStart, payload, payload.At);
@@ -79,6 +88,10 @@ public static class TagMessages
 
     public static SyncMessage ResolveCard(IGameSession session, CardResolvePayload payload) => Create(session, CardResolve, payload, payload.At);
 
+    public static SyncMessage BuyPowerUp(IGameSession session, PowerUpPayload payload) => Create(session, PowerUp, payload, payload.At);
+
+    public static SyncMessage ReportChaser(IGameSession session, ChaserSightingPayload payload) => Create(session, ChaserSighting, payload, payload.At);
+
     public static SyncMessage RequestCatch(IGameSession session, CatchRequestPayload payload) => Create(session, CatchRequest, payload, payload.At);
 
     /// <summary>
@@ -87,13 +100,13 @@ public static class TagMessages
     /// The roles version follows from the turn (the start is change 1, the catch of turn k change k + 2), so a late
     /// second confirmation of the same catch can never change the roles again.
     /// </summary>
-    public static SyncMessage ConfirmCatch(IGameSession session, CatchPayload payload, Guid caughtRunner) =>
+    public static SyncMessage ConfirmCatch(TagSession session, CatchPayload payload) =>
         Create(session, Catch, payload, payload.At) with
         {
             RoleChange = RoleChange.Assign(StartRolesVersion + 1 + payload.Turn, new Dictionary<Guid, string>
             {
-                [caughtRunner] = TagRoles.Chaser,
-                [payload.NextRunnerId] = TagRoles.Runner,
+                [session.CurrentTurn!.RunnerId] = TagRoles.Chaser,
+                [session.NextRunnerId] = TagRoles.Runner,
             }),
         };
 
@@ -151,6 +164,17 @@ public sealed class TagMessageHandler : IGameMessageHandler
                 break;
             case TagMessages.CardResolve:
                 tag.ApplyCardResolve(TagMessages.Read<CardResolvePayload>(message));
+                break;
+            case TagMessages.PowerUp:
+                tag.ApplyPowerUp(TagMessages.Read<PowerUpPayload>(message));
+                break;
+            case TagMessages.ChaserSighting:
+                // The server stamps the sender: nobody can report another player's position.
+                if (TagMessages.Read<ChaserSightingPayload>(message) is var sighting && sighting.PlayerId == message.SenderDeviceId)
+                {
+                    tag.ApplyChaserSighting(sighting);
+                }
+
                 break;
             case TagMessages.CatchRequest:
                 tag.ApplyCatchRequest(TagMessages.Read<CatchRequestPayload>(message));

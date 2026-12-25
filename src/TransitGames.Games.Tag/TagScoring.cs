@@ -7,9 +7,8 @@ namespace TransitGames.Games.Tag;
 public sealed record DestinationRank(TagPlayer Player, double? DistanceMeters, bool IsWinner);
 
 /// <summary>One turn as shown in the results.</summary>
-/// <param name="Spent">Coins the runner paid for rides in this turn.</param>
+/// <param name="Spent">Coins the runner paid for rides and power-ups in this turn.</param>
 /// <param name="Earned">Coins the runner got from cards in this turn.</param>
-/// <param name="Bonus">Turn bonus the runner got at its start.</param>
 /// <param name="IsRunning">The turn has not ended (the game was stopped, or is still on).</param>
 public sealed record TurnSummary(
     int Index,
@@ -21,7 +20,6 @@ public sealed record TurnSummary(
     bool Forced,
     int Spent,
     int Earned,
-    int Bonus,
     bool IsRunning);
 
 /// <summary>Results of a game (or its standing while it runs).</summary>
@@ -96,9 +94,8 @@ public static class TagScoring
             turn.EndReason,
             turn.CatcherId is { } catcher ? session.FindPlayer(catcher) : null,
             turn.Forced,
-            -own.Where(t => t.Kind == CoinTransactionKind.Ride).Sum(t => t.Amount),
+            -own.Where(t => t.Kind is CoinTransactionKind.Ride or CoinTransactionKind.PowerUp).Sum(t => t.Amount),
             own.Where(t => t.Kind is CoinTransactionKind.Challenge or CoinTransactionKind.Curse).Sum(t => t.Amount),
-            own.Where(t => t.Kind == CoinTransactionKind.TurnBonus).Sum(t => t.Amount),
             turn.EndedAt is null && session.Status != SessionStatus.Finished);
     }
 }

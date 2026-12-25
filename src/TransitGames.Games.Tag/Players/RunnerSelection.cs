@@ -1,41 +1,27 @@
 namespace TransitGames.Games.Tag.Players;
 
-/// <summary>Who becomes the runner after a catch (game setting).</summary>
-public enum NextRunnerMode
-{
-    /// <summary>A random chaser.</summary>
-    Random,
-
-    /// <summary>The chaser who made the catch (a random chaser when unknown).</summary>
-    Catcher,
-}
-
 /// <summary>
-/// Draws the runners. The device that sends the start or the catch draws and sends the result, so all devices agree.
+/// The order in which players run. The host's device draws it once at the start and sends it as the order of the
+/// players; from then on every catch simply passes the run to the next one, whoever made the catch.
 /// </summary>
 public static class RunnerSelection
 {
-    public static Guid PickFirst(IReadOnlyList<Guid> players, Random random)
+    public static IReadOnlyList<T> DrawOrder<T>(IReadOnlyList<T> players, Random random)
     {
         if (players.Count < 2)
         {
             throw new ArgumentException("Tag needs at least two players.", nameof(players));
         }
 
-        return players[random.Next(players.Count)];
+        var order = players.ToArray();
+        random.Shuffle(order);
+        return order;
     }
 
-    /// <summary>The next runner: one of the chasers, never the runner who was just caught.</summary>
-    public static Guid PickNext(IReadOnlyList<Guid> players, Guid caughtRunner, Guid? catcher, NextRunnerMode mode, Random random)
+    /// <summary>The player after <paramref name="runner"/>; after the last one the first runs again.</summary>
+    public static Guid Next(IReadOnlyList<Guid> order, Guid runner)
     {
-        var chasers = players.Where(p => p != caughtRunner).ToList();
-        if (chasers.Count == 0)
-        {
-            throw new ArgumentException("There is no chaser to become the runner.", nameof(players));
-        }
-
-        return mode == NextRunnerMode.Catcher && catcher is { } id && chasers.Contains(id)
-            ? id
-            : chasers[random.Next(chasers.Count)];
+        var index = order.ToList().IndexOf(runner);
+        return order[(index + 1) % order.Count];
     }
 }

@@ -6,8 +6,7 @@ namespace TransitGames.Games.Tag.Cards;
 
 /// <summary>
 /// The Challenge and Curse cards the runner draws from, configurable as JSON. The built-in deck is
-/// <c>Cards/cards.json</c> (own texts); a custom one is loaded with <see cref="Parse"/>, which also accepts the
-/// challenge list of the first Tag version.
+/// <c>Cards/cards.json</c> (own texts); a custom one is loaded with <see cref="Parse"/>.
 /// </summary>
 public sealed class CardDeck
 {
@@ -20,12 +19,18 @@ public sealed class CardDeck
     public CardDefinition? Find(string id) => Cards.FirstOrDefault(c => c.Id == id);
 
     /// <summary>
-    /// A random card, preferring ones not drawn yet in this game; when all were drawn the deck is reshuffled.
+    /// A random card that is still in the deck. <paramref name="usedIds"/> are out of the game; the card vetoed last
+    /// does not come straight back. An exhausted deck is reshuffled.
     /// </summary>
-    public CardDefinition Draw(IReadOnlyCollection<string> drawnIds, Random random)
+    public CardDefinition Draw(IReadOnlyCollection<string> usedIds, Random random, string? lastVetoedId = null)
     {
-        var fresh = Cards.Where(c => !drawnIds.Contains(c.Id)).ToList();
-        var pool = fresh.Count > 0 ? fresh : Cards;
+        var left = Cards.Where(c => !usedIds.Contains(c.Id)).ToList();
+        IReadOnlyList<CardDefinition> pool = left.Count > 0 ? left : Cards;
+        if (pool.Count > 1)
+        {
+            pool = [.. pool.Where(c => c.Id != lastVetoedId)];
+        }
+
         return pool[random.Next(pool.Count)];
     }
 
@@ -37,10 +42,6 @@ public sealed class CardDeck
         if (root.ValueKind == JsonValueKind.Object && HasProperty(root, "cards"))
         {
             cards = root.Deserialize<DeckFile>(GameJson.Options)?.Cards ?? [];
-        }
-        else if (root.ValueKind == JsonValueKind.Object && HasProperty(root, "challenges"))
-        {
-            cards = [.. root.Deserialize<LegacyChallengeFile>(GameJson.Options)?.ToCards() ?? []];
         }
         else
         {
@@ -68,6 +69,11 @@ public sealed class CardDeck
             if (card.TimeLimitMinutes is <= 0)
             {
                 throw new JsonException($"Card '{card.Id}': timeLimitMinutes must be positive.");
+            }
+
+            if (card.MaxCount is { } count && (count < 1 || card.Type == CardType.Curse))
+            {
+                throw new JsonException($"Card '{card.Id}': maxCount must be positive and is for challenges only.");
             }
 
             if (card.Type == CardType.Curse)

@@ -10,7 +10,7 @@ public enum CardType
     /// <summary>A task; the runner gets the reward after confirming it is done.</summary>
     Challenge,
 
-    /// <summary>Gives the reward at once, but puts a handicap on the runner (<see cref="CardDefinition.Duration"/>).</summary>
+    /// <summary>A disruption: taking it pays at once, but puts a handicap on the runner (<see cref="CardDefinition.Duration"/>).</summary>
     Curse,
 }
 
@@ -22,7 +22,7 @@ public enum CurseDurationKind
     /// <summary>For the rest of the game — also in the player's later turns as the runner.</summary>
     WholeGame,
 
-    /// <summary>A number of minutes from drawing the card.</summary>
+    /// <summary>A number of minutes of playing time from taking the card.</summary>
     Minutes,
 }
 
@@ -82,6 +82,9 @@ public enum RestrictionKind
 
     /// <summary>No card may be drawn while the curse lasts.</summary>
     NoDraw,
+
+    /// <summary>Every veto costs <see cref="CardRestriction.Factor"/> times more time.</summary>
+    VetoMultiplier,
 }
 
 /// <summary>
@@ -94,13 +97,13 @@ public sealed record CardRestriction
     /// <summary>Means of transport for <see cref="RestrictionKind.BanTransport"/> / <see cref="RestrictionKind.OnlyTransport"/>.</summary>
     public List<TransportMode> Modes { get; init; } = [];
 
-    /// <summary>Fare multiplier for <see cref="RestrictionKind.FareMultiplier"/>.</summary>
+    /// <summary>For <see cref="RestrictionKind.FareMultiplier"/> and <see cref="RestrictionKind.VetoMultiplier"/>.</summary>
     public double Factor { get; init; } = 1;
 
     public bool IsValid => Kind switch
     {
         RestrictionKind.BanTransport or RestrictionKind.OnlyTransport => Modes.Count > 0,
-        RestrictionKind.FareMultiplier => Factor > 0 && double.IsFinite(Factor),
+        RestrictionKind.FareMultiplier or RestrictionKind.VetoMultiplier => Factor > 0 && double.IsFinite(Factor),
         _ => true,
     };
 }
@@ -118,8 +121,14 @@ public sealed record CardDefinition
     [JsonConverter(typeof(LocalizedTextConverter))]
     public Dictionary<string, string> Description { get; init; } = [];
 
-    /// <summary>Coins: for a challenge when done, for a curse at once.</summary>
+    /// <summary>
+    /// Coins for a multi-day game (see <see cref="TagSettings.RewardPercent"/>): for a challenge when done, for a curse
+    /// when taken. With <see cref="MaxCount"/> it is the reward of one item.
+    /// </summary>
     public int Reward { get; init; }
+
+    /// <summary>Challenge paid per item: the most items that count; the runner says how many there were.</summary>
+    public int? MaxCount { get; init; }
 
     /// <summary>Challenge: time to do it; after that it can no longer be completed.</summary>
     public int? TimeLimitMinutes { get; init; }

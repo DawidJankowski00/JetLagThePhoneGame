@@ -24,6 +24,9 @@ public sealed class TagModule : GameModule<TagSettings, TagSession>
     /// <summary>Every player has their own coins, destination and turns: all devices share one state online.</summary>
     public override bool RequiresOnline => true;
 
+    /// <summary>How long before a night break everybody is reminded of it.</summary>
+    public static readonly TimeSpan NightWarning = TimeSpan.FromMinutes(30);
+
     /// <summary>Everybody joins as a chaser; the start draws the runner.</summary>
     public override string? InitialRoleId => TagRoles.Chaser;
 
@@ -33,12 +36,15 @@ public sealed class TagModule : GameModule<TagSettings, TagSession>
         new(TagRoles.Chaser, TagStrings.RoleChaser, TagStrings.RoleChaserDescription),
     ];
 
-    /// <summary>Chasers may see the runner (pings); the chasers' location is never shared.</summary>
+    /// <summary>
+    /// Chasers see the runner live. The chasers' location is not shared this way: their phones only answer a bought
+    /// request, once (<see cref="TagMessages.ChaserSighting"/>).
+    /// </summary>
     public override LocationSharingPolicy LocationSharing { get; } =
         new([new LocationSharingRule(TagRoles.Chaser, TagRoles.Runner)]);
 
-    /// <summary>The runner is revealed to the chasers every <see cref="TagSettings.RevealInterval"/>, not live.</summary>
-    protected override TimeSpan GetLocationShareInterval(TagSettings settings) => settings.RevealInterval;
+    /// <summary>Live while the game is on; not at night, not in stealth.</summary>
+    protected override bool IsLocationShared(TagSession session, DateTimeOffset now) => session.SharesLocation(now);
 
     protected override TagSession CreateSession(TagSettings settings, string localRoleId, Guid sessionId) =>
         new(sessionId, settings, localRoleId);
@@ -50,9 +56,10 @@ public sealed class TagModule : GameModule<TagSettings, TagSession>
     {
         services.AddSingleton<IGameMessageHandler, TagMessageHandler>();
         services.AddSingleton<IGameSessionMigration, LegacyTagMigration>();
+        services.AddSingleton<IGameSessionMigration, PingRulesMigration>();
     }
 
-    /// <summary>End of the head start and the time limit of the game.</summary>
+    /// <summary>End of the head start, of a veto and of the time limit; the evening and the morning of a night break.</summary>
     protected override IReadOnlyList<GameNotification> PlanNotifications(TagSession session, bool isOnline, DateTimeOffset now)
     {
         if (session.Status != SessionStatus.Running || session.CurrentTurn is not { } turn
@@ -71,6 +78,30 @@ public sealed class TagModule : GameModule<TagSettings, TagSession>
                 headStartEnd));
         }
 
+        if (session.IsLocalRunner && session.VetoEndsAt(now) is { } vetoEnd)
+        {
+            plan.Add(new("veto", TagStrings.NotifyVetoTitle, TagStrings.NotifyVetoBody, vetoEnd));
+        }
+
+        var night = session.Settings.Clock.At(now) ?? session.Settings.Clock.Next(now);
+        if (night is { } pause && pause.Start < session.GameEndsAt)
+        {
+            if (pause.Start - NightWarning > now)
+            {
+                plan.Add(new("night.soon", TagStrings.NotifyNightSoonTitle, string.Format(TagStrings.NotifyNightSoonFormat, NightWarning.TotalMinutes), pause.Start - NightWarning));
+            }
+
+            if (pause.Start > now)
+            {
+                plan.Add(new("night.start", TagStrings.NotifyNightStartTitle, string.Format(TagStrings.NotifyNightStartFormat, TagTexts.LocalTime(pause.End)), pause.Start));
+            }
+
+            if (pause.End < session.GameEndsAt)
+            {
+                plan.Add(new("night.end", TagStrings.NotifyNightEndTitle, TagStrings.NotifyNightEndBody, pause.End));
+            }
+        }
+
         if (session.GameEndsAt is { } end && end > now)
         {
             plan.Add(new("timeup", TagStrings.NotifyTimeUpTitle, TagStrings.NotifyTimeUpBody, end));
@@ -87,14 +118,9 @@ public sealed class TagModule : GameModule<TagSettings, TagSession>
         TagEventTypes.GameEnded => new("end", TagStrings.NotifyGameEndedTitle, gameEvent.Title),
         TagEventTypes.CatchRequested when localRoleId == TagRoles.Runner => new("catch.request." + gameEvent.Id, TagStrings.NotifyCatchRequestTitle, gameEvent.Title),
         TagEventTypes.CardDrawn when localRoleId == TagRoles.Chaser => new("card." + gameEvent.Id, TagStrings.NotifyCardTitle, gameEvent.Title),
+        TagEventTypes.PowerUpBought when localRoleId == TagRoles.Chaser => new("powerup." + gameEvent.Id, gameEvent.Title, gameEvent.Details ?? string.Empty),
         _ => null,
     };
-
-    /// <summary>Chasers: the runner's ping arrived.</summary>
-    public override GameNotification? NotificationForLocation(string senderRoleId, string localRoleId) =>
-        senderRoleId == TagRoles.Runner && localRoleId == TagRoles.Chaser
-            ? new("ping", TagStrings.NotifyPingReceivedTitle, TagStrings.NotifyPingReceivedBody)
-            : null;
 
     protected override GameResult DescribeResult(TagSession session, DateTimeOffset now)
     {
@@ -116,7 +142,7 @@ public sealed class TagModule : GameModule<TagSettings, TagSession>
                 : r.Player.Destination?.Name ?? string.Empty));
         var turns = results.Turns.Select(t => new GameResultLine(
             string.Format(TagStrings.TurnRowTitleFormat, t.Index + 1, t.Runner.Name),
-            string.Format(TagStrings.TurnRowDetailsFormat, TagTexts.Duration(t.Duration), TagTexts.TurnEnd(t), t.Spent, t.Earned + t.Bonus)));
+            string.Format(TagStrings.TurnRowDetailsFormat, TagTexts.Duration(t.Duration), TagTexts.TurnEnd(t), t.Spent, t.Earned)));
         var balances = session.Players.Select(p => new GameResultLine(p.Name, TagTexts.Coins(session.Balance(p.Id))));
         return new GameResult(TagTexts.Headline(results), [.. ranking, .. turns, .. balances]);
     }

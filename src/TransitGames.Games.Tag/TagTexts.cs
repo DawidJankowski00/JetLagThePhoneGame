@@ -2,7 +2,7 @@ using System.Globalization;
 using TransitGames.Games.Tag.Cards;
 using TransitGames.Games.Tag.Coins;
 using TransitGames.Games.Tag.Destinations;
-using TransitGames.Games.Tag.Players;
+using TransitGames.Games.Tag.PowerUps;
 using TransitGames.Games.Tag.Resources;
 
 namespace TransitGames.Games.Tag;
@@ -42,12 +42,24 @@ public static class TagTexts
     public static string Transport(TransportMode mode) =>
         TagStrings.ResourceManager.GetString("Transport_" + mode, TagStrings.Culture) ?? mode.ToString();
 
-    public static string FareModel(FareModel model) => model switch
+    /// <summary>"20:00", or with the day when it is not today.</summary>
+    public static string LocalTime(DateTimeOffset at)
     {
-        Tag.Coins.FareModel.PerKm => TagStrings.FareModelPerKm,
-        Tag.Coins.FareModel.FixedPerRide => TagStrings.FareModelFixed,
-        _ => TagStrings.FareModelManual,
-    };
+        var local = at.ToLocalTime();
+        return local.Date == DateTime.Today ? local.ToString("HH:mm", CultureInfo.CurrentCulture) : local.ToString("ddd HH:mm", CultureInfo.CurrentCulture);
+    }
+
+    public static string PowerUp(PowerUpKind kind) =>
+        TagStrings.ResourceManager.GetString("PowerUp_" + kind, TagStrings.Culture) ?? kind.ToString();
+
+    public static string PowerUpDetail(PowerUpKind kind, TimeSpan duration) =>
+        string.Format(TagStrings.ResourceManager.GetString("PowerUpDetail_" + kind, TagStrings.Culture) ?? string.Empty, Minutes((int)duration.TotalMinutes));
+
+    /// <summary>What it means for the chasers.</summary>
+    public static string PowerUpForChasers(PowerUpKind kind, TimeSpan duration) =>
+        string.Format(TagStrings.ResourceManager.GetString("PowerUpChaser_" + kind, TagStrings.Culture) ?? string.Empty, Minutes((int)duration.TotalMinutes));
+
+    public static string Preset(TagPreset preset) => preset == TagPreset.Expedition ? TagStrings.PresetExpedition : TagStrings.PresetCity;
 
     public static string DestinationMode(DestinationMode mode) => mode switch
     {
@@ -55,12 +67,6 @@ public static class TagTexts
         Destinations.DestinationMode.RandomStations => TagStrings.DestinationModeRandom,
         _ => TagStrings.DestinationModeHost,
     };
-
-    public static string NextRunner(NextRunnerMode mode) =>
-        mode == NextRunnerMode.Catcher ? TagStrings.NextRunnerCatcher : TagStrings.NextRunnerRandom;
-
-    public static string TurnBonus(TurnBonusMode mode) =>
-        mode == TurnBonusMode.TopUp ? TagStrings.TurnBonusTopUp : TagStrings.TurnBonusFixed;
 
     public static string PointSource(EndPointSource source) => source switch
     {
@@ -72,7 +78,7 @@ public static class TagTexts
     public static string TransactionKind(CoinTransactionKind kind) => kind switch
     {
         CoinTransactionKind.Start => TagStrings.TransactionStart,
-        CoinTransactionKind.TurnBonus => TagStrings.TransactionTurnBonus,
+        CoinTransactionKind.PowerUp => TagStrings.TransactionPowerUp,
         CoinTransactionKind.Ride => TagStrings.TransactionRide,
         CoinTransactionKind.Challenge => TagStrings.TransactionChallenge,
         CoinTransactionKind.Curse => TagStrings.TransactionCurse,
@@ -94,6 +100,7 @@ public static class TagTexts
         RestrictionKind.BanTransport => string.Format(TagStrings.RestrictionBanFormat, Modes(restriction.Modes)),
         RestrictionKind.OnlyTransport => string.Format(TagStrings.RestrictionOnlyFormat, Modes(restriction.Modes)),
         RestrictionKind.FareMultiplier => string.Format(TagStrings.RestrictionMultiplierFormat, restriction.Factor),
+        RestrictionKind.VetoMultiplier => string.Format(TagStrings.RestrictionVetoFormat, restriction.Factor),
         RestrictionKind.NoDraw => TagStrings.RestrictionNoDraw,
         _ => null,
     };

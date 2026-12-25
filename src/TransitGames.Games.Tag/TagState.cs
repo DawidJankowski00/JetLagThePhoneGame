@@ -2,6 +2,7 @@ using TransitGames.Core.Games;
 using TransitGames.Core.Geography;
 using TransitGames.Games.Tag.Cards;
 using TransitGames.Games.Tag.Coins;
+using TransitGames.Games.Tag.PowerUps;
 
 namespace TransitGames.Games.Tag;
 
@@ -13,6 +14,9 @@ public enum TagPhase
     /// <summary>Start of a turn: the runner gets away, the chasers wait.</summary>
     HeadStart,
     Chase,
+
+    /// <summary>The nightly pause: nobody moves, pays, draws or catches, and no positions are sent.</summary>
+    NightBreak,
 
     /// <summary>The time limit passed; waiting for the runner's position to settle the game.</summary>
     TimeUp,
@@ -51,8 +55,8 @@ public enum EndPointSource
 public enum CoinTransactionKind
 {
     Start,
-    TurnBonus,
     Ride,
+    PowerUp,
     Challenge,
     Curse,
     HostAdjustment,
@@ -60,13 +64,16 @@ public enum CoinTransactionKind
 
 public enum DrawnCardStatus
 {
+    /// <summary>In the runner's hand: a challenge to do, or a disruption to take or veto.</summary>
     Active,
+
+    /// <summary>The challenge was done, or the disruption taken; the coins are paid and the card is out of the game.</summary>
     Completed,
 
-    /// <summary>Given up by the runner (starts the draw cooldown).</summary>
-    Abandoned,
+    /// <summary>Refused or failed: a time penalty; the card goes back to the deck.</summary>
+    Vetoed,
 
-    /// <summary>The turn ended before the challenge was done.</summary>
+    /// <summary>The turn ended before it was decided; the card goes back to the deck.</summary>
     Void,
 }
 
@@ -119,13 +126,13 @@ public sealed class TagRide
     public Guid PlayerId { get; set; }
     public int Turn { get; set; }
     public TransportMode Mode { get; set; }
-    public FareModel FareModel { get; set; }
     public DateTimeOffset StartedAt { get; set; }
+
+    /// <summary>Length by the timetable, typed by the runner; the fare is paid for it whatever happens on the way.</summary>
+    public int Minutes { get; set; }
+
+    public int Fare { get; set; }
     public DateTimeOffset? EndedAt { get; set; }
-    public int Upfront { get; set; }
-    public double Multiplier { get; set; } = 1;
-    public double? DistanceMeters { get; set; }
-    public int? TotalFare { get; set; }
 
     public bool IsOpen => EndedAt is null;
 }
@@ -139,8 +146,35 @@ public sealed class DrawnCard
     public int Turn { get; set; }
     public DateTimeOffset DrawnAt { get; set; }
     public DrawnCardStatus Status { get; set; }
+
+    /// <summary>When it was done, taken, vetoed or voided. A disruption works from this moment.</summary>
     public DateTimeOffset? ResolvedAt { get; set; }
+
+    /// <summary>Drawn with <see cref="PowerUpKind.DoubleCard"/>: twice the coins, twice the veto.</summary>
+    public bool Doubled { get; set; }
 }
+
+public sealed class BoughtPowerUp
+{
+    public Guid Id { get; set; }
+    public PowerUpKind Kind { get; set; }
+    public Guid PlayerId { get; set; }
+    public int Turn { get; set; }
+    public DateTimeOffset At { get; set; }
+    public int Price { get; set; }
+}
+
+/// <summary>A chaser's answer to <see cref="PowerUpKind.LocateChasers"/>: where they were at one moment.</summary>
+public sealed class ChaserSighting
+{
+    public Guid PowerUpId { get; set; }
+    public Guid PlayerId { get; set; }
+    public GeoPoint Point { get; set; }
+    public DateTimeOffset At { get; set; }
+}
+
+/// <summary>The coins the local player is saving for, e.g. a ride. Only on this device, never sent.</summary>
+public sealed record CoinGoal(int Amount, string Label);
 
 public sealed class CatchRequest
 {
@@ -159,12 +193,13 @@ public sealed class TagGameEnd
     public EndPointSource Source { get; set; }
 }
 
-/// <summary>State of a game of Tag, the same on every device (built from the same messages).</summary>
+/// <summary>State of a game of Tag, the same on every device (built from the same messages) except <see cref="Goal"/>.</summary>
 public sealed class TagState
 {
     /// <summary>Destinations picked before the start (by the players themselves or the host), by player id.</summary>
     public Dictionary<Guid, TagDestination> PendingDestinations { get; set; } = [];
 
+    /// <summary>In running order: after a catch the next one runs.</summary>
     public List<TagPlayer> Players { get; set; } = [];
     public DateTimeOffset? StartedAt { get; set; }
     public GeoPoint? StartPoint { get; set; }
@@ -172,9 +207,13 @@ public sealed class TagState
     public List<CoinTransaction> Transactions { get; set; } = [];
     public List<TagRide> Rides { get; set; } = [];
     public List<DrawnCard> Cards { get; set; } = [];
+    public List<BoughtPowerUp> PowerUps { get; set; } = [];
+    public List<ChaserSighting> ChaserSightings { get; set; } = [];
     public List<CatchRequest> CatchRequests { get; set; } = [];
     public TagGameEnd? End { get; set; }
 
-    /// <summary>Result of a game of the first Tag version (see <see cref="TagSettings.IsLegacy"/>).</summary>
+    public CoinGoal? Goal { get; set; }
+
+    /// <summary>Result of a game played under older rules (see <see cref="TagSettings.IsLegacy"/>).</summary>
     public GameResult? LegacyResult { get; set; }
 }

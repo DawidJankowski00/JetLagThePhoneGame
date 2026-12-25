@@ -3,10 +3,10 @@ using TransitGames.Core.Geography;
 
 namespace TransitGames.Core.Sync;
 
-/// <summary>Wire contract between the app and TransitGames.Server. Bump <see cref="Version"/> on breaking changes.</summary>
+/// <summary>Wire contract between the app and TransitGames.Server. Bump <see cref="Version"/> on breaking changes, also of a game's messages: all phones of a game must agree.</summary>
 public static class OnlineProtocol
 {
-    public const int Version = 3;
+    public const int Version = 4;
 
     public const string HubPath = "/hubs/game";
 

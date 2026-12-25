@@ -39,6 +39,21 @@ public class TagNotificationTests
     }
 
     [Fact]
+    public void Night_breaks_and_the_runners_veto_are_planned()
+    {
+        var table = new TagTable(change: s => (s.GameDuration, s.NightBreakEnabled) = (TimeSpan.FromHours(48), true)); // starts at 12:00 UTC
+        table.StartGame(runner: table.Ids[1]);
+        table.Veto("ch-free", Start.AddMinutes(40));
+
+        var chaser = Module.PlanNotifications(table.Host, isOnline: true, Start.AddMinutes(41));
+        var runner = Module.PlanNotifications(table.Runner, isOnline: true, Start.AddMinutes(41));
+
+        Assert.Equal(["night.soon", "night.start", "night.end", "timeup"], chaser.Select(n => n.Key));
+        Assert.Equal([Start.AddHours(7.5), Start.AddHours(8), Start.AddHours(18), Start.AddHours(48)], chaser.Select(n => n.At!.Value));
+        Assert.Equal(Start.AddMinutes(70), runner.Single(n => n.Key == "veto").At);
+    }
+
+    [Fact]
     public void News_covers_catches_turns_and_the_end_and_catch_requests_reach_only_the_runner()
     {
         var table = new TagTable();
@@ -56,8 +71,7 @@ public class TagNotificationTests
         Assert.NotNull(Module.NotificationFor(events[0], TagRoles.Runner));
         Assert.Null(Module.NotificationFor(events[0], TagRoles.Chaser));
         Assert.Equal(["caught", "turn", "end"], events.Skip(1).Select(e => Module.NotificationFor(e, TagRoles.Chaser)?.Key).OfType<string>());
-        Assert.NotNull(Module.NotificationForLocation(TagRoles.Runner, TagRoles.Chaser));
-        Assert.Null(Module.NotificationForLocation(TagRoles.Chaser, TagRoles.Runner));
+        Assert.Null(Module.NotificationForLocation(TagRoles.Runner, TagRoles.Chaser)); // live positions stay silent
     }
 
     [Fact]
@@ -88,7 +102,7 @@ public class TagNotificationTests
         var here = TagTestData.At(300, 300);
 
         runner.UpdateOwnPosition(here);
-        var ride = runner.CreateRideStart(Coins.TransportMode.Bus, Start.AddMinutes(1));
+        var ride = runner.CreateRideStart(Coins.TransportMode.Bus, 10, Start.AddMinutes(1));
         var message = TagMessages.StartRide(runner, ride);
         table.Send(message);
 

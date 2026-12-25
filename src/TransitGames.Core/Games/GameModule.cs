@@ -38,6 +38,11 @@ public abstract class GameModule<TSettings, TSession> : IGameModule
 
     protected virtual TimeSpan GetLocationShareInterval(TSettings settings) => LiveLocationInterval;
 
+    public bool IsLocationShared(IGameSession session, DateTimeOffset now) => IsLocationShared(Typed(session), now);
+
+    /// <summary>Default: always, as far as the policy allows.</summary>
+    protected virtual bool IsLocationShared(TSession session, DateTimeOffset now) => true;
+
     public string SerializeSettings(GameSettings settings) =>
         JsonSerializer.Serialize(Typed(settings), GameJson.Options);
 

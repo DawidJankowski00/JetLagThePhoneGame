@@ -213,7 +213,7 @@ public sealed class OnlineSessionCoordinator
     {
         try
         {
-            if (_link is null || _session is null || !_sharing.IsShared)
+            if (_link is null || _session is null || _module is null || !_sharing.IsShared || !_module.IsLocationShared(_session, sample.Timestamp))
             {
                 return;
             }

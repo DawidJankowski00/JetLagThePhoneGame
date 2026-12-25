@@ -7,20 +7,21 @@
   <data name="ActionAdjustCoins" xml:space="preserve"><value>🪙 Adjust coins</value></data>
   <data name="ActionArrived" xml:space="preserve"><value>🏁 I'm there</value></data>
   <data name="ActionCaught" xml:space="preserve"><value>🙌 Caught</value></data>
-  <data name="ActionChallengeDone" xml:space="preserve"><value>✅ Challenge done</value></data>
-  <data name="ActionChallengeGiveUp" xml:space="preserve"><value>✖️ Give up</value></data>
   <data name="ActionDraw" xml:space="preserve"><value>🃏 Draw a card</value></data>
-  <data name="ActionDrawCooldown" xml:space="preserve"><value>🃏 Draw cooldown</value></data>
-  <data name="ActionDrawCursed" xml:space="preserve"><value>🃏 Curse: no drawing</value></data>
+  <data name="ActionDrawCursed" xml:space="preserve"><value>🃏 Drawing blocked</value></data>
+  <data name="ActionDrawRiding" xml:space="preserve"><value>🃏 Cards on foot only</value></data>
+  <data name="ActionDrawVeto" xml:space="preserve"><value>🃏 Veto running</value></data>
   <data name="ActionEndRide" xml:space="preserve"><value>🛑 End ride</value></data>
   <data name="ActionForceCatch" xml:space="preserve"><value>⚠️ Force catch</value></data>
+  <data name="ActionGoal" xml:space="preserve"><value>🐷 Saving goal</value></data>
+  <data name="ActionKiosk" xml:space="preserve"><value>🎫 Kiosk</value></data>
   <data name="ActionPickDestination" xml:space="preserve"><value>🎯 My destination</value></data>
   <data name="ActionRequestCatch" xml:space="preserve"><value>✋ Got them!</value></data>
   <data name="ActionResults" xml:space="preserve"><value>🏆 Results</value></data>
-  <data name="ActionRide" xml:space="preserve"><value>🚌 Ride</value></data>
   <data name="ActionSetDestinations" xml:space="preserve"><value>🎯 Players' destinations</value></data>
-  <data name="ActionSettleLastPing" xml:space="preserve"><value>📍 By last ping</value></data>
+  <data name="ActionSettleLastPing" xml:space="preserve"><value>📍 Last position</value></data>
   <data name="ActionSettleOnMap" xml:space="preserve"><value>🗺️ Mark on map</value></data>
+  <data name="ActionShowCard" xml:space="preserve"><value>🃏 Show card</value></data>
   <data name="ActionStart" xml:space="preserve"><value>🚦 Start</value></data>
   <data name="AdjustAmountPrompt" xml:space="preserve"><value>How many coins to add (e.g. 5) or take (e.g. -5)?</value></data>
   <data name="AdjustReasonPrompt" xml:space="preserve"><value>Reason (visible to everybody):</value></data>
@@ -32,25 +33,27 @@
   <data name="ArrivedYes" xml:space="preserve"><value>Yes, I'm here!</value></data>
   <data name="ButtonFinish" xml:space="preserve"><value>End game</value></data>
   <data name="ButtonLeave" xml:space="preserve"><value>Leave</value></data>
+  <data name="CardButtonDecideLater" xml:space="preserve"><value>Later</value></data>
+  <data name="CardButtonDone" xml:space="preserve"><value>Done</value></data>
+  <data name="CardButtonTake" xml:space="preserve"><value>Take it</value></data>
+  <data name="CardButtonVeto" xml:space="preserve"><value>Veto</value></data>
+  <data name="CardCountPrompt" xml:space="preserve"><value>How many done (0–{0})?</value></data>
+  <data name="CardDoubled" xml:space="preserve"><value>DOUBLE</value></data>
+  <data name="CardPerItemFormat" xml:space="preserve"><value>{0} coins each, up to {1}</value></data>
+  <data name="CardRewardFormat" xml:space="preserve"><value>+{0} coins</value></data>
+  <data name="CardTimeLimitFormat" xml:space="preserve"><value>{0} limit</value></data>
   <data name="CardTypeChallenge" xml:space="preserve"><value>Challenge</value></data>
-  <data name="CardTypeCurse" xml:space="preserve"><value>Curse</value></data>
+  <data name="CardTypeCurse" xml:space="preserve"><value>Disruption</value></data>
+  <data name="CardVetoCostFormat" xml:space="preserve"><value>Veto: {0} on foot only, no cards</value></data>
+  <data name="CardVetoRiding" xml:space="preserve"><value>Veto only after the ride ends</value></data>
   <data name="CatcherUnknown" xml:space="preserve"><value>Not sure</value></data>
   <data name="CaughtWhoTitle" xml:space="preserve"><value>Who caught you?</value></data>
   <data name="ChallengeDoneConfirmFormat" xml:space="preserve"><value>Challenge done? You get {0} coins; it goes to the game log.</value></data>
-  <data name="ChallengeDrawnFormat" xml:space="preserve"><value>{0}
-
-Reward: {1} coins · {2}</value></data>
-  <data name="ChallengeGiveUpConfirmFormat" xml:space="preserve"><value>Give up? You cannot draw another card for {0}.</value></data>
   <data name="ChoosePlayerTitle" xml:space="preserve"><value>Choose a player</value></data>
   <data name="CoinsFormat" xml:space="preserve"><value>{0} coins</value></data>
   <data name="CoinsGainedFormat" xml:space="preserve"><value>+{0} coins</value></data>
-  <data name="CurseDrawnFormat" xml:space="preserve"><value>{0}
-
-+{1} coins now · {2}
-{3}</value></data>
   <data name="DestinationDefaultName" xml:space="preserve"><value>Destination</value></data>
   <data name="DestinationDrawnAtStart" xml:space="preserve"><value>destination drawn at the start</value></data>
-  <data name="DestinationHidden" xml:space="preserve"><value>destination hidden</value></data>
   <data name="DestinationMissing" xml:space="preserve"><value>no destination</value></data>
   <data name="DestinationModeHost" xml:space="preserve"><value>The host sets all</value></data>
   <data name="DestinationModeRandom" xml:space="preserve"><value>Drawn from stations</value></data>
@@ -60,43 +63,80 @@ Reward: {1} coins · {2}</value></data>
   <data name="DurationMinutesFormat" xml:space="preserve"><value>for {0} min</value></data>
   <data name="DurationUntilEndOfTurn" xml:space="preserve"><value>until the end of the turn</value></data>
   <data name="DurationWholeGame" xml:space="preserve"><value>for the whole game</value></data>
+  <data name="EffectCaughtFormat" xml:space="preserve"><value>{0}'s run is over</value></data>
+  <data name="EffectCaughtTitle" xml:space="preserve"><value>CAUGHT!</value></data>
+  <data name="EffectChallengeDone" xml:space="preserve"><value>DONE</value></data>
+  <data name="EffectChasers" xml:space="preserve"><value>CHASING</value></data>
+  <data name="EffectCurseTaken" xml:space="preserve"><value>TAKEN</value></data>
+  <data name="EffectNewRunner" xml:space="preserve"><value>RUNNING</value></data>
+  <data name="EffectNightDetail" xml:space="preserve"><value>Everybody stays exactly where they are. In the morning the game goes on from the same places.</value></data>
+  <data name="EffectNightFormat" xml:space="preserve"><value>Night break until {0}</value></data>
+  <data name="EffectNightTitle" xml:space="preserve"><value>GOOD NIGHT</value></data>
+  <data name="EffectStartTitle" xml:space="preserve"><value>HERE WE GO!</value></data>
+  <data name="EffectTapToClose" xml:space="preserve"><value>Tap to close</value></data>
+  <data name="EffectTurnChaserFormat" xml:space="preserve"><value>The chase starts in {0}</value></data>
+  <data name="EffectTurnRunnerFormat" xml:space="preserve"><value>Your turn! You have {0} and a {1} head start.</value></data>
+  <data name="EffectVetoFormat" xml:space="preserve"><value>On foot for {0}</value></data>
+  <data name="EffectVetoTitle" xml:space="preserve"><value>VETO</value></data>
+  <data name="EffectWinner" xml:space="preserve"><value>WINNER</value></data>
+  <data name="EffectWinners" xml:space="preserve"><value>DRAW</value></data>
   <data name="EventArrivedFormat" xml:space="preserve"><value>{0} reached their destination!</value></data>
+  <data name="EventCardVetoedFormat" xml:space="preserve"><value>Veto: {0}</value></data>
   <data name="EventCatchForced" xml:space="preserve"><value>Catch confirmed by the host</value></data>
   <data name="EventCatchRequestedFormat" xml:space="preserve"><value>{0} reports a catch</value></data>
   <data name="EventCaughtByFormat" xml:space="preserve"><value>{0} caught by {1} after {2}</value></data>
   <data name="EventCaughtFormat" xml:space="preserve"><value>{0} caught after {1}</value></data>
-  <data name="EventChallengeAbandonedFormat" xml:space="preserve"><value>Challenge given up: {0}</value></data>
   <data name="EventChallengeCompletedFormat" xml:space="preserve"><value>Challenge done: {0}</value></data>
   <data name="EventChallengeDrawnFormat" xml:space="preserve"><value>Challenge: {0}</value></data>
   <data name="EventCoinsAdjustedFormat" xml:space="preserve"><value>Host correction: {0} {1}</value></data>
-  <data name="EventCurseDrawnFormat" xml:space="preserve"><value>Curse: {0}</value></data>
+  <data name="EventCurseDrawnFormat" xml:space="preserve"><value>Disruption: {0}</value></data>
+  <data name="EventCurseTakenFormat" xml:space="preserve"><value>Disruption taken: {0}</value></data>
   <data name="EventGameStarted" xml:space="preserve"><value>Game started</value></data>
+  <data name="EventPowerUpFormat" xml:space="preserve"><value>Kiosk: {0}</value></data>
   <data name="EventRideEndedFormat" xml:space="preserve"><value>Ride ended: {0}</value></data>
   <data name="EventRideStartedFormat" xml:space="preserve"><value>Ride started: {0}</value></data>
   <data name="EventTimeUp" xml:space="preserve"><value>Game time is up</value></data>
   <data name="EventTurnStartedFormat" xml:space="preserve"><value>Turn {0}: {1} runs</value></data>
-  <data name="FareModelFixed" xml:space="preserve"><value>Fixed fare per ride</value></data>
-  <data name="FareModelManual" xml:space="preserve"><value>Amount typed by hand</value></data>
-  <data name="FareModelPerKm" xml:space="preserve"><value>Rate per km (GPS track)</value></data>
   <data name="ForceCatchTitleFormat" xml:space="preserve"><value>Who caught {0}?</value></data>
   <data name="ForceCatchWarning" xml:space="preserve"><value>Only when the runner's phone does not answer — otherwise the runner confirms the catch.</value></data>
-  <data name="GameDescription" xml:space="preserve"><value>One player runs to their destination, paying coins for rides; the others chase. Whoever is caught becomes a chaser.</value></data>
+  <data name="GameDescription" xml:space="preserve"><value>One player runs to their destination and pays coins for every minute of travel; the others chase and see them live. After a catch the next one runs.</value></data>
   <data name="GameName" xml:space="preserve"><value>Tag</value></data>
+  <data name="GoalAmountPrompt" xml:space="preserve"><value>How many coins do you want to save?</value></data>
+  <data name="GoalClear" xml:space="preserve"><value>Remove the goal</value></data>
+  <data name="GoalLabelPrompt" xml:space="preserve"><value>What are you saving for? (e.g. a train to Berlin)</value></data>
+  <data name="GoalMissingFormat" xml:space="preserve"><value>{0}: {1} coins missing</value></data>
+  <data name="GoalReachedFormat" xml:space="preserve"><value>{0}: enough!</value></data>
+  <data name="GoalTitle" xml:space="preserve"><value>Saving goal</value></data>
   <data name="HeadStartLeftFormat" xml:space="preserve"><value>Head start {0} · game ends in {1}</value></data>
   <data name="HonourRule" xml:space="preserve"><value>honour rule</value></data>
   <data name="HoursFormat" xml:space="preserve"><value>{0} h</value></data>
   <data name="HoursMinutesFormat" xml:space="preserve"><value>{0} h {1} min</value></data>
-  <data name="InfoBalance" xml:space="preserve"><value>Your coins</value></data>
-  <data name="InfoCooldown" xml:space="preserve"><value>Drawing blocked</value></data>
-  <data name="InfoLastPing" xml:space="preserve"><value>Last ping</value></data>
+  <data name="InfoChaserSeenFormat" xml:space="preserve"><value>{0} — position from {1:HH:mm}</value></data>
+  <data name="InfoDoublePending" xml:space="preserve"><value>Next card is doubled</value></data>
+  <data name="InfoFreezeChasers" xml:space="preserve"><value>You must stand still</value></data>
+  <data name="InfoFreezeRunner" xml:space="preserve"><value>The chasers stand still</value></data>
+  <data name="InfoLocateWaitingFormat" xml:space="preserve"><value>{0} of {1} phones answered</value></data>
+  <data name="InfoNextRunnerFormat" xml:space="preserve"><value>Next to run: {0}</value></data>
   <data name="InfoOwnDestination" xml:space="preserve"><value>Your destination</value></data>
-  <data name="InfoRideDetailFormat" xml:space="preserve"><value>since {0:HH:mm} · advance {1} coins</value></data>
+  <data name="InfoRideDetailFormat" xml:space="preserve"><value>since {0:HH:mm} · {1} by the timetable · {2} coins paid</value></data>
   <data name="InfoRideFormat" xml:space="preserve"><value>Riding: {0}</value></data>
   <data name="InfoRunnerFormat" xml:space="preserve"><value>Runner: {0}</value></data>
   <data name="InfoRunnerRiding" xml:space="preserve"><value>The runner is on a ride</value></data>
+  <data name="InfoSighting" xml:space="preserve"><value>Runner's position</value></data>
+  <data name="InfoStealthChaser" xml:space="preserve"><value>The runner's position is hidden</value></data>
+  <data name="InfoStealthRunner" xml:space="preserve"><value>The chasers cannot see you</value></data>
+  <data name="InfoVeto" xml:space="preserve"><value>Veto: on foot only, no cards</value></data>
+  <data name="InfoZoneFormat" xml:space="preserve"><value>If the game ended now: {0}</value></data>
+  <data name="InfoZoneTitle" xml:space="preserve"><value>Win zone</value></data>
+  <data name="KioskBalanceFormat" xml:space="preserve"><value>You have {0}</value></data>
+  <data name="KioskPowerUps" xml:space="preserve"><value>Extras</value></data>
+  <data name="KioskRides" xml:space="preserve"><value>Tickets — you pay for the minutes of the timetable</value></data>
+  <data name="KioskRidesHint" xml:space="preserve"><value>Walking is always free. Delays cost nothing extra; getting off early gives nothing back.</value></data>
+  <data name="KioskTitle" xml:space="preserve"><value>Kiosk</value></data>
   <data name="LegacyDrawFormat" xml:space="preserve"><value>Draw {0} : {1}</value></data>
   <data name="LegacyNote" xml:space="preserve"><value>Game under the previous rules (teams and targets) — read-only.</value></data>
   <data name="LegacyNoteTitle" xml:space="preserve"><value>Old rules</value></data>
+  <data name="LegacyPingNote" xml:space="preserve"><value>Game under the previous rules (pings and turn bonus) — read-only.</value></data>
   <data name="LegacyRoundDetailsFormat" xml:space="preserve"><value>{0} · targets: {1} · {2} pts</value></data>
   <data name="LegacyRoundFormat" xml:space="preserve"><value>Round {0}: {1} ran</value></data>
   <data name="LegacyScoreFormat" xml:space="preserve"><value>{0} pts</value></data>
@@ -104,39 +144,38 @@ Reward: {1} coins · {2}</value></data>
   <data name="LegacyTeamSecond" xml:space="preserve"><value>Team 2</value></data>
   <data name="LegacyWinnerFormat" xml:space="preserve"><value>{0} wins {1} : {2}</value></data>
   <data name="LegacyYou" xml:space="preserve"><value>(you)</value></data>
-  <data name="LegendDestination" xml:space="preserve"><value>player's destination</value></data>
-  <data name="LegendOwnDestination" xml:space="preserve"><value>your destination</value></data>
-  <data name="LegendRunner" xml:space="preserve"><value>runner / their destination</value></data>
-  <data name="LegendStart" xml:space="preserve"><value>turn start</value></data>
   <data name="MapCatchPoint" xml:space="preserve"><value>Catch point</value></data>
   <data name="MapDestinationFormat" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="MapStart" xml:space="preserve"><value>Start</value></data>
   <data name="MinutesFormat" xml:space="preserve"><value>{0} min</value></data>
-  <data name="NewTurnChaserFormat" xml:space="preserve"><value>{0} runs. The chase starts in {1}.</value></data>
-  <data name="NewTurnRunnerFormat" xml:space="preserve"><value>You are the runner now! You have {0}. The chasers wait for the head start.</value></data>
-  <data name="NewTurnTitleFormat" xml:space="preserve"><value>Turn {0}</value></data>
-  <data name="NextRunnerCatcher" xml:space="preserve"><value>Whoever made the catch</value></data>
-  <data name="NextRunnerRandom" xml:space="preserve"><value>A random chaser</value></data>
   <data name="NoLocation" xml:space="preserve"><value>No GPS position — mark the point on the map.</value></data>
   <data name="NoticeCatchRequestFormat" xml:space="preserve"><value>{0} reports a catch — if true, press “Caught”.</value></data>
   <data name="NoticeHostSettle" xml:space="preserve"><value>The runner's phone did not send its position — settle the game.</value></data>
   <data name="NoticeWaitingForPlayers" xml:space="preserve"><value>At least 2 players are needed — share the game code.</value></data>
-  <data name="NotifyCardTitle" xml:space="preserve"><value>The runner drew a card</value></data>
+  <data name="NotifyCardTitle" xml:space="preserve"><value>The runner has a card</value></data>
   <data name="NotifyCatchRequestTitle" xml:space="preserve"><value>Catch reported</value></data>
   <data name="NotifyCaughtTitle" xml:space="preserve"><value>Caught!</value></data>
   <data name="NotifyGameEndedTitle" xml:space="preserve"><value>Game over</value></data>
   <data name="NotifyHeadStartChaser" xml:space="preserve"><value>You may start chasing.</value></data>
   <data name="NotifyHeadStartRunner" xml:space="preserve"><value>The chasers are coming!</value></data>
   <data name="NotifyHeadStartTitle" xml:space="preserve"><value>Head start over</value></data>
-  <data name="NotifyPingReceivedBody" xml:space="preserve"><value>The runner's new position is on the map.</value></data>
-  <data name="NotifyPingReceivedTitle" xml:space="preserve"><value>New ping</value></data>
+  <data name="NotifyNightEndBody" xml:space="preserve"><value>The game goes on from the same places.</value></data>
+  <data name="NotifyNightEndTitle" xml:space="preserve"><value>The night break is over</value></data>
+  <data name="NotifyNightSoonFormat" xml:space="preserve"><value>The game pauses in {0} min. Rides must end before that.</value></data>
+  <data name="NotifyNightSoonTitle" xml:space="preserve"><value>Night break soon</value></data>
+  <data name="NotifyNightStartFormat" xml:space="preserve"><value>Stay where you are. The game goes on: {0}.</value></data>
+  <data name="NotifyNightStartTitle" xml:space="preserve"><value>Night break</value></data>
   <data name="NotifyTimeUpBody" xml:space="preserve"><value>The destination nearest to the runner wins — open the game.</value></data>
   <data name="NotifyTimeUpTitle" xml:space="preserve"><value>Game time is up</value></data>
   <data name="NotifyTurnTitle" xml:space="preserve"><value>New turn</value></data>
+  <data name="NotifyVetoBody" xml:space="preserve"><value>You may ride and draw cards again.</value></data>
+  <data name="NotifyVetoTitle" xml:space="preserve"><value>The veto is over</value></data>
   <data name="NoTimeLimit" xml:space="preserve"><value>no time limit</value></data>
   <data name="PhaseChase" xml:space="preserve"><value>Chase!</value></data>
   <data name="PhaseChaseLockedFormat" xml:space="preserve"><value>Chase locked: {0}</value></data>
   <data name="PhaseGameOver" xml:space="preserve"><value>Game over</value></data>
+  <data name="PhaseNight" xml:space="preserve"><value>Night break</value></data>
+  <data name="PhaseNightDetailFormat" xml:space="preserve"><value>The game goes on: {0}. Nobody moves and no positions are sent.</value></data>
   <data name="PhaseRunnerChase" xml:space="preserve"><value>You run — the chase is on</value></data>
   <data name="PhaseRunnerHeadStart" xml:space="preserve"><value>You run — the chasers are still waiting</value></data>
   <data name="PhaseSetup" xml:space="preserve"><value>Setup</value></data>
@@ -154,7 +193,27 @@ Reward: {1} coins · {2}</value></data>
   <data name="PointSourceGps" xml:space="preserve"><value>the runner's GPS position</value></data>
   <data name="PointSourceLastKnown" xml:space="preserve"><value>the runner's last known position</value></data>
   <data name="PointSourceManual" xml:space="preserve"><value>position marked by the host</value></data>
-  <data name="PricePerKmFormat" xml:space="preserve"><value>{0:0.#} coins/km</value></data>
+  <data name="PowerUp_DoubleCard" xml:space="preserve"><value>Double stakes</value></data>
+  <data name="PowerUp_FreezeChasers" xml:space="preserve"><value>Red light</value></data>
+  <data name="PowerUp_LocateChasers" xml:space="preserve"><value>Binoculars</value></data>
+  <data name="PowerUp_Stealth" xml:space="preserve"><value>Tunnel</value></data>
+  <data name="PowerUpBuyFormat" xml:space="preserve"><value>{0}
+
+Price: {1} coins. Buy it?</value></data>
+  <data name="PowerUpChaser_DoubleCard" xml:space="preserve"><value>The runner's next card is worth twice as much.</value></data>
+  <data name="PowerUpChaser_FreezeChasers" xml:space="preserve"><value>Do not move for {0}. If you are riding, get off at the next stop.</value></data>
+  <data name="PowerUpChaser_LocateChasers" xml:space="preserve"><value>Your phones send their position to the runner once.</value></data>
+  <data name="PowerUpChaser_Stealth" xml:space="preserve"><value>For {0} you see no new positions of the runner.</value></data>
+  <data name="PowerUpDeniedActive" xml:space="preserve"><value>This is already active.</value></data>
+  <data name="PowerUpDeniedCoinsFormat" xml:space="preserve"><value>It costs {0} coins, you have {1}.</value></data>
+  <data name="PowerUpDeniedPhase" xml:space="preserve"><value>This cannot be bought now.</value></data>
+  <data name="PowerUpDetail_DoubleCard" xml:space="preserve"><value>The next card pays twice as much, but vetoing it takes twice as long.</value></data>
+  <data name="PowerUpDetail_FreezeChasers" xml:space="preserve"><value>The chasers may not move or catch for {0}.</value></data>
+  <data name="PowerUpDetail_LocateChasers" xml:space="preserve"><value>The chasers' phones report their position once.</value></data>
+  <data name="PowerUpDetail_Stealth" xml:space="preserve"><value>Your position is not sent for {0}.</value></data>
+  <data name="PresetCity" xml:space="preserve"><value>City — a few hours</value></data>
+  <data name="PresetExpedition" xml:space="preserve"><value>Expedition — three days between cities</value></data>
+  <data name="PricePerMinuteFormat" xml:space="preserve"><value>{0} coins/min</value></data>
   <data name="RankDistanceFormat" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="RankRowFormat" xml:space="preserve"><value>{0}. {1}</value></data>
   <data name="RequestCatchConfirmFormat" xml:space="preserve"><value>Did you catch {0}? The runner gets a request to confirm.</value></data>
@@ -163,6 +222,7 @@ Reward: {1} coins · {2}</value></data>
   <data name="RestrictionMultiplierFormat" xml:space="preserve"><value>Fares ×{0}</value></data>
   <data name="RestrictionNoDraw" xml:space="preserve"><value>No drawing cards</value></data>
   <data name="RestrictionOnlyFormat" xml:space="preserve"><value>Only: {0}</value></data>
+  <data name="RestrictionVetoFormat" xml:space="preserve"><value>Veto ×{0}</value></data>
   <data name="ResultArrivedFormat" xml:space="preserve"><value>{0} wins by reaching their destination</value></data>
   <data name="ResultDrawFormat" xml:space="preserve"><value>Draw: {0}</value></data>
   <data name="ResultNearestFormat" xml:space="preserve"><value>{0} wins: destination nearest to the runner</value></data>
@@ -176,85 +236,84 @@ Reward: {1} coins · {2}</value></data>
   <data name="ResultsTitle" xml:space="preserve"><value>Results</value></data>
   <data name="ResultsTransactions" xml:space="preserve"><value>Your coins — history</value></data>
   <data name="ResultsTurns" xml:space="preserve"><value>Turns</value></data>
-  <data name="RideChooseFormat" xml:space="preserve"><value>How are you travelling? (you have {0})</value></data>
-  <data name="RideDeniedBanned" xml:space="preserve"><value>A curse forbids this means of transport.</value></data>
-  <data name="RideDeniedCoinsFormat" xml:space="preserve"><value>Starting needs {0} coins, you have {1}. Walk or earn coins.</value></data>
+  <data name="RideConfirmFormat" xml:space="preserve"><value>{0}, {1}: {2} coins up front. {3} coins left.</value></data>
+  <data name="RideDeniedBanned" xml:space="preserve"><value>A disruption rules out this means of transport.</value></data>
+  <data name="RideDeniedCoinsFormat" xml:space="preserve"><value>The ticket costs {0} coins, you have {1}. Walk, earn coins or choose a shorter ride.</value></data>
+  <data name="RideDeniedCurse" xml:space="preserve"><value>First take or veto the disruption you drew.</value></data>
+  <data name="RideDeniedNightFormat" xml:space="preserve"><value>This ride would end after the night break starts ({0}).</value></data>
   <data name="RideDeniedTitle" xml:space="preserve"><value>You cannot ride</value></data>
-  <data name="RideEndedFixedFormat" xml:space="preserve"><value>Fare: {0} coins. Balance: {1}.</value></data>
-  <data name="RideEndedFormat" xml:space="preserve"><value>Ride: {0}, {1} coins in total. Balance: {2}.</value></data>
-  <data name="RideEndedNoTrackFormat" xml:space="preserve"><value>No GPS track — minimum charged: {0} coins. Balance: {1}.</value></data>
-  <data name="RideEndedTitle" xml:space="preserve"><value>Ride ended</value></data>
-  <data name="RideManualPrompt" xml:space="preserve"><value>How many coins does the ride cost?</value></data>
-  <data name="RideManualTitle" xml:space="preserve"><value>Fare</value></data>
-  <data name="RideSummaryFormat" xml:space="preserve"><value>{0} · total {1} coins</value></data>
+  <data name="RideDeniedVetoFormat" xml:space="preserve"><value>The veto lasts until {0} — on foot only until then.</value></data>
+  <data name="RideMinutesInvalid" xml:space="preserve"><value>Enter a number of minutes from 1 to 1440.</value></data>
+  <data name="RideMinutesPrompt" xml:space="preserve"><value>How many minutes does the ride take by the timetable?</value></data>
+  <data name="RideSummaryFormat" xml:space="preserve"><value>{0} · {1} coins</value></data>
   <data name="RoleChaser" xml:space="preserve"><value>Chaser</value></data>
-  <data name="RoleChaserDescription" xml:space="preserve"><value>Chases the runner; rides for free.</value></data>
+  <data name="RoleChaserDescription" xml:space="preserve"><value>Chases the runner and sees them live; rides for free.</value></data>
   <data name="RoleRunner" xml:space="preserve"><value>Runner</value></data>
-  <data name="RoleRunnerDescription" xml:space="preserve"><value>Runs to their destination, pays for rides, draws cards.</value></data>
+  <data name="RoleRunnerDescription" xml:space="preserve"><value>Runs to their destination, pays per minute of travel, earns coins with cards.</value></data>
   <data name="RunnerIsFormat" xml:space="preserve"><value>{0} runs · game ends in {1}</value></data>
-  <data name="SettingsCatchRadius" xml:space="preserve"><value>Catch distance</value></data>
-  <data name="SettingsCatchRadiusHint" xml:space="preserve"><value>A rule for the players — chasers' positions are never sent.</value></data>
   <data name="SettingsDeck" xml:space="preserve"><value>Cards</value></data>
   <data name="SettingsDeckBuiltInFormat" xml:space="preserve"><value>Built-in deck: {0}</value></data>
   <data name="SettingsDeckCustomFormat" xml:space="preserve"><value>Custom deck ({0}): {1}</value></data>
   <data name="SettingsDeckInvalidFormat" xml:space="preserve"><value>The deck could not be loaded: {0}</value></data>
   <data name="SettingsDeckLoad" xml:space="preserve"><value>Load JSON</value></data>
   <data name="SettingsDeckReset" xml:space="preserve"><value>Built-in</value></data>
-  <data name="SettingsDeckSummaryFormat" xml:space="preserve"><value>{0} challenges, {1} curses</value></data>
+  <data name="SettingsDeckScaleHint" xml:space="preserve"><value>Rewards in the deck are written for the Expedition; a shorter game pays a share of them.</value></data>
+  <data name="SettingsDeckSummaryFormat" xml:space="preserve"><value>{0} challenges, {1} disruptions</value></data>
   <data name="SettingsDestinationRadius" xml:space="preserve"><value>Destination reached within</value></data>
   <data name="SettingsDestinations" xml:space="preserve"><value>Players' destinations</value></data>
-  <data name="SettingsDestinationsVisible" xml:space="preserve"><value>Destinations visible</value></data>
-  <data name="SettingsDestinationsVisibleHint" xml:space="preserve"><value>Off: everybody sees only their own until the end.</value></data>
-  <data name="SettingsDrawCooldown" xml:space="preserve"><value>Draw cooldown after giving up</value></data>
-  <data name="SettingsEditFares" xml:space="preserve"><value>Change rates</value></data>
-  <data name="SettingsFareModel" xml:space="preserve"><value>Fares (runner only)</value></data>
-  <data name="SettingsFarePrompt" xml:space="preserve"><value>Coins per ride:</value></data>
-  <data name="SettingsFares" xml:space="preserve"><value>Rates</value></data>
-  <data name="SettingsFaresHint" xml:space="preserve"><value>Per km: the first km up front, the rest after the ride from the GPS track (the balance may go below zero). Walking is free.</value></data>
-  <data name="SettingsFaresManual" xml:space="preserve"><value>The runner types the fare for every ride.</value></data>
+  <data name="SettingsFares" xml:space="preserve"><value>Tickets (runner only, per minute)</value></data>
+  <data name="SettingsFaresHint" xml:space="preserve"><value>Paid up front for the time by the timetable. Chasers ride for free; taxis for at most 30 minutes per trip (honour rule).</value></data>
   <data name="SettingsGameDuration" xml:space="preserve"><value>Game duration</value></data>
   <data name="SettingsHeadStart" xml:space="preserve"><value>Runner's head start every turn</value></data>
   <data name="SettingsMaxDistance" xml:space="preserve"><value>Max. distance from the start</value></data>
   <data name="SettingsMinDistance" xml:space="preserve"><value>Min. distance from the start</value></data>
-  <data name="SettingsNextRunner" xml:space="preserve"><value>Next runner after a catch</value></data>
+  <data name="SettingsNightBreak" xml:space="preserve"><value>Night break</value></data>
+  <data name="SettingsNightBreakHint" xml:space="preserve"><value>Timers stop, no positions are sent, and in the morning everybody starts from the same places.</value></data>
+  <data name="SettingsNightEnd" xml:space="preserve"><value>Until</value></data>
+  <data name="SettingsNightStart" xml:space="preserve"><value>From</value></data>
   <data name="SettingsNoLimit" xml:space="preserve"><value>no limit</value></data>
   <data name="SettingsOnlineOnly" xml:space="preserve"><value>Tag is online only: every player has their own phone, coins and destination. The game draws the roles.</value></data>
-  <data name="SettingsRatePrompt" xml:space="preserve"><value>Coins per km:</value></data>
-  <data name="SettingsRevealInterval" xml:space="preserve"><value>Runner's position revealed every</value></data>
+  <data name="SettingsPowerUpDuration" xml:space="preserve"><value>Duration of “Tunnel” and “Red light”</value></data>
+  <data name="SettingsPowerUps" xml:space="preserve"><value>Kiosk — prices of extras</value></data>
+  <data name="SettingsPreset" xml:space="preserve"><value>Kind of game</value></data>
+  <data name="SettingsPresetHint" xml:space="preserve"><value>Sets all times, prices and distances. You can change each of them afterwards.</value></data>
+  <data name="SettingsPriceChange" xml:space="preserve"><value>Change prices of extras</value></data>
+  <data name="SettingsPriceNewPrompt" xml:space="preserve"><value>Price in coins:</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>The chasers see the runner live. The chasers' position is sent only once, each time “Binoculars” is bought.</value></data>
+  <data name="SettingsRateChange" xml:space="preserve"><value>Change ticket prices</value></data>
+  <data name="SettingsRateNewPrompt" xml:space="preserve"><value>Coins per minute:</value></data>
+  <data name="SettingsRewardPercent" xml:space="preserve"><value>Card rewards</value></data>
   <data name="SettingsSpacing" xml:space="preserve"><value>Min. spacing between destinations</value></data>
   <data name="SettingsStartingCoins" xml:space="preserve"><value>Starting coins (every player)</value></data>
-  <data name="SettingsTurnBonus" xml:space="preserve"><value>Bonus for the new runner</value></data>
-  <data name="SettingsTurnBonusHint" xml:space="preserve"><value>Coins are kept — every player keeps their balance between turns.</value></data>
+  <data name="SettingsVeto" xml:space="preserve"><value>Veto penalty</value></data>
   <data name="SettleLastPingConfirmFormat" xml:space="preserve"><value>Settle by the runner's last position from {0:HH:mm}?</value></data>
   <data name="SetupGuestPick" xml:space="preserve"><value>Pick your destination on the map and wait for the start.</value></data>
   <data name="SetupGuestWait" xml:space="preserve"><value>Waiting for the host to start the game.</value></data>
   <data name="SetupHost" xml:space="preserve"><value>Players join with the code and pick destinations. When everybody is ready — Start.</value></data>
   <data name="SetupHostRandom" xml:space="preserve"><value>Players join with the code; destinations are drawn at the start.</value></data>
   <data name="SetupNotInGame" xml:space="preserve"><value>The game started without you — you can only watch.</value></data>
-  <data name="StartConfirmFormat" xml:space="preserve"><value>Start the game? Players: {0}. The runner will be drawn.</value></data>
+  <data name="StartConfirmFormat" xml:space="preserve"><value>Start the game? Players: {0}. The running order will be drawn.</value></data>
   <data name="StartDrawFailed" xml:space="preserve"><value>Destinations cannot be drawn with these distances — change the start point or the settings.</value></data>
   <data name="StartMissingDestinations" xml:space="preserve"><value>Not every player has a destination.</value></data>
   <data name="StartPointGps" xml:space="preserve"><value>📍 My position (GPS)</value></data>
   <data name="StartPointMap" xml:space="preserve"><value>🗺️ Mark on the map</value></data>
   <data name="StartPointTitle" xml:space="preserve"><value>Start point</value></data>
-  <data name="TimeLimitFormat" xml:space="preserve"><value>{0} min limit</value></data>
   <data name="TimeUpRunnerDetail" xml:space="preserve"><value>Sending your position — the destination nearest to you wins.</value></data>
   <data name="TimeUpWaitDetail" xml:space="preserve"><value>Waiting for the runner's position.</value></data>
   <data name="TransactionChallenge" xml:space="preserve"><value>Challenge</value></data>
-  <data name="TransactionCurse" xml:space="preserve"><value>Curse</value></data>
+  <data name="TransactionCurse" xml:space="preserve"><value>Disruption</value></data>
   <data name="TransactionHost" xml:space="preserve"><value>Host correction</value></data>
+  <data name="TransactionPowerUp" xml:space="preserve"><value>Kiosk</value></data>
   <data name="TransactionRide" xml:space="preserve"><value>Ride</value></data>
   <data name="TransactionStart" xml:space="preserve"><value>Start</value></data>
-  <data name="TransactionTurnBonus" xml:space="preserve"><value>Turn bonus</value></data>
+  <data name="Transport_Bike" xml:space="preserve"><value>Bike / scooter</value></data>
   <data name="Transport_Bus" xml:space="preserve"><value>Bus</value></data>
   <data name="Transport_Ferry" xml:space="preserve"><value>Ferry</value></data>
+  <data name="Transport_HighSpeedTrain" xml:space="preserve"><value>High-speed train</value></data>
   <data name="Transport_Metro" xml:space="preserve"><value>Metro</value></data>
-  <data name="Transport_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Transport_Plane" xml:space="preserve"><value>Plane</value></data>
   <data name="Transport_Train" xml:space="preserve"><value>Train</value></data>
   <data name="Transport_Tram" xml:space="preserve"><value>Tram</value></data>
-  <data name="TurnBonusDetailFormat" xml:space="preserve"><value>bonus {0}</value></data>
-  <data name="TurnBonusFixed" xml:space="preserve"><value>Fixed bonus</value></data>
-  <data name="TurnBonusTopUp" xml:space="preserve"><value>Top up to a minimum</value></data>
   <data name="TurnCaught" xml:space="preserve"><value>caught</value></data>
   <data name="TurnCaughtByFormat" xml:space="preserve"><value>caught by {0}</value></data>
   <data name="TurnForced" xml:space="preserve"><value>confirmed by the host</value></data>
@@ -267,5 +326,6 @@ Reward: {1} coins · {2}</value></data>
   <data name="TurnTimeUp" xml:space="preserve"><value>time up</value></data>
   <data name="UnknownPlayer" xml:space="preserve"><value>?</value></data>
   <data name="UntilFormat" xml:space="preserve"><value>until {0:HH:mm}</value></data>
+  <data name="VetoLengthFormat" xml:space="preserve"><value>on foot for {0}</value></data>
   <data name="YouFormat" xml:space="preserve"><value>{0} (you)</value></data>
 </root>

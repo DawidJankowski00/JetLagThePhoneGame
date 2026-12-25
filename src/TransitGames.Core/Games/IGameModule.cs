@@ -41,9 +41,15 @@ public interface IGameModule
 
     /// <summary>
     /// How often a role whose location is shared (see <see cref="LocationSharing"/>) sends it in an online game,
-    /// e.g. live for Hide and Seek, every N minutes for Tag.
+    /// live by default.
     /// </summary>
     TimeSpan GetLocationShareInterval(GameSettings settings);
+
+    /// <summary>
+    /// Whether this device may send its position right now, on top of <see cref="LocationSharing"/>: a game can pause
+    /// sharing (Tag: at night, or while the runner bought a hidden position). It can never widen the policy.
+    /// </summary>
+    bool IsLocationShared(IGameSession session, DateTimeOffset now);
 
     string SerializeSettings(GameSettings settings);
 

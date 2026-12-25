@@ -5,6 +5,7 @@ using TransitGames.Games.Tag.Cards;
 using TransitGames.Games.Tag.Coins;
 using TransitGames.Games.Tag.Destinations;
 using TransitGames.Games.Tag.Players;
+using TransitGames.Games.Tag.PowerUps;
 using TransitGames.Games.Tag.Resources;
 using TransitGames.Games.Tag.Sync;
 
@@ -20,24 +21,27 @@ public enum DrawBlock
     NotRunner,
     WrongPhase,
 
-    /// <summary>A challenge is still active (one at a time).</summary>
-    ActiveChallenge,
+    /// <summary>A challenge is still in progress, or a disruption waits for a decision (one card at a time).</summary>
+    ActiveCard,
 
-    /// <summary>After giving up a challenge.</summary>
-    Cooldown,
+    /// <summary>Cards are drawn on foot, so a veto never starts in the middle of a ride.</summary>
+    Riding,
+
+    /// <summary>The penalty after a veto.</summary>
+    Veto,
 
     /// <summary>A curse forbids drawing.</summary>
     Cursed,
 }
 
 /// <summary>
-/// A game of Tag: one runner, the other players chase. The runner pays coins for rides, earns them with cards and
-/// wins by reaching their own destination. A catch makes one of the chasers the next runner, starting where the catch
-/// happened; everybody keeps their coins. When the time runs out, the player whose destination is nearest to the
-/// runner wins.
+/// A game of Tag: one runner, the other players chase and see the runner live. The runner pays for rides by the
+/// minute, earns coins with cards, may buy power-ups and wins by reaching their own destination. A catch passes the
+/// run to the next player in the order drawn at the start; everybody keeps their coins. When the time runs out, the
+/// player whose destination is nearest to the runner wins.
 /// <para>
 /// The state is the same on every device: it only changes through sync messages (own ones are echoed), applied
-/// idempotently. Randomness (first runner, next runner, cards) is drawn by the sending device and carried in the
+/// idempotently. Randomness (running order, cards) is drawn by the sending device and carried in the
 /// message. Players are identified by their online device id.
 /// </para>
 /// </summary>
@@ -45,6 +49,9 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
 {
     private CardDeck? _deck;
     private GeoPoint? _ownPosition;
+
+    /// <summary>A request for the chasers' positions older than this is not answered any more.</summary>
+    public static readonly TimeSpan LocateTimeout = TimeSpan.FromMinutes(10);
 
     public TagSession(Guid id, TagSettings settings, string localRoleId)
         : base(id, TagModule.GameId, settings, localRoleId)
@@ -71,7 +78,20 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
 
     public GeoPoint? StartPoint => State.StartPoint;
 
-    public DateTimeOffset? GameEndsAt => State.StartedAt + Settings.GameDuration;
+    /// <summary>The time limit; one that falls into a night break is moved to the evening it started.</summary>
+    public DateTimeOffset? GameEndsAt
+    {
+        get
+        {
+            if (State.StartedAt is not { } start)
+            {
+                return null;
+            }
+
+            var end = start + Settings.GameDuration;
+            return Settings.Clock.At(end.AddTicks(-1)) is { } night && night.Start > start ? night.Start : end;
+        }
+    }
 
     public IReadOnlyList<TagPlayer> Players => State.Players;
 
@@ -86,7 +106,7 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
     /// <summary>Before the start: whether this device's player is in the game (after the start only the roster plays).</summary>
     public bool IsLocalPlayerInGame => !IsStarted || LocalPlayer is not null;
 
-    public DateTimeOffset? HeadStartEndsAt => CurrentTurn is { } turn ? turn.StartedAt + Settings.HeadStart : null;
+    public DateTimeOffset? HeadStartEndsAt => CurrentTurn is { } turn ? Settings.Clock.Add(turn.StartedAt, Settings.HeadStart) : null;
 
     public TagGameEnd? End => State.End;
 
@@ -98,14 +118,36 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
 
     public IReadOnlyList<DrawnCard> DrawnCards => State.Cards;
 
+    public IReadOnlyList<BoughtPowerUp> PowerUps => State.PowerUps;
+
+    /// <summary>The coins this player is saving for (only on this device).</summary>
+    public CoinGoal? Goal => State.Goal;
+
+    public void SetGoal(CoinGoal? goal) => Mutate(s => s.Goal = goal);
+
+    /// <summary>Who runs after the next catch.</summary>
+    public Guid NextRunnerId => RunnerSelection.Next([.. State.Players.Select(p => p.Id)], CurrentTurn!.RunnerId);
+
     public TagPlayer? FindPlayer(Guid id) => State.Players.FirstOrDefault(p => p.Id == id);
 
     public TagPhase Phase(DateTimeOffset now) =>
         State.End is not null || Status == SessionStatus.Finished ? TagPhase.GameOver
         : CurrentTurn is not { } turn ? TagPhase.Setup
         : now >= GameEndsAt ? TagPhase.TimeUp
-        : now < turn.StartedAt + Settings.HeadStart ? TagPhase.HeadStart
+        : Settings.Clock.At(now) is not null ? TagPhase.NightBreak
+        : now < HeadStartEndsAt ? TagPhase.HeadStart
         : TagPhase.Chase;
+
+    /// <summary>The game is on: head start or chase, not at night.</summary>
+    public bool IsInPlay(DateTimeOffset now) => Phase(now) is TagPhase.HeadStart or TagPhase.Chase;
+
+    /// <summary>When the current night break ends (null: there is none now).</summary>
+    public DateTimeOffset? NightBreakEndsAt(DateTimeOffset now) => Settings.Clock.At(now)?.End;
+
+    /// <summary>
+    /// Whether this device may send its position now: only the runner, only while the game is on, and not in stealth.
+    /// </summary>
+    public bool SharesLocation(DateTimeOffset now) => IsLocalRunner && IsInPlay(now) && StealthEndsAt(now) is null;
 
     /// <summary>The chasers may not chase (e.g. confirm a catch) during the head start.</summary>
     public bool IsChaseLocked(DateTimeOffset now) => Phase(now) == TagPhase.HeadStart;
@@ -119,54 +161,53 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
 
     public IEnumerable<CoinTransaction> TransactionsOf(Guid playerId) => State.Transactions.Where(t => t.PlayerId == playerId);
 
-    /// <summary>Coins the new runner of a later turn gets: fixed, or the top-up to the minimum.</summary>
-    public int TurnBonusFor(int balance) => Settings.TurnBonusMode == TurnBonusMode.TopUp
-        ? Math.Max(0, Settings.TopUpMinimum - balance)
-        : Math.Max(0, Settings.TurnBonus);
-
     // ---- Cards and curses ------------------------------------------------------------------------------------
 
     public CardDefinition? CardOf(DrawnCard drawn) => Deck.Find(drawn.CardId);
 
-    /// <summary>When an active challenge can no longer be completed (null: no time limit).</summary>
+    /// <summary>Coins the card pays in this game: scaled by the settings, doubled when drawn so.</summary>
+    public int RewardOf(DrawnCard drawn, int count = 1) =>
+        CardOf(drawn) is not { } card ? 0
+        : Settings.RewardOf(card) * (card.MaxCount is { } max ? Math.Clamp(count, 0, max) : 1) * (drawn.Doubled ? 2 : 1);
+
+    /// <summary>When a challenge can no longer be completed (null: no time limit).</summary>
     public DateTimeOffset? ChallengeDeadline(DrawnCard drawn) =>
-        CardOf(drawn)?.TimeLimitMinutes is { } minutes ? drawn.DrawnAt.AddMinutes(minutes) : null;
+        CardOf(drawn)?.TimeLimitMinutes is { } minutes ? Settings.Clock.Add(drawn.DrawnAt, TimeSpan.FromMinutes(minutes)) : null;
 
-    /// <summary>The runner's challenge in progress (not done, not given up, not expired).</summary>
-    public DrawnCard? ActiveChallenge(DateTimeOffset now) =>
-        CurrentTurn is not { } turn ? null
-        : State.Cards.LastOrDefault(c => c.Type == CardType.Challenge && c.Status == DrawnCardStatus.Active
-            && c.PlayerId == turn.RunnerId && c.Turn == turn.Index && !(ChallengeDeadline(c) <= now));
+    /// <summary>The card in the runner's hand: a challenge in progress or a curse to take or veto.</summary>
+    public DrawnCard? ActiveCard(DateTimeOffset now) =>
+        CurrentTurn is not { EndedAt: null } turn ? null
+        : State.Cards.LastOrDefault(c => c.Turn == turn.Index && c.Status == DrawnCardStatus.Active && !(ChallengeDeadline(c) <= now));
 
-    /// <summary>Curses of <paramref name="playerId"/> active at <paramref name="now"/>, with their expiry.</summary>
+    /// <summary>Curses taken by <paramref name="playerId"/> that work at <paramref name="now"/>, with their expiry.</summary>
     public IReadOnlyList<ActiveCurse> ActiveCurses(Guid playerId, DateTimeOffset now)
     {
         var result = new List<ActiveCurse>();
-        foreach (var drawn in State.Cards.Where(c => c.Type == CardType.Curse && c.PlayerId == playerId))
+        if (State.End is not null)
         {
-            if (CardOf(drawn) is not { } card)
+            return result;
+        }
+
+        foreach (var drawn in State.Cards.Where(c => c.Type == CardType.Curse && c.Status == DrawnCardStatus.Completed && c.PlayerId == playerId))
+        {
+            if (CardOf(drawn) is not { } card || drawn.ResolvedAt is not { } taken || taken > now)
             {
                 continue;
             }
 
             var duration = card.CurseDuration;
-            var active = duration.Kind switch
+            DateTimeOffset? expires = duration.Kind switch
             {
-                CurseDurationKind.UntilEndOfTurn => CurrentTurn is { } turn && turn.Index == drawn.Turn && turn.EndedAt is null,
-                CurseDurationKind.Minutes => now < drawn.DrawnAt.AddMinutes(duration.Minutes),
-                _ => true,
+                CurseDurationKind.Minutes => Settings.Clock.Add(taken, TimeSpan.FromMinutes(duration.Minutes)),
+                CurseDurationKind.WholeGame => GameEndsAt,
+                _ => null,
             };
-            if (active && State.End is null)
+            var active = duration.Kind == CurseDurationKind.UntilEndOfTurn
+                ? CurrentTurn is { EndedAt: null } turn && turn.Index == drawn.Turn
+                : now < expires;
+            if (active)
             {
-                result.Add(new ActiveCurse(
-                    drawn,
-                    card,
-                    duration.Kind switch
-                    {
-                        CurseDurationKind.Minutes => drawn.DrawnAt.AddMinutes(duration.Minutes),
-                        CurseDurationKind.WholeGame => GameEndsAt,
-                        _ => null,
-                    }));
+                result.Add(new ActiveCurse(drawn, card, expires));
             }
         }
 
@@ -177,32 +218,50 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
     public IReadOnlyList<CardRestriction> ActiveRestrictions(Guid playerId, DateTimeOffset now) =>
         [.. ActiveCurses(playerId, now).Select(c => c.Card.Restriction).OfType<CardRestriction>()];
 
-    /// <summary>Until when drawing is blocked after the last challenge was given up or expired.</summary>
-    public DateTimeOffset? DrawCooldownEndsAt(DateTimeOffset now)
+    /// <summary>How long vetoing <paramref name="drawn"/> at <paramref name="at"/> costs.</summary>
+    public TimeSpan VetoDurationFor(DrawnCard drawn, DateTimeOffset at) =>
+        Settings.VetoDuration * (drawn.Doubled ? 2 : 1)
+        * FareCalculator.Multiplier(ActiveRestrictions(drawn.PlayerId, at), RestrictionKind.VetoMultiplier);
+
+    /// <summary>
+    /// Until when the runner may only walk after a veto in this turn. A challenge that ran out of time counts as
+    /// vetoed at its deadline — or, when that was during a ride, at the end of the ride.
+    /// </summary>
+    public DateTimeOffset? VetoEndsAt(DateTimeOffset now)
     {
-        if (CurrentTurn is not { } turn)
+        if (CurrentTurn is not { EndedAt: null } turn)
         {
             return null;
         }
 
-        var ends = State.Cards
-            .Where(c => c.Type == CardType.Challenge && c.PlayerId == turn.RunnerId)
-            .Select(c => c.Status == DrawnCardStatus.Abandoned ? c.ResolvedAt
-                : c.Status == DrawnCardStatus.Active && ChallengeDeadline(c) is { } deadline && deadline <= now ? deadline
-                : null)
-            .OfType<DateTimeOffset>()
-            .Select(at => at + Settings.DrawCooldown)
-            .DefaultIfEmpty(DateTimeOffset.MinValue)
-            .Max();
-        return ends > now ? ends : null;
+        DateTimeOffset? last = null;
+        foreach (var card in State.Cards.Where(c => c.Turn == turn.Index))
+        {
+            var from = card.Status switch
+            {
+                DrawnCardStatus.Vetoed => card.ResolvedAt,
+                DrawnCardStatus.Active when ChallengeDeadline(card) is { } deadline && deadline <= now => AfterRide(deadline),
+                _ => null,
+            };
+            if (from is { } start && Settings.Clock.Add(start, VetoDurationFor(card, start)) is var end && end > now && !(end <= last))
+            {
+                last = end;
+            }
+        }
+
+        return last;
+
+        DateTimeOffset? AfterRide(DateTimeOffset at) =>
+            State.Rides.LastOrDefault(r => r.Turn == turn.Index && r.StartedAt <= at && !(r.EndedAt <= at)) is { } ride ? ride.EndedAt : at;
     }
 
     public DrawBlock DrawBlockReason(DateTimeOffset now) =>
         !IsLocalRunner ? DrawBlock.NotRunner
-        : Phase(now) is not (TagPhase.HeadStart or TagPhase.Chase) ? DrawBlock.WrongPhase
-        : ActiveChallenge(now) is not null ? DrawBlock.ActiveChallenge
+        : !IsInPlay(now) ? DrawBlock.WrongPhase
+        : ActiveCard(now) is not null ? DrawBlock.ActiveCard
+        : OpenRide(LocalPlayerId) is not null ? DrawBlock.Riding
+        : VetoEndsAt(now) is not null ? DrawBlock.Veto
         : ActiveRestrictions(LocalPlayerId, now).Any(r => r.Kind == RestrictionKind.NoDraw) ? DrawBlock.Cursed
-        : DrawCooldownEndsAt(now) is not null ? DrawBlock.Cooldown
         : DrawBlock.None;
 
     public CardDrawPayload CreateDraw(DateTimeOffset now, Random random)
@@ -212,47 +271,112 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
             throw new InvalidOperationException($"Cannot draw now: {block}.");
         }
 
-        var drawnIds = State.Cards.Select(c => c.CardId).ToHashSet();
-        return new CardDrawPayload(CurrentTurn!.Index, Guid.NewGuid(), Deck.Draw(drawnIds, random).Id, now);
+        var used = State.Cards.Where(c => c.Status == DrawnCardStatus.Completed).Select(c => c.CardId).ToHashSet();
+        var lastVetoed = State.Cards.LastOrDefault(c => c.Status is DrawnCardStatus.Vetoed or DrawnCardStatus.Active)?.CardId;
+        return new CardDrawPayload(CurrentTurn!.Index, Guid.NewGuid(), Deck.Draw(used, random, lastVetoed).Id, HasPendingDouble, now);
     }
 
-    public bool CanCompleteChallenge(DrawnCard drawn, DateTimeOffset now) =>
-        IsLocalRunner && drawn.Status == DrawnCardStatus.Active && drawn.Type == CardType.Challenge
-        && drawn.Turn == CurrentTurn?.Index && !(ChallengeDeadline(drawn) <= now) && Phase(now) is TagPhase.HeadStart or TagPhase.Chase;
+    /// <summary>A challenge can be reported as done (also during a ride); a curse can be taken.</summary>
+    public bool CanComplete(DrawnCard drawn, DateTimeOffset now) => IsLocalRunner && IsInPlay(now) && ActiveCard(now)?.Id == drawn.Id;
+
+    /// <summary>A veto means walking, so it has to wait for the end of a ride.</summary>
+    public bool CanVeto(DrawnCard drawn, DateTimeOffset now) => CanComplete(drawn, now) && OpenRide(LocalPlayerId) is null;
+
+    // ---- Power-ups -------------------------------------------------------------------------------------------
+
+    /// <summary>A bought <see cref="PowerUpKind.DoubleCard"/> waits for the next card of this turn.</summary>
+    public bool HasPendingDouble =>
+        CurrentTurn is { EndedAt: null } turn
+        && State.PowerUps.Count(p => p.Turn == turn.Index && p.Kind == PowerUpKind.DoubleCard) > State.Cards.Count(c => c.Turn == turn.Index && c.Doubled);
+
+    /// <summary>Until when the runner's position is hidden (null: it is not).</summary>
+    public DateTimeOffset? StealthEndsAt(DateTimeOffset now) => PowerUpEndsAt(PowerUpKind.Stealth, now);
+
+    /// <summary>Until when the chasers must stand still (null: they may move).</summary>
+    public DateTimeOffset? FreezeEndsAt(DateTimeOffset now) => PowerUpEndsAt(PowerUpKind.FreezeChasers, now);
+
+    public PowerUpQuote QuotePowerUp(PowerUpKind kind, DateTimeOffset now)
+    {
+        var price = Settings.PriceOf(kind);
+        var denial = !IsLocalRunner || !IsInPlay(now) || kind == PowerUpKind.FreezeChasers && Phase(now) != TagPhase.Chase ? PowerUpDenial.WrongPhase
+            : IsStillActive(kind, now) ? PowerUpDenial.AlreadyActive
+            : price > Balance(LocalPlayerId) ? PowerUpDenial.NotEnoughCoins
+            : PowerUpDenial.None;
+        return new PowerUpQuote(kind, price, denial);
+    }
+
+    public PowerUpPayload CreatePowerUp(PowerUpKind kind, DateTimeOffset now)
+    {
+        var quote = QuotePowerUp(kind, now);
+        return quote.IsAllowed
+            ? new PowerUpPayload(CurrentTurn!.Index, Guid.NewGuid(), kind, quote.Price, now)
+            : throw new InvalidOperationException($"Cannot buy {kind}: {quote.Denial}.");
+    }
+
+    /// <summary>The runner's request for positions this chaser's phone should answer now (once per request).</summary>
+    public BoughtPowerUp? LocateRequestToAnswer(DateTimeOffset now) =>
+        LocalPlayer is null || IsLocalRunner || !IsInPlay(now) ? null
+        : State.PowerUps.LastOrDefault(p => p.Kind == PowerUpKind.LocateChasers && p.Turn == CurrentTurn!.Index && now - p.At < LocateTimeout
+            && !State.ChaserSightings.Any(s => s.PowerUpId == p.Id && s.PlayerId == LocalPlayerId));
+
+    /// <summary>Answers to the newest request of this turn.</summary>
+    public IReadOnlyList<ChaserSighting> ChaserSightings =>
+        CurrentTurn is { EndedAt: null } turn && State.PowerUps.LastOrDefault(p => p.Kind == PowerUpKind.LocateChasers && p.Turn == turn.Index) is { } request
+            ? [.. State.ChaserSightings.Where(s => s.PowerUpId == request.Id)]
+            : [];
+
+    private bool IsStillActive(PowerUpKind kind, DateTimeOffset now) => kind switch
+    {
+        PowerUpKind.DoubleCard => HasPendingDouble,
+        PowerUpKind.LocateChasers => false,
+        _ => PowerUpEndsAt(kind, now) is not null,
+    };
+
+    private DateTimeOffset? PowerUpEndsAt(PowerUpKind kind, DateTimeOffset now) =>
+        CurrentTurn is { EndedAt: null } turn && State.PowerUps.LastOrDefault(p => p.Turn == turn.Index && p.Kind == kind) is { } bought
+            && Settings.Clock.Add(bought.At, Settings.PowerUpDuration) is var end && end > now
+            ? end
+            : null;
 
     // ---- Rides -----------------------------------------------------------------------------------------------
 
     public TagRide? OpenRide(Guid playerId) => State.Rides.LastOrDefault(r => r.PlayerId == playerId && r.IsOpen);
 
-    /// <summary>What a ride with <paramref name="mode"/> would cost the local runner now, and whether it may start.</summary>
-    public FareQuote QuoteRide(TransportMode mode, DateTimeOffset now, int? manualFare = null) =>
-        FareCalculator.Quote(Settings, mode, Balance(LocalPlayerId), ActiveRestrictions(LocalPlayerId, now), manualFare);
-
-    public RideStartPayload CreateRideStart(TransportMode mode, DateTimeOffset now, int? manualFare = null)
+    /// <summary>What a ride of <paramref name="minutes"/> by the timetable costs the local runner now, and whether it may start.</summary>
+    public FareQuote QuoteRide(TransportMode mode, int minutes, DateTimeOffset now)
     {
-        if (!IsLocalRunner || Phase(now) is not (TagPhase.HeadStart or TagPhase.Chase) || OpenRide(LocalPlayerId) is not null)
+        var restrictions = ActiveRestrictions(LocalPlayerId, now);
+        var fare = FareCalculator.Fare(Settings, mode, minutes, restrictions);
+
+        // The game's last evening has no morning after it: a ride may run into the end of the game.
+        var tooLate = Settings.Clock.Next(now) is { } night && night.Start < GameEndsAt && now.AddMinutes(minutes) > night.Start;
+        var denial = VetoEndsAt(now) is not null ? RideDenial.Veto
+            : ActiveCard(now) is { Type: CardType.Curse } ? RideDenial.UndecidedCurse
+            : !FareCalculator.IsAllowed(mode, restrictions) ? RideDenial.TransportBanned
+            : tooLate ? RideDenial.NightBreak
+            : fare > Balance(LocalPlayerId) ? RideDenial.NotEnoughCoins
+            : RideDenial.None;
+        return new FareQuote(mode, minutes, fare, denial);
+    }
+
+    public RideStartPayload CreateRideStart(TransportMode mode, int minutes, DateTimeOffset now)
+    {
+        if (!IsLocalRunner || !IsInPlay(now) || OpenRide(LocalPlayerId) is not null || minutes is < 1 or > FareCalculator.MaxMinutes)
         {
             throw new InvalidOperationException("Only the runner can start a ride, one at a time.");
         }
 
-        var quote = QuoteRide(mode, now, manualFare);
-        if (!quote.IsAllowed)
-        {
-            throw new InvalidOperationException($"The ride is not allowed: {quote.Denial}.");
-        }
-
-        return new RideStartPayload(CurrentTurn!.Index, Guid.NewGuid(), mode, Settings.FareModel, quote.Upfront, quote.Multiplier, now);
+        var quote = QuoteRide(mode, minutes, now);
+        return quote.IsAllowed
+            ? new RideStartPayload(CurrentTurn!.Index, Guid.NewGuid(), mode, minutes, quote.Fare, now)
+            : throw new InvalidOperationException($"The ride is not allowed: {quote.Denial}.");
     }
-
-    /// <param name="distanceMeters">Length of the ride's GPS track (per-km fares).</param>
-    public RideEndPayload CreateRideEnd(TagRide ride, double distanceMeters, DateTimeOffset now) =>
-        new(ride.Id, distanceMeters, FareCalculator.TotalFare(Settings, ride.Mode, ride.FareModel, ride.Upfront, ride.Multiplier, distanceMeters), now);
 
     // ---- Catch, arrival, end ---------------------------------------------------------------------------------
 
-    /// <summary>A chaser may ask the runner to confirm a catch once the head start is over.</summary>
+    /// <summary>A chaser may ask the runner to confirm a catch once the head start is over and unless frozen.</summary>
     public bool CanRequestCatch(DateTimeOffset now) =>
-        !IsLocalRunner && LocalPlayer is not null && Phase(now) == TagPhase.Chase;
+        !IsLocalRunner && LocalPlayer is not null && Phase(now) == TagPhase.Chase && FreezeEndsAt(now) is null;
 
     /// <summary>The runner confirms a catch; the host may force it when the runner's phone does not.</summary>
     public bool CanConfirmCatch(DateTimeOffset now) => (IsLocalRunner || IsHost) && Phase(now) == TagPhase.Chase;
@@ -261,23 +385,16 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
     public IReadOnlyList<CatchRequest> PendingCatchRequests =>
         CurrentTurn is { EndedAt: null } turn ? [.. State.CatchRequests.Where(r => r.Turn == turn.Index).OrderByDescending(r => r.At)] : [];
 
-    public CatchPayload CreateCatch(DateTimeOffset now, Guid? catcherId, GeoPoint point, Random random)
-    {
-        if (!CanConfirmCatch(now))
-        {
-            throw new InvalidOperationException("A catch can only be confirmed by the runner or the host after the head start.");
-        }
-
-        var turn = CurrentTurn!;
-        var next = RunnerSelection.PickNext([.. State.Players.Select(p => p.Id)], turn.RunnerId, catcherId, Settings.NextRunner, random);
-        return new CatchPayload(turn.Index, now, catcherId, point, next, Forced: !IsLocalRunner);
-    }
+    public CatchPayload CreateCatch(DateTimeOffset now, Guid? catcherId, GeoPoint point) =>
+        CanConfirmCatch(now)
+            ? new CatchPayload(CurrentTurn!.Index, now, catcherId, point, Forced: !IsLocalRunner)
+            : throw new InvalidOperationException("A catch can only be confirmed by the runner or the host after the head start.");
 
     public bool IsAtOwnDestination(GeoPoint point) =>
         LocalPlayer?.Destination is { } destination && destination.Location.DistanceTo(point) <= Settings.DestinationRadiusMeters;
 
     public bool CanReportArrival(GeoPoint point, DateTimeOffset now) =>
-        IsLocalRunner && Phase(now) is TagPhase.HeadStart or TagPhase.Chase && IsAtOwnDestination(point);
+        IsLocalRunner && IsInPlay(now) && IsAtOwnDestination(point);
 
     public ArrivedPayload CreateArrival(DateTimeOffset now) => new(CurrentTurn!.Index, now);
 
@@ -296,7 +413,7 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
 
     /// <summary>
     /// The start the host sends: the joined players (roster), their destinations (picked, or drawn now from the game's
-    /// stations) and the first runner drawn at random.
+    /// stations) and the running order drawn at random; the first one starts.
     /// </summary>
     /// <returns>The payload, or null when a player has no destination or the stations do not allow a fair draw.</returns>
     public StartPayload? CreateStart(DateTimeOffset now, GeoPoint startPoint, IReadOnlyList<(Guid Id, string Name)> roster, Random random)
@@ -328,8 +445,7 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
         }
 
         var players = roster.Select((p, i) => new StartPlayer(p.Id, p.Name, destinations[i]!.Location, destinations[i]!.Name)).ToList();
-        var runner = RunnerSelection.PickFirst([.. roster.Select(p => p.Id)], random);
-        return new StartPayload(now, startPoint, players, runner);
+        return new StartPayload(now, startPoint, RunnerSelection.DrawOrder(players, random));
     }
 
     // ---- Applying messages -----------------------------------------------------------------------------------
@@ -346,7 +462,7 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
 
     public void ApplyStart(StartPayload start)
     {
-        if (IsStarted || start.Players.Count < 2 || start.Players.All(p => p.Id != start.RunnerId))
+        if (IsStarted || start.Players.Count < 2)
         {
             return;
         }
@@ -361,7 +477,7 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
                 Name = p.Name,
                 Destination = p.Destination is { } location ? new TagDestination(location, p.DestinationName ?? string.Empty) : null,
             })];
-            s.Turns.Add(new TagTurn { Index = 0, RunnerId = start.RunnerId, StartedAt = start.StartedAt, StartPoint = start.StartPoint });
+            s.Turns.Add(new TagTurn { Index = 0, RunnerId = start.Players[0].Id, StartedAt = start.StartedAt, StartPoint = start.StartPoint });
             foreach (var player in s.Players)
             {
                 AddTransaction(s, player.Id, start.StartedAt, Settings.StartingCoins, CoinTransactionKind.Start, 0);
@@ -388,12 +504,11 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
                 PlayerId = turn.RunnerId,
                 Turn = turn.Index,
                 Mode = payload.Mode,
-                FareModel = payload.FareModel,
                 StartedAt = payload.At,
-                Upfront = payload.Upfront,
-                Multiplier = payload.Multiplier,
+                Minutes = payload.Minutes,
+                Fare = payload.Fare,
             });
-            AddTransaction(s, turn.RunnerId, payload.At, -payload.Upfront, CoinTransactionKind.Ride, turn.Index, TagTexts.Transport(payload.Mode), payload.RideId);
+            AddTransaction(s, turn.RunnerId, payload.At, -payload.Fare, CoinTransactionKind.Ride, turn.Index, TagTexts.Transport(payload.Mode), payload.RideId);
         });
 
         Raise(GameEvent.Create(
@@ -401,7 +516,7 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
             payload.At,
             TagEventTypes.RideStarted,
             string.Format(TagStrings.EventRideStartedFormat, TagTexts.Transport(payload.Mode)),
-            string.Format(TagStrings.CoinsFormat, payload.Upfront),
+            string.Format(TagStrings.RideSummaryFormat, TagTexts.Minutes(payload.Minutes), payload.Fare),
             OwnLocation(turn.RunnerId),
             TagRoles.Runner));
     }
@@ -413,19 +528,14 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
             return;
         }
 
-        Mutate(s =>
-        {
-            CloseRide(s, ride, payload.At, payload.DistanceMeters, payload.TotalFare);
-        });
-
+        Mutate(_ => ride.EndedAt = payload.At);
         Raise(GameEvent.Create(
             Id,
             payload.At,
             TagEventTypes.RideEnded,
             string.Format(TagStrings.EventRideEndedFormat, TagTexts.Transport(ride.Mode)),
-            string.Format(TagStrings.RideSummaryFormat, TagTexts.Distance(payload.DistanceMeters), payload.TotalFare),
-            OwnLocation(ride.PlayerId),
-            TagRoles.Runner));
+            location: OwnLocation(ride.PlayerId),
+            actorRoleId: TagRoles.Runner));
     }
 
     public void ApplyCardDraw(CardDrawPayload payload)
@@ -436,54 +546,89 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
             return;
         }
 
-        Mutate(s =>
+        Mutate(s => s.Cards.Add(new DrawnCard
         {
-            s.Cards.Add(new DrawnCard
-            {
-                Id = payload.DrawId,
-                CardId = card.Id,
-                Type = card.Type,
-                PlayerId = turn.RunnerId,
-                Turn = turn.Index,
-                DrawnAt = payload.At,
-                Status = card.Type == CardType.Curse ? DrawnCardStatus.Completed : DrawnCardStatus.Active,
-                ResolvedAt = card.Type == CardType.Curse ? payload.At : null,
-            });
-            if (card.Type == CardType.Curse && card.Reward > 0)
-            {
-                AddTransaction(s, turn.RunnerId, payload.At, card.Reward, CoinTransactionKind.Curse, turn.Index, card.LocalizedTitle, payload.DrawId);
-            }
-        });
+            Id = payload.DrawId,
+            CardId = card.Id,
+            Type = card.Type,
+            PlayerId = turn.RunnerId,
+            Turn = turn.Index,
+            DrawnAt = payload.At,
+            Doubled = payload.Doubled,
+        }));
 
         var format = card.Type == CardType.Curse ? TagStrings.EventCurseDrawnFormat : TagStrings.EventChallengeDrawnFormat;
         Raise(GameEvent.Create(
-            Id, payload.At, TagEventTypes.CardDrawn, string.Format(format, card.LocalizedTitle), card.LocalizedDescription, OwnLocation(turn.RunnerId), TagRoles.Runner));
+            Id, payload.At, TagEventTypes.CardDrawn, string.Format(format, card.LocalizedTitle) + (payload.Doubled ? " ×2" : string.Empty),
+            card.LocalizedDescription, OwnLocation(turn.RunnerId), TagRoles.Runner));
     }
 
     public void ApplyCardResolve(CardResolvePayload payload)
     {
-        if (State.Cards.FirstOrDefault(c => c.Id == payload.DrawId) is not { Status: DrawnCardStatus.Active, Type: CardType.Challenge } drawn
+        // A challenge past its deadline is already vetoed by the clock.
+        if (State.Cards.FirstOrDefault(c => c.Id == payload.DrawId) is not { Status: DrawnCardStatus.Active } drawn
             || CardOf(drawn) is not { } card
-            || payload.Completed && ChallengeDeadline(drawn) is { } deadline && payload.At > deadline)
+            || ChallengeDeadline(drawn) is { } deadline && payload.At > deadline)
+        {
+            return;
+        }
+
+        var isCurse = card.Type == CardType.Curse;
+        var reward = payload.Completed ? RewardOf(drawn, payload.Count) : 0;
+        Mutate(s =>
+        {
+            drawn.Status = payload.Completed ? DrawnCardStatus.Completed : DrawnCardStatus.Vetoed;
+            drawn.ResolvedAt = payload.At;
+            if (reward > 0)
+            {
+                AddTransaction(s, drawn.PlayerId, payload.At, reward, isCurse ? CoinTransactionKind.Curse : CoinTransactionKind.Challenge, drawn.Turn, card.LocalizedTitle, drawn.Id);
+            }
+        });
+
+        Raise(payload.Completed
+            ? GameEvent.Create(
+                Id, payload.At, isCurse ? TagEventTypes.CurseTaken : TagEventTypes.ChallengeCompleted,
+                string.Format(isCurse ? TagStrings.EventCurseTakenFormat : TagStrings.EventChallengeCompletedFormat, card.LocalizedTitle),
+                string.Format(TagStrings.CoinsGainedFormat, reward), OwnLocation(drawn.PlayerId), TagRoles.Runner)
+            : GameEvent.Create(
+                Id, payload.At, TagEventTypes.CardVetoed, string.Format(TagStrings.EventCardVetoedFormat, card.LocalizedTitle),
+                string.Format(TagStrings.VetoLengthFormat, TagTexts.Minutes((int)Math.Round(VetoDurationFor(drawn, payload.At).TotalMinutes))),
+                OwnLocation(drawn.PlayerId), TagRoles.Runner));
+    }
+
+    public void ApplyPowerUp(PowerUpPayload payload)
+    {
+        if (CurrentTurn is not { } turn || payload.Turn != turn.Index || turn.EndedAt is not null || State.PowerUps.Any(p => p.Id == payload.Id))
         {
             return;
         }
 
         Mutate(s =>
         {
-            drawn.Status = payload.Completed ? DrawnCardStatus.Completed : DrawnCardStatus.Abandoned;
-            drawn.ResolvedAt = payload.At;
-            if (payload.Completed && card.Reward > 0)
-            {
-                AddTransaction(s, drawn.PlayerId, payload.At, card.Reward, CoinTransactionKind.Challenge, drawn.Turn, card.LocalizedTitle, drawn.Id);
-            }
+            s.PowerUps.Add(new BoughtPowerUp { Id = payload.Id, Kind = payload.Kind, PlayerId = turn.RunnerId, Turn = turn.Index, At = payload.At, Price = payload.Price });
+            AddTransaction(s, turn.RunnerId, payload.At, -payload.Price, CoinTransactionKind.PowerUp, turn.Index, TagTexts.PowerUp(payload.Kind), payload.Id);
         });
+        Raise(GameEvent.Create(
+            Id,
+            payload.At,
+            TagEventTypes.PowerUpBought,
+            string.Format(TagStrings.EventPowerUpFormat, TagTexts.PowerUp(payload.Kind)),
+            TagTexts.PowerUpForChasers(payload.Kind, Settings.PowerUpDuration),
+            OwnLocation(turn.RunnerId),
+            TagRoles.Runner));
+    }
 
-        Raise(payload.Completed
-            ? GameEvent.Create(Id, payload.At, TagEventTypes.ChallengeCompleted, string.Format(TagStrings.EventChallengeCompletedFormat, card.LocalizedTitle),
-                string.Format(TagStrings.CoinsGainedFormat, card.Reward), OwnLocation(drawn.PlayerId), TagRoles.Runner)
-            : GameEvent.Create(Id, payload.At, TagEventTypes.ChallengeAbandoned, string.Format(TagStrings.EventChallengeAbandonedFormat, card.LocalizedTitle),
-                actorRoleId: TagRoles.Runner));
+    /// <summary>A chaser's phone answered a bought request; answers nobody paid for are ignored.</summary>
+    public void ApplyChaserSighting(ChaserSightingPayload payload)
+    {
+        if (CurrentTurn is not { EndedAt: null } turn || payload.PlayerId == turn.RunnerId || FindPlayer(payload.PlayerId) is null
+            || !State.PowerUps.Any(p => p.Id == payload.PowerUpId && p.Kind == PowerUpKind.LocateChasers && p.Turn == turn.Index)
+            || State.ChaserSightings.Any(s => s.PowerUpId == payload.PowerUpId && s.PlayerId == payload.PlayerId))
+        {
+            return;
+        }
+
+        Mutate(s => s.ChaserSightings.Add(new ChaserSighting { PowerUpId = payload.PowerUpId, PlayerId = payload.PlayerId, Point = payload.Point, At = payload.At }));
     }
 
     public void ApplyCatchRequest(CatchRequestPayload payload)
@@ -505,14 +650,14 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
 
     public void ApplyCatch(CatchPayload payload)
     {
-        if (CurrentTurn is not { } turn || payload.Turn != turn.Index || turn.EndedAt is not null || State.End is not null
-            || FindPlayer(payload.NextRunnerId) is null || payload.NextRunnerId == turn.RunnerId)
+        if (CurrentTurn is not { } turn || payload.Turn != turn.Index || turn.EndedAt is not null || State.End is not null)
         {
             return; // already handled (e.g. the host forced it while the runner confirmed)
         }
 
         var caught = turn.RunnerId;
         var survived = payload.At - turn.StartedAt;
+        var nextRunner = NextRunnerId;
         Mutate(s =>
         {
             turn.EndedAt = payload.At;
@@ -521,13 +666,9 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
             turn.Forced = payload.Forced;
             CloseTurn(s, turn, payload.At);
 
-            var next = new TagTurn { Index = turn.Index + 1, RunnerId = payload.NextRunnerId, StartedAt = payload.At, StartPoint = payload.Point };
+            var next = new TagTurn { Index = turn.Index + 1, RunnerId = nextRunner, StartedAt = payload.At, StartPoint = payload.Point };
             s.Turns.Add(next);
-            var bonus = TurnBonusFor(Balance(next.RunnerId));
-            if (bonus > 0)
-            {
-                AddTransaction(s, next.RunnerId, payload.At, bonus, CoinTransactionKind.TurnBonus, next.Index);
-            }
+            s.Goal = null;
         });
 
         Raise(GameEvent.Create(
@@ -629,51 +770,22 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
 
     public TagResults Results(DateTimeOffset now) => TagScoring.Results(this, now);
 
-    /// <summary>Whether the local player may see <paramref name="player"/>'s destination now.</summary>
-    public bool CanSeeDestination(TagPlayer player) =>
-        Settings.DestinationsVisible || player.Id == LocalPlayerId || State.End is not null || Status == SessionStatus.Finished;
-
     public string NameOf(Guid playerId) => FindPlayer(playerId)?.Name ?? TagStrings.UnknownPlayer;
-
-    /// <summary>The runner's position is revealed every reveal interval from the start of the turn.</summary>
-    public DateTimeOffset? NextRevealAt(DateTimeOffset now)
-    {
-        var interval = Settings.RevealInterval;
-        if (interval <= TimeSpan.Zero || CurrentTurn is not { } turn || Phase(now) is TagPhase.GameOver or TagPhase.TimeUp)
-        {
-            return null;
-        }
-
-        var elapsed = Math.Max(0, (now - turn.StartedAt).Ticks);
-        return turn.StartedAt + TimeSpan.FromTicks((elapsed / interval.Ticks + 1) * interval.Ticks);
-    }
 
     // ---- Helpers ---------------------------------------------------------------------------------------------
 
-    /// <summary>The end of a turn closes its open ride (no further fare) and voids its unfinished challenge.</summary>
+    /// <summary>The end of a turn closes its open ride and returns an undecided card to the deck.</summary>
     private static void CloseTurn(TagState state, TagTurn turn, DateTimeOffset at)
     {
-        foreach (var ride in state.Rides.Where(r => r.Turn == turn.Index && r.IsOpen).ToList())
+        foreach (var ride in state.Rides.Where(r => r.Turn == turn.Index && r.IsOpen))
         {
-            CloseRide(state, ride, at, ride.DistanceMeters ?? 0, ride.Upfront);
+            ride.EndedAt = at;
         }
 
         foreach (var card in state.Cards.Where(c => c.Turn == turn.Index && c.Status == DrawnCardStatus.Active))
         {
             card.Status = DrawnCardStatus.Void;
             card.ResolvedAt = at;
-        }
-    }
-
-    private static void CloseRide(TagState state, TagRide ride, DateTimeOffset at, double distanceMeters, int totalFare)
-    {
-        ride.EndedAt = at;
-        ride.DistanceMeters = distanceMeters;
-        ride.TotalFare = totalFare;
-        var settlement = ride.Upfront - totalFare;
-        if (settlement != 0)
-        {
-            AddTransaction(state, ride.PlayerId, at, settlement, CoinTransactionKind.Ride, ride.Turn, TagTexts.Transport(ride.Mode), ride.Id);
         }
     }
 
@@ -734,7 +846,9 @@ public static class TagEventTypes
     public const string RideEnded = "tag.ride.ended";
     public const string CardDrawn = "tag.card.drawn";
     public const string ChallengeCompleted = "tag.challenge.completed";
-    public const string ChallengeAbandoned = "tag.challenge.abandoned";
+    public const string CurseTaken = "tag.curse.taken";
+    public const string CardVetoed = "tag.card.vetoed";
+    public const string PowerUpBought = "tag.powerup";
     public const string Arrived = "tag.arrived";
     public const string TimeUp = "tag.timeup";
     public const string GameEnded = "tag.game.ended";
