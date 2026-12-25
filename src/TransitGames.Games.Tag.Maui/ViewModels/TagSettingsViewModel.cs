@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using TransitGames.Games.Tag.Cards;
 using TransitGames.Games.Tag.Coins;
 using TransitGames.Games.Tag.Destinations;
-using TransitGames.Games.Tag.Players;
+using TransitGames.Games.Tag.PowerUps;
 using TransitGames.Games.Tag.Resources;
 using TransitGames.UI.Services;
 
@@ -18,11 +19,13 @@ public sealed record SettingsChoice<T>(T Value, string Label)
 }
 
 /// <summary>
-/// Edits <see cref="TagSettings"/> in place (new-game wizard): times, coins and the turn bonus, who runs next, how
-/// destinations are chosen, fares, and the card deck (built-in or loaded from a JSON file).
+/// Edits <see cref="TagSettings"/> in place (new-game wizard): the kind of game (sets everything), times, night break,
+/// coins, ticket and kiosk prices, how destinations are chosen, and the card deck.
 /// </summary>
 public sealed partial class TagSettingsViewModel : ObservableObject
 {
+    private const int MaxPrice = 100_000;
+
     private readonly TagSettings _settings;
     private readonly IDialogService _dialogs;
     private readonly ITextFilePicker _files;
@@ -34,200 +37,173 @@ public sealed partial class TagSettingsViewModel : ObservableObject
         _dialogs = dialogs;
         _files = files;
         _logger = logger;
-
-        GameDurations = Minutes(60, 90, 120, 180, 240, 300, 360);
-        HeadStarts = Minutes(5, 10, 15, 20, 30, 45, 60);
-        RevealIntervals = Minutes(5, 10, 15, 20, 30);
-        DrawCooldowns = Minutes(0, 5, 10, 15, 20, 30);
-        CatchRadii = Meters(10, 25, 50, 100);
-        DestinationRadii = Meters(50, 100, 150, 250);
-        Coins = Numbers(5, 10, 15, 20, 25, 30, 40, 50);
-        BonusAmounts = Numbers(3, 5, 10, 15, 20);
-        MinDistances = Meters(0, 500, 1000, 2000, 3000, 5000);
-        MaxDistances = [new(0, TagStrings.SettingsNoLimit), .. Meters(3000, 5000, 8000, 10000, 15000, 20000)];
-        Spacings = Meters(0, 300, 500, 1000, 2000, 3000);
-        BonusModes = [.. Enum.GetValues<TurnBonusMode>().Select(m => new SettingsChoice<TurnBonusMode>(m, TagTexts.TurnBonus(m)))];
-        NextRunnerModes = [.. Enum.GetValues<NextRunnerMode>().Select(m => new SettingsChoice<NextRunnerMode>(m, TagTexts.NextRunner(m)))];
-        DestinationModes = [.. Enum.GetValues<DestinationMode>().Select(m => new SettingsChoice<DestinationMode>(m, TagTexts.DestinationMode(m)))];
-        FareModels = [.. Enum.GetValues<FareModel>().Select(m => new SettingsChoice<FareModel>(m, TagTexts.FareModel(m)))];
-
-        SelectedGameDuration = Closest(GameDurations, settings.GameDuration, (a, b) => Math.Abs((a - b).TotalMinutes));
-        SelectedHeadStart = Closest(HeadStarts, settings.HeadStart, (a, b) => Math.Abs((a - b).TotalMinutes));
-        SelectedRevealInterval = Closest(RevealIntervals, settings.RevealInterval, (a, b) => Math.Abs((a - b).TotalMinutes));
-        SelectedDrawCooldown = Closest(DrawCooldowns, settings.DrawCooldown, (a, b) => Math.Abs((a - b).TotalMinutes));
-        SelectedCatchRadius = Closest(CatchRadii, settings.CatchRadiusMeters, (a, b) => Math.Abs(a - b));
-        SelectedDestinationRadius = Closest(DestinationRadii, settings.DestinationRadiusMeters, (a, b) => Math.Abs(a - b));
-        SelectedStartingCoins = Closest(Coins, settings.StartingCoins, (a, b) => Math.Abs(a - b));
-        SelectedBonusMode = BonusModes.First(m => m.Value == settings.TurnBonusMode);
-        SelectedTurnBonus = Closest(BonusAmounts, settings.TurnBonus, (a, b) => Math.Abs(a - b));
-        SelectedTopUp = Closest(Coins, settings.TopUpMinimum, (a, b) => Math.Abs(a - b));
-        SelectedNextRunner = NextRunnerModes.First(m => m.Value == settings.NextRunner);
-        SelectedDestinationMode = DestinationModes.First(m => m.Value == settings.DestinationMode);
-        SelectedMinDistance = Closest(MinDistances, settings.DestinationMinDistanceMeters, (a, b) => Math.Abs(a - b));
-        SelectedMaxDistance = Closest(MaxDistances, settings.DestinationMaxDistanceMeters, (a, b) => Math.Abs(a - b));
-        SelectedSpacing = Closest(Spacings, settings.DestinationMinSpacingMeters, (a, b) => Math.Abs(a - b));
-        SelectedFareModel = FareModels.First(m => m.Value == settings.FareModel);
-        DestinationsVisible = settings.DestinationsVisible;
-        UpdateFares();
         UpdateDeck();
     }
 
-    public IReadOnlyList<SettingsChoice<TimeSpan>> GameDurations { get; }
-    public IReadOnlyList<SettingsChoice<TimeSpan>> HeadStarts { get; }
-    public IReadOnlyList<SettingsChoice<TimeSpan>> RevealIntervals { get; }
-    public IReadOnlyList<SettingsChoice<TimeSpan>> DrawCooldowns { get; }
-    public IReadOnlyList<SettingsChoice<double>> CatchRadii { get; }
-    public IReadOnlyList<SettingsChoice<double>> DestinationRadii { get; }
-    public IReadOnlyList<SettingsChoice<int>> Coins { get; }
-    public IReadOnlyList<SettingsChoice<int>> BonusAmounts { get; }
-    public IReadOnlyList<SettingsChoice<double>> MinDistances { get; }
-    public IReadOnlyList<SettingsChoice<double>> MaxDistances { get; }
-    public IReadOnlyList<SettingsChoice<double>> Spacings { get; }
-    public IReadOnlyList<SettingsChoice<TurnBonusMode>> BonusModes { get; }
-    public IReadOnlyList<SettingsChoice<NextRunnerMode>> NextRunnerModes { get; }
-    public IReadOnlyList<SettingsChoice<DestinationMode>> DestinationModes { get; }
-    public IReadOnlyList<SettingsChoice<FareModel>> FareModels { get; }
+    public IReadOnlyList<SettingsChoice<TagPreset>> Presets { get; } =
+        [.. Enum.GetValues<TagPreset>().Select(p => new SettingsChoice<TagPreset>(p, TagTexts.Preset(p)))];
 
-    [ObservableProperty]
-    public partial SettingsChoice<TimeSpan> SelectedGameDuration { get; set; }
+    public IReadOnlyList<SettingsChoice<TimeSpan>> GameDurations { get; } = Minutes(60, 120, 180, 240, 300, 360, 480, 720, 1440, 2880, 4320);
+    public IReadOnlyList<SettingsChoice<TimeSpan>> HeadStarts { get; } = Minutes(5, 10, 15, 20, 30, 45, 60);
+    public IReadOnlyList<SettingsChoice<TimeSpan>> VetoDurations { get; } = Minutes(5, 10, 15, 20, 30, 45);
+    public IReadOnlyList<SettingsChoice<TimeSpan>> PowerUpDurations { get; } = Minutes(3, 5, 10, 15, 20);
+    public IReadOnlyList<SettingsChoice<int>> Coins { get; } =
+        [.. new[] { 50, 100, 150, 200, 300, 500, 1000, 1500, 2000, 3000 }.Select(n => new SettingsChoice<int>(n, TagTexts.Coins(n)))];
+    public IReadOnlyList<SettingsChoice<int>> RewardPercents { get; } =
+        [.. new[] { 10, 20, 30, 50, 75, 100 }.Select(n => new SettingsChoice<int>(n, $"{n}%"))];
+    public IReadOnlyList<SettingsChoice<double>> DestinationRadii { get; } = Meters(50, 100, 150, 250, 500);
+    public IReadOnlyList<SettingsChoice<double>> MinDistances { get; } = Meters(0, 500, 1000, 2000, 3000, 5000, 20_000, 50_000, 100_000);
+    public IReadOnlyList<SettingsChoice<double>> MaxDistances { get; } =
+        [new(0, TagStrings.SettingsNoLimit), .. Meters(3000, 5000, 8000, 10_000, 15_000, 20_000, 100_000, 300_000)];
+    public IReadOnlyList<SettingsChoice<double>> Spacings { get; } = Meters(0, 300, 500, 1000, 2000, 3000, 20_000, 50_000, 100_000);
+    public IReadOnlyList<SettingsChoice<DestinationMode>> DestinationModes { get; } =
+        [.. Enum.GetValues<DestinationMode>().Select(m => new SettingsChoice<DestinationMode>(m, TagTexts.DestinationMode(m)))];
 
-    [ObservableProperty]
-    public partial SettingsChoice<TimeSpan> SelectedHeadStart { get; set; }
+    /// <summary>Choosing a kind of game resets every value below it.</summary>
+    public SettingsChoice<TagPreset>? SelectedPreset
+    {
+        get => Presets.First(p => p.Value == _settings.Preset);
+        set
+        {
+            if (value is not null && value.Value != _settings.Preset)
+            {
+                _settings.ApplyPreset(value.Value);
+                OnPropertyChanged(string.Empty); // all of them
+            }
+        }
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<TimeSpan> SelectedRevealInterval { get; set; }
+    public SettingsChoice<TimeSpan>? SelectedGameDuration
+    {
+        get => Closest(GameDurations, _settings.GameDuration);
+        set => Set(value, v => _settings.GameDuration = v);
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<TimeSpan> SelectedDrawCooldown { get; set; }
+    public SettingsChoice<TimeSpan>? SelectedHeadStart
+    {
+        get => Closest(HeadStarts, _settings.HeadStart);
+        set => Set(value, v => _settings.HeadStart = v);
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<double> SelectedCatchRadius { get; set; }
+    public SettingsChoice<TimeSpan>? SelectedVeto
+    {
+        get => Closest(VetoDurations, _settings.VetoDuration);
+        set => Set(value, v => _settings.VetoDuration = v);
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<double> SelectedDestinationRadius { get; set; }
+    public SettingsChoice<TimeSpan>? SelectedPowerUpDuration
+    {
+        get => Closest(PowerUpDurations, _settings.PowerUpDuration);
+        set => Set(value, v => _settings.PowerUpDuration = v);
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<int> SelectedStartingCoins { get; set; }
+    public SettingsChoice<int>? SelectedStartingCoins
+    {
+        get => Coins.MinBy(c => Math.Abs(c.Value - _settings.StartingCoins));
+        set => Set(value, v => _settings.StartingCoins = v);
+    }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFixedBonus), nameof(IsTopUp))]
-    public partial SettingsChoice<TurnBonusMode> SelectedBonusMode { get; set; }
+    public SettingsChoice<int>? SelectedRewardPercent
+    {
+        get => RewardPercents.MinBy(c => Math.Abs(c.Value - _settings.RewardPercent));
+        set => Set(value, v => _settings.RewardPercent = v);
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<int> SelectedTurnBonus { get; set; }
+    public SettingsChoice<DestinationMode>? SelectedDestinationMode
+    {
+        get => DestinationModes.First(m => m.Value == _settings.DestinationMode);
+        set
+        {
+            Set(value, v => _settings.DestinationMode = v);
+            OnPropertyChanged(nameof(IsRandomDestinations));
+        }
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<int> SelectedTopUp { get; set; }
+    public SettingsChoice<double>? SelectedDestinationRadius
+    {
+        get => Closest(DestinationRadii, _settings.DestinationRadiusMeters);
+        set => Set(value, v => _settings.DestinationRadiusMeters = v);
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<NextRunnerMode> SelectedNextRunner { get; set; }
+    public SettingsChoice<double>? SelectedMinDistance
+    {
+        get => Closest(MinDistances, _settings.DestinationMinDistanceMeters);
+        set => Set(value, v => _settings.DestinationMinDistanceMeters = v);
+    }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRandomDestinations))]
-    public partial SettingsChoice<DestinationMode> SelectedDestinationMode { get; set; }
+    public SettingsChoice<double>? SelectedMaxDistance
+    {
+        get => Closest(MaxDistances, _settings.DestinationMaxDistanceMeters);
+        set => Set(value, v => _settings.DestinationMaxDistanceMeters = v);
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<double> SelectedMinDistance { get; set; }
+    public SettingsChoice<double>? SelectedSpacing
+    {
+        get => Closest(Spacings, _settings.DestinationMinSpacingMeters);
+        set => Set(value, v => _settings.DestinationMinSpacingMeters = v);
+    }
 
-    [ObservableProperty]
-    public partial SettingsChoice<double> SelectedMaxDistance { get; set; }
+    public bool IsRandomDestinations => _settings.DestinationMode == DestinationMode.RandomStations;
 
-    [ObservableProperty]
-    public partial SettingsChoice<double> SelectedSpacing { get; set; }
+    public bool NightBreakEnabled
+    {
+        get => _settings.NightBreakEnabled;
+        set
+        {
+            _settings.NightBreakEnabled = value;
+            OnPropertyChanged();
+        }
+    }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasRates))]
-    public partial SettingsChoice<FareModel> SelectedFareModel { get; set; }
+    public TimeSpan NightBreakStart
+    {
+        get => _settings.NightBreakStart;
+        set => _settings.NightBreakStart = value;
+    }
 
-    [ObservableProperty]
-    public partial bool DestinationsVisible { get; set; }
+    public TimeSpan NightBreakEnd
+    {
+        get => _settings.NightBreakEnd;
+        set => _settings.NightBreakEnd = value;
+    }
 
-    [ObservableProperty]
-    public partial string FaresText { get; set; } = string.Empty;
+    public string FaresText => string.Join('\n', Enum.GetValues<TransportMode>().Select(FareText));
+
+    public string PowerUpsText => string.Join('\n', Enum.GetValues<PowerUpKind>().Select(PriceText));
 
     [ObservableProperty]
     public partial string DeckText { get; set; } = string.Empty;
 
-    public bool IsFixedBonus => SelectedBonusMode.Value == TurnBonusMode.Fixed;
-
-    public bool IsTopUp => SelectedBonusMode.Value == TurnBonusMode.TopUp;
-
-    public bool IsRandomDestinations => SelectedDestinationMode.Value == DestinationMode.RandomStations;
-
-    public bool HasRates => SelectedFareModel.Value != FareModel.Manual;
-
-    partial void OnSelectedGameDurationChanged(SettingsChoice<TimeSpan> value) => _settings.GameDuration = value.Value;
-
-    partial void OnSelectedHeadStartChanged(SettingsChoice<TimeSpan> value) => _settings.HeadStart = value.Value;
-
-    partial void OnSelectedRevealIntervalChanged(SettingsChoice<TimeSpan> value) => _settings.RevealInterval = value.Value;
-
-    partial void OnSelectedDrawCooldownChanged(SettingsChoice<TimeSpan> value) => _settings.DrawCooldown = value.Value;
-
-    partial void OnSelectedCatchRadiusChanged(SettingsChoice<double> value) => _settings.CatchRadiusMeters = value.Value;
-
-    partial void OnSelectedDestinationRadiusChanged(SettingsChoice<double> value) => _settings.DestinationRadiusMeters = value.Value;
-
-    partial void OnSelectedStartingCoinsChanged(SettingsChoice<int> value) => _settings.StartingCoins = value.Value;
-
-    partial void OnSelectedBonusModeChanged(SettingsChoice<TurnBonusMode> value) => _settings.TurnBonusMode = value.Value;
-
-    partial void OnSelectedTurnBonusChanged(SettingsChoice<int> value) => _settings.TurnBonus = value.Value;
-
-    partial void OnSelectedTopUpChanged(SettingsChoice<int> value) => _settings.TopUpMinimum = value.Value;
-
-    partial void OnSelectedNextRunnerChanged(SettingsChoice<NextRunnerMode> value) => _settings.NextRunner = value.Value;
-
-    partial void OnSelectedDestinationModeChanged(SettingsChoice<DestinationMode> value) => _settings.DestinationMode = value.Value;
-
-    partial void OnSelectedMinDistanceChanged(SettingsChoice<double> value) => _settings.DestinationMinDistanceMeters = value.Value;
-
-    partial void OnSelectedMaxDistanceChanged(SettingsChoice<double> value) => _settings.DestinationMaxDistanceMeters = value.Value;
-
-    partial void OnSelectedSpacingChanged(SettingsChoice<double> value) => _settings.DestinationMinSpacingMeters = value.Value;
-
-    partial void OnDestinationsVisibleChanged(bool value) => _settings.DestinationsVisible = value;
-
-    partial void OnSelectedFareModelChanged(SettingsChoice<FareModel> value)
-    {
-        _settings.FareModel = value.Value;
-        UpdateFares();
-    }
-
-    /// <summary>Changes the rate (per km) or fare (per ride) of one means of transport.</summary>
     [RelayCommand]
     private async Task EditFaresAsync()
     {
-        var modes = Enum.GetValues<TransportMode>();
-        var options = modes.Select(m => $"{TagTexts.Transport(m)}: {Price(m)}").ToList();
-        var choice = await _dialogs.ChooseAsync(TagStrings.SettingsFares, options);
-        if (choice is null)
+        if (await EditPriceAsync(TagStrings.SettingsRateChange, TagStrings.SettingsRateNewPrompt, Enum.GetValues<TransportMode>(), FareText, m => FareCalculator.Rate(_settings, m)) is { } edited)
         {
-            return;
+            _settings.FaresPerMinute[edited.Item] = edited.Price;
+            OnPropertyChanged(nameof(FaresText));
+        }
+    }
+
+    [RelayCommand]
+    private async Task EditPowerUpsAsync()
+    {
+        if (await EditPriceAsync(TagStrings.SettingsPriceChange, TagStrings.SettingsPriceNewPrompt, Enum.GetValues<PowerUpKind>(), PriceText, _settings.PriceOf) is { } edited)
+        {
+            _settings.PowerUpPrices[edited.Item] = edited.Price;
+            OnPropertyChanged(nameof(PowerUpsText));
+        }
+    }
+
+    private async Task<(T Item, int Price)?> EditPriceAsync<T>(string title, string prompt, T[] items, Func<T, string> describe, Func<T, int> price)
+    {
+        var options = items.Select(describe).ToList();
+        if (await _dialogs.ChooseAsync(title, options) is not { } choice || options.IndexOf(choice) is not (>= 0 and var index))
+        {
+            return null;
         }
 
-        var mode = modes[options.IndexOf(choice)];
-        var perKm = _settings.FareModel == FareModel.PerKm;
-        var text = await _dialogs.PromptAsync(
-            TagTexts.Transport(mode),
-            perKm ? TagStrings.SettingsRatePrompt : TagStrings.SettingsFarePrompt,
-            perKm ? FareCalculator.PerKmRate(_settings, mode).ToString(CultureInfo.CurrentCulture) : FareCalculator.FixedFare(_settings, mode).ToString(CultureInfo.CurrentCulture),
-            Keyboard.Numeric);
-        if (!double.TryParse(text?.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || value < 0 || value > 1000)
-        {
-            return;
-        }
-
-        if (perKm)
-        {
-            _settings.PerKmRates[mode] = value;
-        }
-        else
-        {
-            _settings.FixedFares[mode] = (int)Math.Round(value);
-        }
-
-        UpdateFares();
+        var text = await _dialogs.PromptAsync(options[index], prompt, price(items[index]).ToString(CultureInfo.CurrentCulture), Keyboard.Numeric);
+        return int.TryParse(text, NumberStyles.None, CultureInfo.CurrentCulture, out var value) && value <= MaxPrice ? (items[index], value) : null;
     }
 
     [RelayCommand]
@@ -259,14 +235,10 @@ public sealed partial class TagSettingsViewModel : ObservableObject
         UpdateDeck();
     }
 
-    private string Price(TransportMode mode) => _settings.FareModel == FareModel.PerKm
-        ? string.Format(TagStrings.PricePerKmFormat, FareCalculator.PerKmRate(_settings, mode))
-        : TagTexts.Coins(FareCalculator.FixedFare(_settings, mode));
+    private string FareText(TransportMode mode) =>
+        $"{TagTexts.Transport(mode)}: {string.Format(TagStrings.PricePerMinuteFormat, FareCalculator.Rate(_settings, mode))}";
 
-    private void UpdateFares() =>
-        FaresText = _settings.FareModel == FareModel.Manual
-            ? TagStrings.SettingsFaresManual
-            : string.Join(", ", Enum.GetValues<TransportMode>().Select(m => $"{TagTexts.Transport(m)} {Price(m)}"));
+    private string PriceText(PowerUpKind kind) => $"{TagTexts.PowerUp(kind)}: {TagTexts.Coins(_settings.PriceOf(kind))}";
 
     private void UpdateDeck(string? fileName = null)
     {
@@ -286,10 +258,19 @@ public sealed partial class TagSettingsViewModel : ObservableObject
     private static IReadOnlyList<SettingsChoice<double>> Meters(params int[] values) =>
         [.. values.Select(m => new SettingsChoice<double>(m, TagTexts.Distance(m)))];
 
-    private static IReadOnlyList<SettingsChoice<int>> Numbers(params int[] values) =>
-        [.. values.Select(n => new SettingsChoice<int>(n, TagTexts.Coins(n)))];
+    /// <summary>A picker reports null while its items change; that is not a choice.</summary>
+    private void Set<T>(SettingsChoice<T>? choice, Action<T> apply, [CallerMemberName] string? property = null)
+    {
+        if (choice is not null)
+        {
+            apply(choice.Value);
+            OnPropertyChanged(property);
+        }
+    }
 
-    private static SettingsChoice<T> Closest<T, TDistance>(IReadOnlyList<SettingsChoice<T>> choices, T value, Func<T, T, TDistance> distance)
-        where TDistance : IComparable<TDistance> =>
-        choices.MinBy(c => distance(c.Value, value))!;
+    private static SettingsChoice<TimeSpan>? Closest(IReadOnlyList<SettingsChoice<TimeSpan>> choices, TimeSpan value) =>
+        choices.MinBy(c => Math.Abs((c.Value - value).TotalMinutes));
+
+    private static SettingsChoice<double>? Closest(IReadOnlyList<SettingsChoice<double>> choices, double value) =>
+        choices.MinBy(c => Math.Abs(c.Value - value));
 }

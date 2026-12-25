@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TransitGames.Games.Tag.Maui.ViewModels"
+             xmlns:effects="clr-namespace:TransitGames.Games.Tag.Maui.Effects"
              xmlns:controls="clr-namespace:TransitGames.UI.Controls;assembly=TransitGames.UI"
              xmlns:res="clr-namespace:TransitGames.Games.Tag.Resources;assembly=TransitGames.Games.Tag"
              x:Class="TransitGames.Games.Tag.Maui.Pages.TagGamePage"
@@ -13,39 +14,44 @@
 
         <Grid Grid.Row="1">
             <controls:GameMapView x:Name="Map" Area="{Binding Header.Area}"
-                                  OwnLocation="{Binding Header.OwnLocation}" Players="{Binding Header.Players}" />
-            <!-- Legend: what the colours mean. -->
-            <Border VerticalOptions="Start" HorizontalOptions="Start" Margin="8" Padding="8,4"
+                                  OwnLocation="{Binding Header.OwnLocation}" Players="{Binding Header.Players}" AnimatePlayers="True" />
+            <!-- Legend: the colour of every player's destination and win zone. -->
+            <Border VerticalOptions="Start" HorizontalOptions="Start" Margin="8" Padding="8,4" InputTransparent="True"
                     BackgroundColor="{AppThemeBinding Light=#E6FFFFFF, Dark=#E6212121}" StrokeThickness="0"
-                    StrokeShape="RoundRectangle 8">
-                <VerticalStackLayout Spacing="2">
-                    <HorizontalStackLayout Spacing="6">
-                        <BoxView WidthRequest="12" HeightRequest="12" Color="{StaticResource MapFinalTarget}" CornerRadius="6" />
-                        <Label Text="{x:Static res:TagStrings.LegendOwnDestination}" FontSize="11" />
-                    </HorizontalStackLayout>
-                    <HorizontalStackLayout Spacing="6">
-                        <BoxView WidthRequest="12" HeightRequest="12" Color="{StaticResource MapTarget}" CornerRadius="6" />
-                        <Label Text="{x:Static res:TagStrings.LegendDestination}" FontSize="11" />
-                    </HorizontalStackLayout>
-                    <HorizontalStackLayout Spacing="6">
-                        <BoxView WidthRequest="12" HeightRequest="12" Color="{StaticResource MapOpponent}" CornerRadius="6" />
-                        <Label Text="{x:Static res:TagStrings.LegendRunner}" FontSize="11" />
-                    </HorizontalStackLayout>
-                    <HorizontalStackLayout Spacing="6">
-                        <BoxView WidthRequest="12" HeightRequest="12" Color="{StaticResource MapTeammate}" CornerRadius="6" />
-                        <Label Text="{x:Static res:TagStrings.LegendStart}" FontSize="11" />
-                    </HorizontalStackLayout>
+                    StrokeShape="RoundRectangle 8" IsVisible="{Binding HasLegend}">
+                <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Legend}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LegendRow">
+                            <HorizontalStackLayout Spacing="6">
+                                <BoxView WidthRequest="12" HeightRequest="12" CornerRadius="6" VerticalOptions="Center"
+                                         Color="{Binding ColorKey, Converter={x:Static effects:ResourceColorConverter.Instance}}" />
+                                <Label Text="{Binding Text}" FontSize="11" />
+                                <Label Text="🏃" FontSize="11" IsVisible="{Binding IsRunner}" />
+                            </HorizontalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
             </Border>
         </Grid>
 
         <VerticalStackLayout Grid.Row="2" Padding="16,8,16,12" Spacing="6">
-            <Label Text="{Binding PhaseTitle}" FontSize="18" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label Text="{Binding PhaseTitle}" FontSize="18" FontAttributes="Bold" VerticalOptions="Center" />
+                <effects:CoinCounter Grid.Column="1" Value="{Binding Coins}" IsVisible="{Binding HasCoins}" />
+            </Grid>
             <Label Text="{Binding PhaseDetail}" Style="{StaticResource Caption}" />
+            <VerticalStackLayout Spacing="2" IsVisible="{Binding HasCountdown}">
+                <Label Text="{Binding CountdownText}" FontSize="14" FontAttributes="Bold" />
+                <ProgressBar Progress="{Binding CountdownProgress}" ProgressColor="{StaticResource Warning}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="2" IsVisible="{Binding HasGoal}">
+                <Label Text="{Binding GoalText}" FontSize="13" />
+                <ProgressBar x:Name="GoalBar" />
+            </VerticalStackLayout>
             <Label Text="{Binding NoticeText}" IsVisible="{Binding HasNotice}" Style="{StaticResource HintBanner}" Margin="-16,0" />
 
-            <!-- Coins, ride, challenge, curses, players: capped so the map stays visible. -->
-            <ScrollView MaximumHeightRequest="190">
+            <!-- Ride, card, disruptions, players: capped so the map stays visible. -->
+            <ScrollView MaximumHeightRequest="170">
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Info}" Spacing="4">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:InfoRow">
@@ -66,20 +72,22 @@
                     <DataTemplate x:DataType="vm:TagAction">
                         <Grid FlexLayout.Basis="49%" Margin="0,3">
                             <Button Text="{Binding Text}" Command="{Binding Command}" IsEnabled="{Binding IsEnabled}" IsVisible="{Binding IsPrimary}"
-                                    Style="{StaticResource BigButton}" FontSize="14" Padding="4,0" />
+                                    Style="{StaticResource BigButton}" FontSize="14" Padding="4,0" MinimumHeightRequest="46" HeightRequest="46" />
                             <Button Text="{Binding Text}" Command="{Binding Command}" IsEnabled="{Binding IsEnabled}" IsVisible="{Binding IsSecondary}"
-                                    Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="4,0" />
+                                    Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="4,0" MinimumHeightRequest="46" HeightRequest="46" />
                         </Grid>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </FlexLayout>
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                <Button Text="{x:Static res:TagStrings.ButtonLeave}" Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="2,0"
+                <Button Text="{x:Static res:TagStrings.ButtonLeave}" Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="2,0" MinimumHeightRequest="40" HeightRequest="40"
                         Command="{Binding Header.LeaveCommand}" />
-                <Button Grid.Column="1" Text="{x:Static res:TagStrings.ButtonFinish}" Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="2,0"
+                <Button Grid.Column="1" Text="{x:Static res:TagStrings.ButtonFinish}" Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="2,0" MinimumHeightRequest="40" HeightRequest="40"
                         Command="{Binding Header.FinishCommand}" />
             </Grid>
         </VerticalStackLayout>
+
+        <Grid x:Name="EffectsHost" Grid.RowSpan="3" InputTransparent="True" CascadeInputTransparent="False" />
     </Grid>
 </ContentPage>

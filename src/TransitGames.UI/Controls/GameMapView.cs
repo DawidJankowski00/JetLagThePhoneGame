@@ -58,6 +58,11 @@ public sealed class GameMapView : ContentView
     public static readonly BindableProperty StationTapCommandProperty = BindableProperty.Create(
         nameof(StationTapCommand), typeof(ICommand), typeof(GameMapView));
 
+    /// <summary>Glide players from their last position to a new one instead of jumping (needs <see cref="MapMarker.Id"/>).</summary>
+    public static readonly BindableProperty AnimatePlayersProperty = BindableProperty.Create(
+        nameof(AnimatePlayers), typeof(bool), typeof(GameMapView), false);
+
+    private const string PlayersAnimation = "players";
     private const double StationHitRadiusPixels = 28;
 
     // Warsaw; only used until an area or the own location is known.
@@ -72,6 +77,7 @@ public sealed class GameMapView : ContentView
     private readonly MemoryLayer _stationsLayer;
     private readonly MemoryLayer _playersLayer;
     private readonly MemoryLayer _ownLocationLayer;
+    private Dictionary<string, GeoPoint> _shownPlayers = [];
 
     public GameMapView()
     {
@@ -149,6 +155,12 @@ public sealed class GameMapView : ContentView
         set => SetValue(PlayersProperty, value);
     }
 
+    public bool AnimatePlayers
+    {
+        get => (bool)GetValue(AnimatePlayersProperty);
+        set => SetValue(AnimatePlayersProperty, value);
+    }
+
     public GeoPoint? OwnLocation
     {
         get => (GeoPoint?)GetValue(OwnLocationProperty);
@@ -217,7 +229,39 @@ public sealed class GameMapView : ContentView
         _layers.SetPolygon(_draftLayer, geometry);
     }
 
-    private void RefreshPlayers() => _layers.SetMarkers(_playersLayer, Players?.ToList() ?? []);
+    private void RefreshPlayers()
+    {
+        var players = Players?.ToList() ?? [];
+        if (!AnimatePlayers)
+        {
+            _layers.SetMarkers(_playersLayer, players);
+            return;
+        }
+
+        // Continue from where the markers are drawn now, also when the previous glide has not finished.
+        var from = _shownPlayers;
+        this.AbortAnimation(PlayersAnimation);
+        if (players.All(p => p.Id is null || !from.TryGetValue(p.Id, out var last) || last == p.Point))
+        {
+            Show(1);
+            return;
+        }
+
+        new Animation(Show).Commit(this, PlayersAnimation, rate: 50, length: 1500, easing: Easing.SinInOut);
+
+        void Show(double progress)
+        {
+            var shown = players
+                .Select(p => p.Id is not null && from.TryGetValue(p.Id, out var start) ? p with { Point = Between(start, p.Point, progress) } : p)
+                .ToList();
+            _shownPlayers = shown.Where(p => p.Id is not null).ToDictionary(p => p.Id!, p => p.Point);
+            _layers.SetMarkers(_playersLayer, shown);
+        }
+    }
+
+    private static GeoPoint Between(GeoPoint a, GeoPoint b, double progress) => progress >= 1
+        ? b
+        : new(a.Latitude + (b.Latitude - a.Latitude) * progress, a.Longitude + (b.Longitude - a.Longitude) * progress);
 
     private void RefreshOwnLocation() =>
         _layers.SetPoints(_ownLocationLayer, OwnLocation is { } p ? [p] : [], MapPalette.OwnPosition, 0.55);

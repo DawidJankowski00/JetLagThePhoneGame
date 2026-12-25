@@ -8,19 +8,35 @@
     <VerticalStackLayout Spacing="12">
         <Label Text="{x:Static res:TagStrings.SettingsOnlineOnly}" Style="{StaticResource Caption}" />
 
+        <Label Text="{x:Static res:TagStrings.SettingsPrivacy}" Style="{StaticResource Caption}" />
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:TagStrings.SettingsPreset}" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" />
+                <Label Text="{x:Static res:TagStrings.SettingsPresetHint}" Style="{StaticResource Caption}" FontSize="12" />
+            </VerticalStackLayout>
+        </Border>
+
         <Border Style="{StaticResource Card}">
             <VerticalStackLayout Spacing="4">
                 <Label Text="{x:Static res:TagStrings.SettingsGameDuration}" FontAttributes="Bold" />
                 <Picker ItemsSource="{Binding GameDurations}" SelectedItem="{Binding SelectedGameDuration}" />
                 <Label Text="{x:Static res:TagStrings.SettingsHeadStart}" FontAttributes="Bold" Margin="0,8,0,0" />
                 <Picker ItemsSource="{Binding HeadStarts}" SelectedItem="{Binding SelectedHeadStart}" />
-                <Label Text="{x:Static res:TagStrings.SettingsRevealInterval}" FontAttributes="Bold" Margin="0,8,0,0" />
-                <Picker ItemsSource="{Binding RevealIntervals}" SelectedItem="{Binding SelectedRevealInterval}" />
-                <Label Text="{x:Static res:TagStrings.SettingsCatchRadius}" FontAttributes="Bold" Margin="0,8,0,0" />
-                <Picker ItemsSource="{Binding CatchRadii}" SelectedItem="{Binding SelectedCatchRadius}" />
-                <Label Text="{x:Static res:TagStrings.SettingsCatchRadiusHint}" Style="{StaticResource Caption}" FontSize="12" />
-                <Label Text="{x:Static res:TagStrings.SettingsNextRunner}" FontAttributes="Bold" Margin="0,8,0,0" />
-                <Picker ItemsSource="{Binding NextRunnerModes}" SelectedItem="{Binding SelectedNextRunner}" />
+                <Label Text="{x:Static res:TagStrings.SettingsVeto}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding VetoDurations}" SelectedItem="{Binding SelectedVeto}" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <Label Text="{x:Static res:TagStrings.SettingsNightBreak}" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding NightBreakEnabled}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" IsVisible="{Binding NightBreakEnabled}">
+                    <Label Text="{x:Static res:TagStrings.SettingsNightStart}" />
+                    <TimePicker Grid.Row="1" Time="{Binding NightBreakStart}" Format="HH:mm" />
+                    <Label Grid.Column="1" Text="{x:Static res:TagStrings.SettingsNightEnd}" />
+                    <TimePicker Grid.Row="1" Grid.Column="1" Time="{Binding NightBreakEnd}" Format="HH:mm" />
+                </Grid>
+                <Label Text="{x:Static res:TagStrings.SettingsNightBreakHint}" Style="{StaticResource Caption}" FontSize="12" />
             </VerticalStackLayout>
         </Border>
 
@@ -28,17 +44,18 @@
             <VerticalStackLayout Spacing="4">
                 <Label Text="{x:Static res:TagStrings.SettingsStartingCoins}" FontAttributes="Bold" />
                 <Picker ItemsSource="{Binding Coins}" SelectedItem="{Binding SelectedStartingCoins}" />
-                <Label Text="{x:Static res:TagStrings.SettingsTurnBonus}" FontAttributes="Bold" Margin="0,8,0,0" />
-                <Picker ItemsSource="{Binding BonusModes}" SelectedItem="{Binding SelectedBonusMode}" />
-                <Picker ItemsSource="{Binding BonusAmounts}" SelectedItem="{Binding SelectedTurnBonus}" IsVisible="{Binding IsFixedBonus}" />
-                <Picker ItemsSource="{Binding Coins}" SelectedItem="{Binding SelectedTopUp}" IsVisible="{Binding IsTopUp}" />
-                <Label Text="{x:Static res:TagStrings.SettingsTurnBonusHint}" Style="{StaticResource Caption}" FontSize="12" />
-                <Label Text="{x:Static res:TagStrings.SettingsFareModel}" FontAttributes="Bold" Margin="0,8,0,0" />
-                <Picker ItemsSource="{Binding FareModels}" SelectedItem="{Binding SelectedFareModel}" />
-                <Label Text="{Binding FaresText}" Style="{StaticResource Caption}" FontSize="12" />
-                <Button Text="{x:Static res:TagStrings.SettingsEditFares}" Style="{StaticResource ToolButton}" Command="{Binding EditFaresCommand}"
-                        IsVisible="{Binding HasRates}" />
+                <Label Text="{x:Static res:TagStrings.SettingsRewardPercent}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding RewardPercents}" SelectedItem="{Binding SelectedRewardPercent}" />
+                <Label Text="{x:Static res:TagStrings.SettingsDeckScaleHint}" Style="{StaticResource Caption}" FontSize="12" />
+                <Label Text="{x:Static res:TagStrings.SettingsFares}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Label Text="{Binding FaresText}" Style="{StaticResource Caption}" FontSize="13" />
+                <Button Text="{x:Static res:TagStrings.SettingsRateChange}" Style="{StaticResource ToolButton}" Command="{Binding EditFaresCommand}" />
                 <Label Text="{x:Static res:TagStrings.SettingsFaresHint}" Style="{StaticResource Caption}" FontSize="12" />
+                <Label Text="{x:Static res:TagStrings.SettingsPowerUps}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Label Text="{Binding PowerUpsText}" Style="{StaticResource Caption}" FontSize="13" />
+                <Button Text="{x:Static res:TagStrings.SettingsPriceChange}" Style="{StaticResource ToolButton}" Command="{Binding EditPowerUpsCommand}" />
+                <Label Text="{x:Static res:TagStrings.SettingsPowerUpDuration}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding PowerUpDurations}" SelectedItem="{Binding SelectedPowerUpDuration}" />
             </VerticalStackLayout>
         </Border>
 
@@ -56,13 +73,6 @@
                 </VerticalStackLayout>
                 <Label Text="{x:Static res:TagStrings.SettingsDestinationRadius}" FontAttributes="Bold" Margin="0,8,0,0" />
                 <Picker ItemsSource="{Binding DestinationRadii}" SelectedItem="{Binding SelectedDestinationRadius}" />
-                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                    <VerticalStackLayout VerticalOptions="Center">
-                        <Label Text="{x:Static res:TagStrings.SettingsDestinationsVisible}" />
-                        <Label Text="{x:Static res:TagStrings.SettingsDestinationsVisibleHint}" Style="{StaticResource Caption}" FontSize="12" />
-                    </VerticalStackLayout>
-                    <Switch Grid.Column="1" IsToggled="{Binding DestinationsVisible}" VerticalOptions="Center" />
-                </Grid>
             </VerticalStackLayout>
         </Border>
 
@@ -70,8 +80,6 @@
             <VerticalStackLayout Spacing="4">
                 <Label Text="{x:Static res:TagStrings.SettingsDeck}" FontAttributes="Bold" />
                 <Label Text="{Binding DeckText}" Style="{StaticResource Caption}" />
-                <Label Text="{x:Static res:TagStrings.SettingsDrawCooldown}" FontAttributes="Bold" Margin="0,8,0,0" />
-                <Picker ItemsSource="{Binding DrawCooldowns}" SelectedItem="{Binding SelectedDrawCooldown}" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                     <Button Text="{x:Static res:TagStrings.SettingsDeckLoad}" Style="{StaticResource ToolButton}" Command="{Binding LoadDeckCommand}" />
                     <Button Grid.Column="1" Text="{x:Static res:TagStrings.SettingsDeckReset}" Style="{StaticResource ToolButton}" Command="{Binding ResetDeckCommand}" />

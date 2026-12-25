@@ -206,7 +206,8 @@ public sealed partial class ActiveSessionViewModel : ObservableObject
             .Select(p => new MapMarker(
                 p.Point,
                 p.IsTeammate ? MapPalette.Teammate : MapPalette.Opponent,
-                $"{p.Name} · {Age(now - p.Timestamp)}"))
+                $"{p.Name} · {Age(now - p.Timestamp)}",
+                Id: p.DeviceId.ToString()))
             .ToList();
     }
 

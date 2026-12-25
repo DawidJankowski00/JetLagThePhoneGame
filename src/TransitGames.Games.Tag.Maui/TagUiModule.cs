@@ -14,6 +14,7 @@ public sealed class TagUiModule : GameUiModule<TagModule>
 {
     public const string MainRoute = "tag-game";
     public const string ResultsRoute = "tag-results";
+    public const string KioskRoute = "tag-kiosk";
     public const string MapPickRoute = "tag-map-pick";
 
     public override string GameId => TagModule.GameId;
@@ -22,6 +23,7 @@ public sealed class TagUiModule : GameUiModule<TagModule>
     [
         new(MainRoute, typeof(TagGamePage)),
         new(ResultsRoute, typeof(TagResultsPage)),
+        new(KioskRoute, typeof(KioskPage)),
         new(MapPickRoute, typeof(MapPickPage)),
     ];
 
@@ -37,7 +39,9 @@ public sealed class TagUiModule : GameUiModule<TagModule>
         TagEventTypes.RideEnded => "🛑",
         TagEventTypes.CardDrawn => "🃏",
         TagEventTypes.ChallengeCompleted => "✅",
-        TagEventTypes.ChallengeAbandoned => "✖️",
+        TagEventTypes.CurseTaken => "⚠️",
+        TagEventTypes.CardVetoed => "🚧",
+        TagEventTypes.PowerUpBought => "🎫",
         TagEventTypes.Arrived => "🏁",
         TagEventTypes.TimeUp => "⏱️",
         TagEventTypes.GameEnded => "🏆",
@@ -59,6 +63,7 @@ public sealed class TagUiModule : GameUiModule<TagModule>
         services.AddSingleton<TagController>();
         services.AddTransient<TagGameViewModel>();
         services.AddTransient<TagResultsViewModel>();
+        services.AddTransient<KioskViewModel>();
         services.AddTransient<MapPickViewModel>();
     }
 }

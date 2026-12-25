@@ -53,15 +53,13 @@ public sealed partial class TagResultsViewModel : ObservableObject
 
         Ranking = [.. results.Ranking.Select((r, i) => new RankRow(
             string.Format(TagStrings.RankRowFormat, i + 1, r.Player.Name),
-            !session.CanSeeDestination(r.Player) ? TagStrings.DestinationHidden
-            : r.DistanceMeters is { } distance ? string.Format(TagStrings.RankDistanceFormat, r.Player.Destination?.Name, TagTexts.Distance(distance))
+            r.DistanceMeters is { } distance ? string.Format(TagStrings.RankDistanceFormat, r.Player.Destination?.Name, TagTexts.Distance(distance))
             : r.Player.Destination?.Name ?? TagStrings.DestinationMissing,
             r.IsWinner))];
 
         Turns = [.. results.Turns.Select(t => new ResultRow(
             string.Format(TagStrings.TurnRowTitleFormat, t.Index + 1, t.Runner.Name),
             string.Format(TagStrings.TurnRowDetailsFormat, TagTexts.Duration(t.Duration), TagTexts.TurnEnd(t), t.Spent, t.Earned)
-                + (t.Bonus > 0 ? " · " + string.Format(TagStrings.TurnBonusDetailFormat, t.Bonus) : string.Empty)
                 + (t.Forced ? " · " + TagStrings.TurnForced : string.Empty),
             t.StartedAt.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture)))];
 

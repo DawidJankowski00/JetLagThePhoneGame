@@ -61,4 +61,11 @@
     <Color x:Key="MapTrack">#E65100</Color>
     <Color x:Key="MapTeammate">#00897B</Color>
     <Color x:Key="MapOpponent">#C2185B</Color>
+    <!-- Players of a game where everybody plays for themselves (MapPalette.PlayerColors). -->
+    <Color x:Key="MapPlayer1">#3949AB</Color>
+    <Color x:Key="MapPlayer2">#00897B</Color>
+    <Color x:Key="MapPlayer3">#F4511E</Color>
+    <Color x:Key="MapPlayer4">#8E24AA</Color>
+    <Color x:Key="MapPlayer5">#6D4C41</Color>
+    <Color x:Key="MapPlayer6">#9E9D24</Color>
 </ResourceDictionary>

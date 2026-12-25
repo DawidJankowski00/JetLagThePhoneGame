@@ -130,7 +130,7 @@ Druga drużyna wybiera na ekranie startowym „Dołącz do gry online” i wpisu
   <data name="SettingsMaxAccuracy" xml:space="preserve"><value>Odrzucaj punkty o dokładności gorszej niż</value></data>
   <data name="SettingsMinDistance" xml:space="preserve"><value>Minimalny dystans między punktami</value></data>
   <data name="SettingsNotifications" xml:space="preserve"><value>Powiadomienia z gry</value></data>
-  <data name="SettingsNotificationsHint" xml:space="preserve"><value>Przypomnienia (koniec czasu ukrycia, koniec przewagi, pingi) oraz nowości od drugiej drużyny, gdy aplikacja jest w tle.</value></data>
+  <data name="SettingsNotificationsHint" xml:space="preserve"><value>Przypomnienia (koniec czasu ukrycia, koniec przewagi, przerwa nocna) oraz nowości od drugiej drużyny, gdy aplikacja jest w tle.</value></data>
   <data name="SettingsOnline" xml:space="preserve"><value>Gra online</value></data>
   <data name="SettingsOnlineHint" xml:space="preserve"><value>Serwer działa w kontenerze Docker na prywatnym serwerze; telefony muszą mieć włączony VPN.</value></data>
   <data name="SettingsPlayerName" xml:space="preserve"><value>Twoja nazwa w grze</value></data>

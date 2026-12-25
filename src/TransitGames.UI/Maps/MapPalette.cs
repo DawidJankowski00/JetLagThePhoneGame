@@ -20,6 +20,12 @@ public static class MapPalette
     public const string Teammate = "MapTeammate";
     public const string Opponent = "MapOpponent";
 
+    /// <summary>Colours that tell players apart (Tag: destinations and win zones); more players start over.</summary>
+    public static IReadOnlyList<string> PlayerColors { get; } =
+        ["MapPlayer1", "MapPlayer2", "MapPlayer3", "MapPlayer4", "MapPlayer5", "MapPlayer6"];
+
+    public static string PlayerColor(int index) => PlayerColors[Math.Max(0, index) % PlayerColors.Count];
+
     public static MapsuiColor Get(string key, double? alpha = null)
     {
         var color = Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color c

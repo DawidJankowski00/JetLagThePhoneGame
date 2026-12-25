@@ -17,7 +17,8 @@ using Font = Mapsui.Styles.Font;
 namespace TransitGames.UI.Maps;
 
 /// <summary>A labelled marker, e.g. another player ("Anna · 2 min").</summary>
-public sealed record MapMarker(GeoPoint Point, string ColorKey, string? Label = null, double Scale = 0.5);
+/// <param name="Id">Identifies a moving marker between updates (see GameMapView.AnimatePlayers).</param>
+public sealed record MapMarker(GeoPoint Point, string ColorKey, string? Label = null, double Scale = 0.5, string? Id = null);
 
 /// <summary>
 /// Shared map layers for all games. Layers are plain Mapsui <see cref="MemoryLayer"/>s; update them with the
@@ -29,7 +30,8 @@ public interface IMapLayerProvider
     ILayer CreateBaseLayer();
 
     /// <summary>Polygon layer with the given fill and outline colours (palette keys, see <see cref="MapPalette"/>).</summary>
-    MemoryLayer CreatePolygonLayer(string name, string fillColorKey, string? outlineColorKey = null, double outlineWidth = 3);
+    /// <param name="fillAlpha">Opacity of the fill, when the palette colour is opaque.</param>
+    MemoryLayer CreatePolygonLayer(string name, string fillColorKey, string? outlineColorKey = null, double outlineWidth = 3, double? fillAlpha = null);
 
     /// <summary>Round markers; features can carry a label (station names...).</summary>
     MemoryLayer CreatePointLayer(string name);
@@ -73,12 +75,12 @@ public sealed class MapLayerProvider : IMapLayerProvider
         return new TileLayer(source) { Name = "osm" };
     }
 
-    public MemoryLayer CreatePolygonLayer(string name, string fillColorKey, string? outlineColorKey = null, double outlineWidth = 3) =>
+    public MemoryLayer CreatePolygonLayer(string name, string fillColorKey, string? outlineColorKey = null, double outlineWidth = 3, double? fillAlpha = null) =>
         new(name)
         {
             Style = new VectorStyle
             {
-                Fill = new Brush(MapPalette.Get(fillColorKey)),
+                Fill = new Brush(MapPalette.Get(fillColorKey, fillAlpha)),
                 Outline = outlineColorKey is null ? null : new Pen(MapPalette.Get(outlineColorKey), outlineWidth),
                 Line = outlineColorKey is null ? null : new Pen(MapPalette.Get(outlineColorKey), outlineWidth),
             },

@@ -5,9 +5,10 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using TransitGames.Core.Geography;
 using TransitGames.Games.Tag.Cards;
-using TransitGames.Games.Tag.Coins;
 using TransitGames.Games.Tag.Destinations;
+using TransitGames.Games.Tag.Maui.Effects;
 using TransitGames.Games.Tag.Maui.Services;
+using TransitGames.Games.Tag.PowerUps;
 using TransitGames.Games.Tag.Resources;
 using TransitGames.UI.Maps;
 using TransitGames.UI.Services;
@@ -24,10 +25,17 @@ public sealed record TagAction(string Text, ICommand Command, bool IsPrimary = f
     public bool IsSecondary => !IsPrimary;
 }
 
+/// <summary>A line of the map legend: whose destination and win zone has this colour.</summary>
+public sealed record LegendRow(string ColorKey, string Text, bool IsRunner);
+
+/// <summary>A win zone to draw in the colour of its player.</summary>
+public sealed record ZoneShape(string ColorKey, NetTopologySuite.Geometries.Geometry Wgs84);
+
 /// <summary>
 /// Main Tag screen for every player and phase: setup (players, destinations, start point, start), the runner's panel
-/// (coins, rides, cards, curses, catch, arrival), the chasers' panel (head start lock, catch request) and the host's
-/// extras (forced catch, coin correction, settling the end). Everything else comes from the session state.
+/// (coins, kiosk, cards, disruptions, catch, arrival), the chasers' panel (head start lock, catch request) and the
+/// host's extras (forced catch, coin correction, settling the end). Everything comes from the session state; the big
+/// moments are also played as effects.
 /// </summary>
 public sealed partial class TagGameViewModel : ObservableObject
 {
@@ -41,7 +49,9 @@ public sealed partial class TagGameViewModel : ObservableObject
     private string _actionsKey = string.Empty;
     private (Guid SessionId, int Turn)? _announcedTurn;
     private bool _announcedEnd;
+    private TagPhase? _lastPhase;
     private bool _isVisible;
+    private Guid? _zonesOf;
 
     public TagGameViewModel(
         ActiveSessionViewModel header,
@@ -62,6 +72,36 @@ public sealed partial class TagGameViewModel : ObservableObject
     public ActiveSessionViewModel Header { get; }
 
     public TagSession? Session => _game.Session;
+
+    /// <summary>The animation layer of the page.</summary>
+    internal EffectsView? Effects { get; set; }
+
+    /// <summary>The local player's coins (null before the start).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCoins))]
+    public partial int? Coins { get; set; }
+
+    public bool HasCoins => Coins is not null;
+
+    /// <summary>What the runner is saving for, with <see cref="GoalProgress"/> from 0 to 1.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGoal))]
+    public partial string? GoalText { get; set; }
+
+    [ObservableProperty]
+    public partial double GoalProgress { get; set; }
+
+    public bool HasGoal => GoalText is not null;
+
+    /// <summary>The countdown that matters most now (veto, red light, tunnel, head start).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCountdown))]
+    public partial string? CountdownText { get; set; }
+
+    [ObservableProperty]
+    public partial double CountdownProgress { get; set; }
+
+    public bool HasCountdown => CountdownText is not null;
 
     [ObservableProperty]
     public partial string PhaseTitle { get; set; } = string.Empty;
@@ -84,9 +124,20 @@ public sealed partial class TagGameViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<MapMarker> Markers { get; set; } = [];
 
+    [ObservableProperty]
+    public partial IReadOnlyList<ZoneShape> Zones { get; set; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLegend))]
+    public partial IReadOnlyList<LegendRow> Legend { get; set; } = [];
+
+    public bool HasLegend => Legend.Count > 0;
+
     public void OnAppearing()
     {
         _isVisible = true;
+        _lastPhase = null;
+        Effects?.Resume();
         Header.Activate();
         Observe(Session);
         _game.DestinationInReach -= OnDestinationInReach;
@@ -102,6 +153,7 @@ public sealed partial class TagGameViewModel : ObservableObject
     public void OnDisappearing()
     {
         _isVisible = false;
+        Effects?.Stop();
         Header.Deactivate();
         _timer?.Stop();
         _game.DestinationInReach -= OnDestinationInReach;
@@ -158,6 +210,15 @@ public sealed partial class TagGameViewModel : ObservableObject
         var now = _game.Now;
         var phase = session.Phase(now);
         (PhaseTitle, PhaseDetail) = PhaseTexts(session, phase, now);
+        UpdateCoins(session);
+        UpdateCountdown(session, phase, now);
+        if (_lastPhase is { } last && last != phase && phase == TagPhase.NightBreak && session.NightBreakEndsAt(now) is { } morning)
+        {
+            Play(new GameEffect(new NightScene(), TagStrings.EffectNightTitle, string.Format(TagStrings.EffectNightFormat, TagTexts.LocalTime(morning)),
+                TagStrings.EffectNightDetail, StaysOpen: true, Length: 3200));
+        }
+
+        _lastPhase = phase;
         NoticeText = Notice(session, phase, now);
 
         var info = BuildInfo(session, phase, now);
@@ -182,6 +243,9 @@ public sealed partial class TagGameViewModel : ObservableObject
         return phase switch
         {
             TagPhase.Setup => (TagStrings.PhaseSetup, SetupDetail(session)),
+            TagPhase.NightBreak => (
+                TagStrings.PhaseNight,
+                string.Format(TagStrings.PhaseNightDetailFormat, TagTexts.LocalTime(session.NightBreakEndsAt(now) ?? now))),
             TagPhase.HeadStart or TagPhase.Chase when !session.IsLocalPlayerInGame => (TagStrings.PhaseChase, TagStrings.SetupNotInGame),
             TagPhase.HeadStart when session.IsLocalRunner => (
                 TagStrings.PhaseRunnerHeadStart,
@@ -198,6 +262,48 @@ public sealed partial class TagGameViewModel : ObservableObject
             TagPhase.TimeUp => (TagStrings.PhaseTimeUp, session.IsLocalRunner ? TagStrings.TimeUpRunnerDetail : TagStrings.TimeUpWaitDetail),
             _ => (TagStrings.PhaseGameOver, TagTexts.Headline(session.Results(now))),
         };
+    }
+
+    private void UpdateCoins(TagSession session)
+    {
+        Coins = session.LocalPlayer is null ? null : session.Balance(session.LocalPlayerId);
+        if (session.IsLocalRunner && session.Goal is { } goal && Coins is { } have)
+        {
+            GoalText = have >= goal.Amount
+                ? string.Format(TagStrings.GoalReachedFormat, goal.Label)
+                : string.Format(TagStrings.GoalMissingFormat, goal.Label, goal.Amount - have);
+            GoalProgress = Math.Clamp((double)have / goal.Amount, 0, 1);
+        }
+        else
+        {
+            GoalText = null;
+        }
+    }
+
+    private void UpdateCountdown(TagSession session, TagPhase phase, DateTimeOffset now)
+    {
+        var settings = session.Settings;
+        var runs = session.IsLocalRunner;
+        (string Text, DateTimeOffset End, TimeSpan Whole)? shown = phase is not (TagPhase.HeadStart or TagPhase.Chase) ? null
+            : runs && session.VetoEndsAt(now) is { } veto ? (TagStrings.InfoVeto, veto, VetoLength(session, veto, now))
+            : session.FreezeEndsAt(now) is { } freeze ? (runs ? TagStrings.InfoFreezeRunner : TagStrings.InfoFreezeChasers, freeze, settings.PowerUpDuration)
+            : session.StealthEndsAt(now) is { } stealth ? (runs ? TagStrings.InfoStealthRunner : TagStrings.InfoStealthChaser, stealth, settings.PowerUpDuration)
+            : null;
+        if (shown is not { } countdown)
+        {
+            CountdownText = null;
+            return;
+        }
+
+        CountdownText = $"{countdown.Text} · {TagTexts.Duration(countdown.End - now)}";
+        CountdownProgress = Math.Clamp((countdown.End - now) / countdown.Whole, 0, 1);
+    }
+
+    private static TimeSpan VetoLength(TagSession session, DateTimeOffset end, DateTimeOffset now)
+    {
+        var card = session.DrawnCards.LastOrDefault(c => c.Turn == session.CurrentTurn?.Index && c.Status is DrawnCardStatus.Vetoed or DrawnCardStatus.Active);
+        var whole = card is null ? session.Settings.VetoDuration : session.VetoDurationFor(card, card.ResolvedAt ?? now);
+        return end - now > whole ? end - now : whole;
     }
 
     private string SetupDetail(TagSession session)
@@ -236,23 +342,19 @@ public sealed partial class TagGameViewModel : ObservableObject
             foreach (var peer in _game.Peers)
             {
                 var destination = session.PendingDestinations.GetValueOrDefault(peer.DeviceId);
-                var visible = destination is not null && (session.Settings.DestinationsVisible || peer.DeviceId == session.LocalPlayerId);
                 rows.Add(new InfoRow(
                     peer.IsConnected ? "🟢" : "⚪",
                     peer.DeviceId == session.LocalPlayerId ? string.Format(TagStrings.YouFormat, peer.Name) : peer.Name,
                     session.Settings.DestinationMode == DestinationMode.RandomStations ? TagStrings.DestinationDrawnAtStart
                     : destination is null ? TagStrings.DestinationMissing
-                    : visible ? destination.Name
-                    : TagStrings.DestinationHidden));
+                    : destination.Name));
             }
 
             return rows;
         }
 
-        var me = session.LocalPlayerId;
         if (session.LocalPlayer is { } local)
         {
-            rows.Add(new InfoRow("🪙", TagStrings.InfoBalance, TagTexts.Coins(session.Balance(me))));
             if (local.Destination is { } destination)
             {
                 var distance = _game.LastLocation is { } here ? " · " + TagTexts.Distance(here.DistanceTo(destination.Location)) : string.Empty;
@@ -281,9 +383,17 @@ public sealed partial class TagGameViewModel : ObservableObject
 
                 if (_game.LastRunnerSighting is { } sighting)
                 {
-                    rows.Add(new InfoRow("📍", TagStrings.InfoLastPing, sighting.At.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture)));
+                    rows.Add(new InfoRow("📍", TagStrings.InfoSighting, sighting.At.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture)));
                 }
             }
+
+            var runnerAt = session.IsLocalRunner ? _game.LastLocation : _game.LastRunnerSighting?.Point;
+            if (runnerAt is { } point && string.Join(", ", TagScoring.Rank(session.Players, point).Where(r => r.IsWinner).Select(r => r.Player.Name)) is { Length: > 0 } leader)
+            {
+                rows.Add(new InfoRow("🗺️", TagStrings.InfoZoneTitle, string.Format(TagStrings.InfoZoneFormat, leader)));
+            }
+
+            rows.Add(new InfoRow("⏭️", string.Format(TagStrings.InfoNextRunnerFormat, session.NameOf(session.NextRunnerId)), string.Empty));
         }
 
         return rows;
@@ -297,26 +407,33 @@ public sealed partial class TagGameViewModel : ObservableObject
             rows.Add(new InfoRow(
                 "🚌",
                 string.Format(TagStrings.InfoRideFormat, TagTexts.Transport(ride.Mode)),
-                string.Format(TagStrings.InfoRideDetailFormat, ride.StartedAt.ToLocalTime(), ride.Upfront)));
+                string.Format(TagStrings.InfoRideDetailFormat, ride.StartedAt.ToLocalTime(), TagTexts.Minutes(ride.Minutes), ride.Fare)));
         }
 
-        if (session.ActiveChallenge(now) is { } challenge && session.CardOf(challenge) is { } card)
+        if (session.ActiveCard(now) is { } drawn && session.CardOf(drawn) is { } card)
         {
-            var deadline = session.ChallengeDeadline(challenge) is { } until
+            var deadline = session.ChallengeDeadline(drawn) is { } until
                 ? " · " + string.Format(TagStrings.UntilFormat, until.ToLocalTime())
                 : string.Empty;
-            rows.Add(new InfoRow("📋", $"{card.LocalizedTitle} (+{card.Reward})", card.LocalizedDescription + deadline));
+            rows.Add(new InfoRow("📋", $"{card.LocalizedTitle} (+{session.RewardOf(drawn, card.MaxCount ?? 1)})", card.LocalizedDescription + deadline));
+        }
+
+        if (session.HasPendingDouble)
+        {
+            rows.Add(new InfoRow("✌️", TagStrings.InfoDoublePending, TagTexts.PowerUpDetail(PowerUpKind.DoubleCard, session.Settings.PowerUpDuration)));
+        }
+
+        if (session.PowerUps.LastOrDefault(p => p.Kind == PowerUpKind.LocateChasers && p.Turn == session.CurrentTurn!.Index) is not null)
+        {
+            var sightings = session.ChaserSightings;
+            rows.Add(new InfoRow("🔭", TagTexts.PowerUp(PowerUpKind.LocateChasers),
+                string.Join('\n', sightings.Select(s => string.Format(TagStrings.InfoChaserSeenFormat, session.NameOf(s.PlayerId), s.At.ToLocalTime()))
+                    .Prepend(string.Format(TagStrings.InfoLocateWaitingFormat, sightings.Count, session.Players.Count - 1)))));
         }
 
         foreach (var curse in session.ActiveCurses(me, now))
         {
             rows.Add(CurseRow(curse));
-        }
-
-        var block = session.DrawBlockReason(now);
-        if (block == DrawBlock.Cooldown && session.DrawCooldownEndsAt(now) is { } cooldown)
-        {
-            rows.Add(new InfoRow("⏳", TagStrings.InfoCooldown, string.Format(TagStrings.UntilFormat, cooldown.ToLocalTime())));
         }
     }
 
@@ -326,7 +443,7 @@ public sealed partial class TagGameViewModel : ObservableObject
             ? string.Format(TagStrings.UntilFormat, at.ToLocalTime())
             : TagTexts.CurseDuration(curse.Card.CurseDuration);
         var restriction = TagTexts.Restriction(curse.Card.Restriction) ?? TagStrings.HonourRule;
-        return new InfoRow("🧿", curse.Card.LocalizedTitle, $"{curse.Card.LocalizedDescription}\n{restriction} · {until}");
+        return new InfoRow("⚠️", curse.Card.LocalizedTitle, $"{curse.Card.LocalizedDescription}\n{restriction} · {until}");
     }
 
     private string ActionsKey(TagSession session, TagPhase phase, DateTimeOffset now) => string.Join('|',
@@ -337,7 +454,8 @@ public sealed partial class TagGameViewModel : ObservableObject
         session.CurrentTurn?.Index,
         session.OpenRide(session.LocalPlayerId)?.Id,
         session.DrawBlockReason(now),
-        session.ActiveChallenge(now)?.Id,
+        session.ActiveCard(now)?.Id,
+        session.HasPendingDouble,
         session.CanRequestCatch(now),
         session.CanConfirmCatch(now),
         _game.LastLocation is { } here && session.CanReportArrival(here, now),
@@ -368,24 +486,19 @@ public sealed partial class TagGameViewModel : ObservableObject
                 break;
 
             case TagPhase.HeadStart or TagPhase.Chase when session.IsLocalRunner:
-                var ride = session.OpenRide(session.LocalPlayerId);
-                actions.Add(new(ride is null ? TagStrings.ActionRide : TagStrings.ActionEndRide, RideCommand, IsPrimary: ride is not null));
-                var challenge = session.ActiveChallenge(now);
-                if (challenge is not null)
-                {
-                    actions.Add(new(TagStrings.ActionChallengeDone, CompleteChallengeCommand, IsPrimary: true));
-                    actions.Add(new(TagStrings.ActionChallengeGiveUp, AbandonChallengeCommand));
-                }
-                else
-                {
-                    actions.Add(new(DrawText(session.DrawBlockReason(now)), DrawCommand, IsEnabled: session.DrawBlockReason(now) == DrawBlock.None));
-                }
-
+                var block = session.DrawBlockReason(now);
+                actions.Add(session.ActiveCard(now) is not null
+                    ? new(TagStrings.ActionShowCard, ShowCardCommand, IsPrimary: true)
+                    : new(DrawText(block) + (session.HasPendingDouble ? " ×2" : string.Empty), DrawCommand, IsPrimary: block == DrawBlock.None, IsEnabled: block == DrawBlock.None));
+                actions.Add(session.OpenRide(session.LocalPlayerId) is null
+                    ? new(TagStrings.ActionKiosk, KioskCommand)
+                    : new(TagStrings.ActionEndRide, EndRideCommand, IsPrimary: true));
                 if (_game.LastLocation is { } here && session.CanReportArrival(here, now))
                 {
                     actions.Add(new(TagStrings.ActionArrived, ArrivedCommand, IsPrimary: true));
                 }
 
+                actions.Add(new(TagStrings.ActionGoal, GoalCommand));
                 actions.Add(new(TagStrings.ActionCaught, CaughtCommand, IsEnabled: session.CanConfirmCatch(now)));
                 break;
 
@@ -419,7 +532,8 @@ public sealed partial class TagGameViewModel : ObservableObject
 
     private static string DrawText(DrawBlock block) => block switch
     {
-        DrawBlock.Cooldown => TagStrings.ActionDrawCooldown,
+        DrawBlock.Veto => TagStrings.ActionDrawVeto,
+        DrawBlock.Riding => TagStrings.ActionDrawRiding,
         DrawBlock.Cursed => TagStrings.ActionDrawCursed,
         _ => TagStrings.ActionDraw,
     };
@@ -429,42 +543,75 @@ public sealed partial class TagGameViewModel : ObservableObject
     private void UpdateMap(TagSession session)
     {
         var markers = new List<MapMarker>();
+        var legend = new List<LegendRow>();
         if (session.CurrentTurn is { } turn)
         {
-            markers.Add(new MapMarker(turn.StartPoint, MapPalette.Teammate, turn.Index == 0 ? TagStrings.MapStart : TagStrings.MapCatchPoint, 0.5));
-            foreach (var player in session.Players.Where(p => p.Destination is not null && session.CanSeeDestination(p)))
+            var players = session.Players;
+            markers.Add(new MapMarker(turn.StartPoint, MapPalette.Station, turn.Index == 0 ? TagStrings.MapStart : TagStrings.MapCatchPoint, 0.4));
+            for (var i = 0; i < players.Count; i++)
             {
-                var own = player.Id == session.LocalPlayerId;
-                var runners = player.Id == turn.RunnerId;
-                markers.Add(new MapMarker(
-                    player.Destination!.Location,
-                    own ? MapPalette.FinalTarget : runners ? MapPalette.Opponent : MapPalette.Target,
-                    string.Format(TagStrings.MapDestinationFormat, player.Name, player.Destination.Name),
-                    own || runners ? 0.7 : 0.5));
+                var player = players[i];
+                var color = MapPalette.PlayerColor(i);
+                legend.Add(new LegendRow(color, player.Id == session.LocalPlayerId ? string.Format(TagStrings.YouFormat, player.Name) : player.Name, player.Id == turn.RunnerId));
+                if (player.Destination is { } destination)
+                {
+                    markers.Add(new MapMarker(destination.Location, color, string.Format(TagStrings.MapDestinationFormat, player.Name, destination.Name), 0.65));
+                }
+            }
+
+            if (session.IsLocalRunner)
+            {
+                markers.AddRange(session.ChaserSightings.Select(s => new MapMarker(
+                    s.Point, MapPalette.Opponent, string.Format(TagStrings.InfoChaserSeenFormat, session.NameOf(s.PlayerId), s.At.ToLocalTime()), 0.55)));
+            }
+
+            // Destinations never change after the start: the zones are computed once per game.
+            if (_zonesOf != session.Id)
+            {
+                _zonesOf = session.Id;
+                Zones = [.. WinZones.Compute(players).Select(z => new ZoneShape(MapPalette.PlayerColor(players.ToList().FindIndex(p => p.Id == z.PlayerId)), z.Wgs84))];
             }
         }
         else
         {
             foreach (var (playerId, destination) in session.PendingDestinations)
             {
-                if (session.Settings.DestinationsVisible || playerId == session.LocalPlayerId)
-                {
-                    var name = _game.Peers.FirstOrDefault(p => p.DeviceId == playerId)?.Name ?? "?";
-                    markers.Add(new MapMarker(
-                        destination.Location,
-                        playerId == session.LocalPlayerId ? MapPalette.FinalTarget : MapPalette.Target,
-                        string.Format(TagStrings.MapDestinationFormat, name, destination.Name),
-                        0.55));
-                }
+                var index = _game.Peers.ToList().FindIndex(p => p.DeviceId == playerId);
+                var name = index < 0 ? TagStrings.UnknownPlayer : _game.Peers[index].Name;
+                markers.Add(new MapMarker(destination.Location, MapPalette.PlayerColor(index), string.Format(TagStrings.MapDestinationFormat, name, destination.Name), 0.55));
             }
         }
 
         Markers = markers;
+        if (!legend.SequenceEqual(Legend))
+        {
+            Legend = legend;
+        }
     }
 
     // ---- Announcements ---------------------------------------------------------------------------------------
 
-    /// <summary>Tells the players about a new turn (who runs now) and the end; the runner needs GPS for its pings and rides.</summary>
+    private void Play(GameEffect effect)
+    {
+        if (_isVisible && Effects is { } effects)
+        {
+            _ = PlaySafeAsync(effects, effect);
+        }
+
+        async Task PlaySafeAsync(EffectsView view, GameEffect scene)
+        {
+            try
+            {
+                await view.PlayAsync(scene);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Playing an effect failed");
+            }
+        }
+    }
+
+    /// <summary>Shows the start and every catch (who runs now) and the end; the runner needs GPS for the live position.</summary>
     private async Task AnnounceAsync(TagSession session)
     {
         try
@@ -474,33 +621,43 @@ public sealed partial class TagGameViewModel : ObservableObject
                 await _tracking.EnsureRecordingAsync(session);
             }
 
-            if (!_isVisible || session.CurrentTurn is not { } turn)
+            if (!_isVisible)
             {
                 return;
             }
 
+            if (session.CurrentTurn is not { } turn)
+            {
+                _announcedTurn = (session.Id, -1); // waiting on this screen: the start will be news
+                _announcedEnd = false;
+                return;
+            }
+
             var current = (session.Id, turn.Index);
-            if (_announcedTurn is null)
+            if (_announcedTurn is not { } announced || announced.SessionId != session.Id)
             {
                 _announcedTurn = current; // opening the screen is not news
                 _announcedEnd = session.End is not null;
                 return;
             }
 
+            if (announced != current)
+            {
+                _announcedTurn = current;
+                Play(TurnEffect(session, turn));
+            }
+
             if (session.End is not null && !_announcedEnd)
             {
                 _announcedEnd = true;
-                await _dialogs.AlertAsync(TagStrings.PhaseGameOver, TagTexts.Headline(session.Results(_game.Now)));
-                return;
-            }
-
-            if (_announcedTurn != current)
-            {
-                _announcedTurn = current;
-                var message = session.IsLocalRunner
-                    ? string.Format(TagStrings.NewTurnRunnerFormat, TagTexts.Coins(session.Balance(session.LocalPlayerId)))
-                    : string.Format(TagStrings.NewTurnChaserFormat, session.Runner?.Name, TagTexts.Duration(session.Settings.HeadStart));
-                await _dialogs.AlertAsync(string.Format(TagStrings.NewTurnTitleFormat, turn.Index + 1), message);
+                var results = session.Results(_game.Now);
+                Play(new GameEffect(
+                    new TerminusScene(),
+                    results.IsDraw ? TagStrings.EffectWinners : TagStrings.EffectWinner,
+                    string.Join(", ", results.Winners.Select(w => w.Name)),
+                    TagTexts.Headline(results),
+                    StaysOpen: true,
+                    Length: 4500));
             }
         }
         catch (Exception ex)
@@ -509,14 +666,30 @@ public sealed partial class TagGameViewModel : ObservableObject
         }
     }
 
+    private static GameEffect TurnEffect(TagSession session, TagTurn turn)
+    {
+        var chasers = session.Players.Where(p => p.Id != turn.RunnerId).Select(p => p.Name).ToList();
+        var headStart = TagTexts.Minutes((int)session.Settings.HeadStart.TotalMinutes);
+        var caught = turn.Index > 0 ? string.Format(TagStrings.EffectCaughtFormat, session.NameOf(session.Turns[turn.Index - 1].RunnerId)) + "\n\n" : string.Empty;
+        return new GameEffect(
+            new InterchangeScene(chasers.Count),
+            turn.Index > 0 ? TagStrings.EffectCaughtTitle : TagStrings.EffectStartTitle,
+            $"{TagStrings.EffectNewRunner}: {session.NameOf(turn.RunnerId)}\n{TagStrings.EffectChasers}: {string.Join(", ", chasers)}",
+            caught + (turn.RunnerId == session.LocalPlayerId
+                ? string.Format(TagStrings.EffectTurnRunnerFormat, TagTexts.Coins(session.Balance(turn.RunnerId)), headStart)
+                : string.Format(TagStrings.EffectTurnChaserFormat, headStart)),
+            StaysOpen: true,
+            Length: 2400);
+    }
+
     private void OnDestinationInReach(object? sender, EventArgs e) =>
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             try
             {
-                if (_isVisible && await _dialogs.ConfirmAsync(TagStrings.ArrivedTitle, TagStrings.ArrivedQuestion, TagStrings.ArrivedYes, TagStrings.ArrivedLater))
+                if (_isVisible)
                 {
-                    await _game.ReportArrivalAsync();
+                    await ArrivedAsync();
                 }
             }
             catch (Exception ex)
@@ -612,114 +785,118 @@ public sealed partial class TagGameViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task RideAsync()
-    {
-        if (Session is not { } session)
-        {
-            return;
-        }
+    private Task KioskAsync() => _navigation.GoToAsync(TagUiModule.KioskRoute);
 
-        if (session.OpenRide(session.LocalPlayerId) is not null)
-        {
-            var distance = await _game.EndRideAsync();
-            var ride = session.Rides.LastOrDefault(r => r.PlayerId == session.LocalPlayerId);
-            if (ride?.TotalFare is { } total)
-            {
-                await _dialogs.AlertAsync(
-                    TagStrings.RideEndedTitle,
-                    distance is { } meters
-                        ? string.Format(TagStrings.RideEndedFormat, TagTexts.Distance(meters), total, session.Balance(session.LocalPlayerId))
-                        : session.Settings.FareModel == FareModel.PerKm
-                            ? string.Format(TagStrings.RideEndedNoTrackFormat, total, session.Balance(session.LocalPlayerId))
-                            : string.Format(TagStrings.RideEndedFixedFormat, total, session.Balance(session.LocalPlayerId)));
-            }
-
-            return;
-        }
-
-        var now = _game.Now;
-        var modes = Enum.GetValues<TransportMode>();
-        var options = modes.Select(m =>
-        {
-            var quote = session.QuoteRide(m, now, session.Settings.FareModel == FareModel.Manual ? 0 : null);
-            var price = session.Settings.FareModel switch
-            {
-                FareModel.PerKm => string.Format(TagStrings.PricePerKmFormat, FareCalculator.PerKmRate(session.Settings, m) * quote.Multiplier),
-                FareModel.FixedPerRide => TagTexts.Coins(quote.Upfront),
-                _ => string.Empty,
-            };
-            var suffix = quote.Denial == RideDenial.TransportBanned ? " 🚫" : string.Empty;
-            return $"{TagTexts.Transport(m)} {price}{suffix}".Trim();
-        }).ToList();
-        var choice = await _dialogs.ChooseAsync(string.Format(TagStrings.RideChooseFormat, TagTexts.Coins(session.Balance(session.LocalPlayerId))), options);
-        if (choice is null)
-        {
-            return;
-        }
-
-        var mode = modes[options.IndexOf(choice)];
-        int? manual = null;
-        if (session.Settings.FareModel == FareModel.Manual)
-        {
-            var text = await _dialogs.PromptAsync(TagStrings.RideManualTitle, TagStrings.RideManualPrompt, keyboard: Keyboard.Numeric);
-            if (!int.TryParse(text, NumberStyles.None, CultureInfo.CurrentCulture, out var amount))
-            {
-                return;
-            }
-
-            manual = amount;
-        }
-
-        var check = session.QuoteRide(mode, _game.Now, manual);
-        if (!check.IsAllowed)
-        {
-            await _dialogs.AlertAsync(TagStrings.RideDeniedTitle, check.Denial == RideDenial.TransportBanned
-                ? TagStrings.RideDeniedBanned
-                : string.Format(TagStrings.RideDeniedCoinsFormat, check.Upfront, session.Balance(session.LocalPlayerId)));
-            return;
-        }
-
-        await _game.StartRideAsync(mode, manual);
-    }
+    [RelayCommand]
+    private Task EndRideAsync() => _game.EndRideAsync();
 
     [RelayCommand]
     private async Task DrawAsync()
     {
+        await _game.DrawCardAsync();
+        await ShowCardAsync();
+    }
+
+    /// <summary>The card in hand, with the choice to finish (or take) it or to veto it.</summary>
+    [RelayCommand]
+    private async Task ShowCardAsync()
+    {
+        if (Session is not { } session || Effects is not { } effects || session.ActiveCard(_game.Now) is not { } drawn || session.CardOf(drawn) is not { } card)
+        {
+            return;
+        }
+
+        var isCurse = card.Type == CardType.Curse;
+        var canVeto = session.CanVeto(drawn, _game.Now);
+        var vetoLength = TagTexts.Minutes((int)Math.Round(session.VetoDurationFor(drawn, _game.Now).TotalMinutes));
+        var terms = isCurse
+            ? $"{TagTexts.CurseDuration(card.CurseDuration)} · {TagTexts.Restriction(card.Restriction) ?? TagStrings.HonourRule}"
+            : card.TimeLimitMinutes is { } limit ? string.Format(TagStrings.CardTimeLimitFormat, TagTexts.Minutes(limit)) : TagStrings.NoTimeLimit;
+        var decision = await effects.ShowCardAsync(new CardTicket(
+            TagTexts.CardType(card.Type),
+            isCurse,
+            drawn.Doubled,
+            card.LocalizedTitle,
+            card.LocalizedDescription,
+            card.MaxCount is { } most
+                ? string.Format(TagStrings.CardPerItemFormat, session.RewardOf(drawn), most)
+                : string.Format(TagStrings.CardRewardFormat, session.RewardOf(drawn)),
+            terms,
+            isCurse ? TagStrings.CardButtonTake : TagStrings.CardButtonDone,
+            canVeto ? string.Format(TagStrings.CardVetoCostFormat, vetoLength) : TagStrings.CardVetoRiding,
+            canVeto));
+
+        switch (decision)
+        {
+            case CardDecision.Done:
+                var count = 1;
+                if (card.MaxCount is { } max)
+                {
+                    var text = await _dialogs.PromptAsync(card.LocalizedTitle, string.Format(TagStrings.CardCountPrompt, max), keyboard: Keyboard.Numeric);
+                    if (!int.TryParse(text, NumberStyles.None, CultureInfo.CurrentCulture, out count) || count > max)
+                    {
+                        return;
+                    }
+                }
+
+                var reward = session.RewardOf(drawn, count);
+                if (!isCurse && !await _dialogs.ConfirmAsync(card.LocalizedTitle, string.Format(TagStrings.ChallengeDoneConfirmFormat, reward)))
+                {
+                    return;
+                }
+
+                await _game.ResolveCardAsync(drawn, completed: true, count);
+                if (drawn.Status == DrawnCardStatus.Completed)
+                {
+                    Play(new GameEffect(
+                        new PunchScene(isCurse ? EffectColors.Disruption : EffectColors.Challenge),
+                        isCurse ? TagStrings.EffectCurseTaken : TagStrings.EffectChallengeDone,
+                        string.Format(TagStrings.CardRewardFormat, reward)));
+                }
+
+                break;
+
+            case CardDecision.Veto:
+                await _game.ResolveCardAsync(drawn, completed: false);
+                if (drawn.Status == DrawnCardStatus.Vetoed)
+                {
+                    Play(new GameEffect(new BarrierScene(), TagStrings.EffectVetoTitle, string.Format(TagStrings.EffectVetoFormat, vetoLength), Length: 1600));
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>Sets (or removes) the amount the runner is saving for; only on this device.</summary>
+    [RelayCommand]
+    private async Task GoalAsync()
+    {
         if (Session is not { } session)
         {
             return;
         }
 
-        await _game.DrawCardAsync();
-        if (session.DrawnCards.LastOrDefault(c => c.PlayerId == session.LocalPlayerId) is { } drawn && session.CardOf(drawn) is { } card
-            && drawn.DrawnAt >= _game.Now.AddSeconds(-5))
+        if (session.Goal is not null && await _dialogs.ConfirmAsync(TagStrings.GoalTitle, GoalText ?? string.Empty, TagStrings.GoalClear, TagStrings.PickCancel))
         {
-            var details = card.Type == CardType.Curse
-                ? string.Format(TagStrings.CurseDrawnFormat, card.LocalizedDescription, card.Reward, TagTexts.CurseDuration(card.CurseDuration),
-                    TagTexts.Restriction(card.Restriction) ?? TagStrings.HonourRule)
-                : string.Format(TagStrings.ChallengeDrawnFormat, card.LocalizedDescription, card.Reward,
-                    card.TimeLimitMinutes is { } minutes ? string.Format(TagStrings.TimeLimitFormat, minutes) : TagStrings.NoTimeLimit);
-            await _dialogs.AlertAsync($"{TagTexts.CardType(card.Type)}: {card.LocalizedTitle}", details);
+            session.SetGoal(null);
+            return;
         }
-    }
 
-    [RelayCommand]
-    private async Task CompleteChallengeAsync()
-    {
-        if (Session?.ActiveChallenge(_game.Now) is { } drawn && Session.CardOf(drawn) is { } card
-            && await _dialogs.ConfirmAsync(card.LocalizedTitle, string.Format(TagStrings.ChallengeDoneConfirmFormat, card.Reward)))
+        if (session.Goal is not null)
         {
-            await _game.ResolveChallengeAsync(drawn, completed: true);
+            return;
         }
-    }
 
-    [RelayCommand]
-    private async Task AbandonChallengeAsync()
-    {
-        if (Session is { } session && session.ActiveChallenge(_game.Now) is { } drawn
-            && await _dialogs.ConfirmAsync(TagStrings.ActionChallengeGiveUp, string.Format(TagStrings.ChallengeGiveUpConfirmFormat, TagTexts.Duration(session.Settings.DrawCooldown))))
+        var label = await _dialogs.PromptAsync(TagStrings.GoalTitle, TagStrings.GoalLabelPrompt);
+        if (string.IsNullOrWhiteSpace(label))
         {
-            await _game.ResolveChallengeAsync(drawn, completed: false);
+            return;
+        }
+
+        var amount = await _dialogs.PromptAsync(TagStrings.GoalTitle, TagStrings.GoalAmountPrompt, keyboard: Keyboard.Numeric);
+        if (int.TryParse(amount, NumberStyles.None, CultureInfo.CurrentCulture, out var coins) && coins > 0)
+        {
+            session.SetGoal(new CoinGoal(coins, label.Trim()));
         }
     }
 

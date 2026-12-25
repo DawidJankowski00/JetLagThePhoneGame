@@ -5,10 +5,9 @@ using TransitGames.Core.Sessions;
 using TransitGames.Core.Sync;
 using TransitGames.Core.Timing;
 using TransitGames.Games.Tag.Coins;
+using TransitGames.Games.Tag.PowerUps;
 using TransitGames.Games.Tag.Sync;
 using TransitGames.Geo.Areas;
-using TransitGames.Tracking;
-using TransitGames.Tracking.Storage;
 using TransitGames.UI.Services;
 
 namespace TransitGames.Games.Tag.Maui.Services;
@@ -24,24 +23,26 @@ public enum StartProblem
     DrawFailed,
 }
 
-/// <summary>The runner's position as the chasers last saw it (a ping).</summary>
+/// <summary>The runner's position as the chasers last saw it.</summary>
 public sealed record RunnerSighting(GeoPoint Point, DateTimeOffset At);
 
 /// <summary>
 /// Shared by the Tag screens: the current session, its area and every action, published through
 /// <see cref="IGameSyncService"/> (the state changes when the message comes back — at once for own messages).
-/// Also the runner's geofence: reaching the own destination is announced once per turn (the runner confirms it).
+/// Also the runner's geofence (reaching the own destination is announced once per turn; the runner confirms it) and
+/// the chasers' answer to a bought request for their positions: one fix per request, sent by the phone itself.
 /// </summary>
 public sealed class TagController
 {
     private readonly GameSessionManager _sessions;
     private readonly IGameSyncService _sync;
     private readonly ILocationTracker _location;
-    private readonly ITrackStore _tracks;
     private readonly OnlineSessionCoordinator _online;
     private readonly IClock _clock;
     private readonly ILogger<TagController> _logger;
     private readonly HashSet<string> _announced = [];
+    private readonly HashSet<Guid> _answering = [];
+    private TagSession? _observed;
     private (Guid SessionId, GameArea Area)? _area;
     private string? _settling;
 
@@ -49,7 +50,6 @@ public sealed class TagController
         GameSessionManager sessions,
         IGameSyncService sync,
         ILocationTracker location,
-        ITrackStore tracks,
         OnlineSessionCoordinator online,
         IClock clock,
         ILogger<TagController> logger)
@@ -57,11 +57,12 @@ public sealed class TagController
         _sessions = sessions;
         _sync = sync;
         _location = location;
-        _tracks = tracks;
         _online = online;
         _clock = clock;
         _logger = logger;
         _location.LocationChanged += OnLocationChanged;
+        _sessions.CurrentChanged += (_, _) => Observe();
+        Observe();
     }
 
     /// <summary>Raised (on any thread) when the runner enters the radius of their destination, once per turn.</summary>
@@ -94,7 +95,7 @@ public sealed class TagController
         }
     }
 
-    /// <summary>The newest ping of the runner this device received (chasers only; the runner's own device has GPS).</summary>
+    /// <summary>The newest position of the runner this device received (chasers only; the runner's own device has GPS).</summary>
     public RunnerSighting? LastRunnerSighting =>
         _online.Players.Where(p => p.RoleId == TagRoles.Runner).MaxBy(p => p.Timestamp) is { } ping
             ? new RunnerSighting(ping.Point, ping.Timestamp)
@@ -126,7 +127,7 @@ public sealed class TagController
             ? Publish(s => TagMessages.SetDestination(s, new DestinationPayload(playerId, point, name), Now))
             : Task.CompletedTask;
 
-    /// <summary>The host starts the game with everybody who joined; the first runner is drawn here.</summary>
+    /// <summary>The host starts the game with everybody who joined; the running order is drawn here.</summary>
     public async Task<StartProblem> StartGameAsync(GeoPoint startPoint)
     {
         if (Session is not { IsHost: true, IsStarted: false } session)
@@ -154,51 +155,34 @@ public sealed class TagController
 
     // ---- Runner ----------------------------------------------------------------------------------------------
 
-    public Task StartRideAsync(TransportMode mode, int? manualFare = null) =>
-        Session is { } session && session.QuoteRide(mode, Now, manualFare).IsAllowed && session.OpenRide(session.LocalPlayerId) is null
-            ? Publish(s => TagMessages.StartRide(s, s.CreateRideStart(mode, Now, manualFare)))
+    public Task StartRideAsync(TransportMode mode, int minutes) =>
+        Session is { } session && session.OpenRide(session.LocalPlayerId) is null && session.QuoteRide(mode, minutes, Now).IsAllowed
+            ? Publish(s => TagMessages.StartRide(s, s.CreateRideStart(mode, minutes, Now)))
             : Task.CompletedTask;
 
-    /// <summary>Ends the open ride; per-km fares are settled from the GPS track recorded during it.</summary>
-    /// <returns>The measured distance, or null when there was no track (the minimum fare is charged).</returns>
-    public async Task<double?> EndRideAsync()
-    {
-        if (Session is not { } session || session.OpenRide(session.LocalPlayerId) is not { } ride)
-        {
-            return null;
-        }
-
-        var now = Now;
-        double? distance = null;
-        try
-        {
-            if (await _tracks.FindOpenAsync(session.Id) is { } track)
-            {
-                var measured = GeoMath.DistanceBetween(await _tracks.GetPointsAsync(track.Id), ride.StartedAt, now);
-                distance = measured > 0 ? measured : null;
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Reading the track of the ride failed");
-        }
-
-        await Publish(s => TagMessages.EndRide(s, s.CreateRideEnd(ride, distance ?? 0, now)));
-        return distance;
-    }
+    public Task EndRideAsync() =>
+        Session is { } session && session.OpenRide(session.LocalPlayerId) is { } ride
+            ? Publish(s => TagMessages.EndRide(s, new RideEndPayload(ride.Id, Now)))
+            : Task.CompletedTask;
 
     public Task DrawCardAsync() =>
         Session is { } session && session.DrawBlockReason(Now) == DrawBlock.None
             ? Publish(s => TagMessages.DrawCard(s, s.CreateDraw(Now, Random.Shared)))
             : Task.CompletedTask;
 
-    public Task ResolveChallengeAsync(DrawnCard drawn, bool completed) =>
-        Session is { } session && (!completed || session.CanCompleteChallenge(drawn, Now))
-            ? Publish(s => TagMessages.ResolveCard(s, new CardResolvePayload(drawn.Id, completed, Now)))
+    /// <summary>Completes a challenge or takes a disruption (<paramref name="completed"/>), or vetoes the card.</summary>
+    public Task ResolveCardAsync(DrawnCard drawn, bool completed, int count = 1) =>
+        Session is { } session && (completed ? session.CanComplete(drawn, Now) : session.CanVeto(drawn, Now))
+            ? Publish(s => TagMessages.ResolveCard(s, new CardResolvePayload(drawn.Id, completed, Now, count)))
+            : Task.CompletedTask;
+
+    public Task BuyPowerUpAsync(PowerUpKind kind) =>
+        Session is { } session && session.QuotePowerUp(kind, Now).IsAllowed
+            ? Publish(s => TagMessages.BuyPowerUp(s, s.CreatePowerUp(kind, Now)))
             : Task.CompletedTask;
 
     /// <summary>
-    /// Confirms a catch: the runner with their GPS position, the host (forced) with the last ping, or the start of the
+    /// Confirms a catch: the runner with their GPS position, the host (forced) with the last position received, or the start of the
     /// turn when there is none. The next turn starts there.
     /// </summary>
     public async Task ConfirmCatchAsync(Guid? catcherId)
@@ -210,8 +194,7 @@ public sealed class TagController
 
         var point = session.IsLocalRunner ? await CurrentLocationAsync() : LastRunnerSighting?.Point;
         point ??= session.CurrentTurn!.StartPoint;
-        var runner = session.CurrentTurn!.RunnerId;
-        await Publish(s => TagMessages.ConfirmCatch(s, s.CreateCatch(Now, catcherId, point.Value, Random.Shared), runner));
+        await Publish(s => TagMessages.ConfirmCatch(s, s.CreateCatch(Now, catcherId, point.Value)));
     }
 
     public async Task ReportArrivalAsync()
@@ -224,7 +207,7 @@ public sealed class TagController
 
     /// <summary>
     /// At the time limit the runner's phone settles the game with its GPS position by itself (once); the host can do
-    /// it with the last ping or a point on the map when that phone does not answer.
+    /// it with the last position received or a point on the map when that phone does not answer.
     /// </summary>
     public async Task SettleTimeUpAsync(GeoPoint? point = null, EndPointSource source = EndPointSource.Gps)
     {
@@ -266,6 +249,62 @@ public sealed class TagController
         Session is { IsHost: true, IsStarted: true } && amount != 0
             ? Publish(s => TagMessages.AdjustCoins(s, new AdjustPayload(Guid.NewGuid(), playerId, amount, reason, Now)))
             : Task.CompletedTask;
+
+    // ---- Answering "where are the chasers?" ------------------------------------------------------------------
+
+    private void Observe()
+    {
+        if (_observed is not null)
+        {
+            _observed.StateChanged -= OnStateChanged;
+        }
+
+        _observed = Session;
+        if (_observed is not null)
+        {
+            _observed.StateChanged += OnStateChanged;
+            OnStateChanged(_observed, EventArgs.Empty); // the request may have come while the game was closed
+        }
+    }
+
+    private void OnStateChanged(object? sender, EventArgs e)
+    {
+        if (_observed?.LocateRequestToAnswer(Now) is not { } request)
+        {
+            return;
+        }
+
+        lock (_answering)
+        {
+            if (!_answering.Add(request.Id))
+            {
+                return;
+            }
+        }
+
+        // Not from here: the session is just being changed. Reading GPS needs the main thread.
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            try
+            {
+                if (await CurrentLocationAsync() is { } point && Session?.LocateRequestToAnswer(Now)?.Id == request.Id)
+                {
+                    await Publish(s => TagMessages.ReportChaser(s, new ChaserSightingPayload(request.Id, s.LocalPlayerId, point, Now)));
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Answering the request for the position failed");
+            }
+            finally
+            {
+                lock (_answering)
+                {
+                    _answering.Remove(request.Id); // without a GPS fix the next change of the game tries again
+                }
+            }
+        });
+    }
 
     private void OnLocationChanged(object? sender, LocationSample sample)
     {
