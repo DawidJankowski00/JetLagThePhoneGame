@@ -56,10 +56,12 @@ Każda drużyna może mieć kilka telefonów (każdy dołącza kodem z tą samą
 - Każde urządzenie dostaje przy dołączeniu losowy token (serwer trzyma tylko jego SHA-256). Połączenie SignalR
   jest uwierzytelniane tokenem; rola i nadawca wiadomości są brane z tokenu, nie z treści wiadomości.
 - Wiadomości typu `location` trafiają tylko do własnej drużyny i ról dozwolonych przez `LocationSharingPolicy`
-  gry (Hide and Seek: ukrywający widzą szukających; Tag: goniący widzą uciekających), niezależnie od tego, o co
+  gry (Hide and Seek: ukrywający widzą szukających; Tag: goniący widzą uciekiniera), niezależnie od tego, o co
   prosi klient.
+- Wyjątek w Tagu: gdy uciekinier kupi „Lornetkę”, telefon każdego goniącego raz wysyła swoją pozycję zwykłą wiadomością
+  gry (`tag.chaser.sighting`), widoczną dla uczestników tej gry.
 
-## Protokół (wersja 3)
+## Protokół (wersja 4)
 
 REST:
 - `GET /api/info` → `ServerInfo` (nazwa, wersja, wersja protokołu)
@@ -74,9 +76,11 @@ SignalR `/hubs/game` (token w `access_token` lub nagłówku `Authorization: Bear
 - serwer → klient: `Receive(SequencedMessage)`, `Peers(SyncPeer[])`
 - zmiana ról: wiadomość z polem `roleChange` (`fromVersion` + mapowanie ról i/lub `devices`: id urządzenia →
   rola) przestawia role urządzeń gry, jeśli `fromVersion` jest aktualna, mapowanie jest permutacją ról, role w
-  `devices` istnieją, a wiadomość jest do wszystkich; w innym wypadku pole jest usuwane. `devices` (wersja 3)
-  pozwala zmienić rolę pojedynczych graczy (Tag: złapany → goniący, wylosowany → uciekinier). Po aktualizacji
+  `devices` istnieją, a wiadomość jest do wszystkich; w innym wypadku pole jest usuwane. `devices` pozwala zmienić rolę pojedynczych graczy (Tag: złapany → goniący, wylosowany → uciekinier). Po aktualizacji
   aplikacji trzeba przebudować kontener (`docker compose up -d --build`) — aplikacja i serwer muszą mieć tę samą
   wersję protokołu. Widoczność wiadomości liczy się wg roli urządzenia w wersji z chwili wysłania.
+
+Wersja 4 nie zmienia wywołań serwera, tylko wiadomości i ustawienia Taga; numer wzrósł, żeby telefony ze starymi i nowymi
+zasadami nie spotkały się w jednej grze.
 
 Kontrakty: `src/TransitGames.Core/Sync/OnlineContracts.cs`.

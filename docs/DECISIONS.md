@@ -125,7 +125,7 @@
   odsyła jej nadawcy — gry obsługują własne i cudze wiadomości w jednym miejscu.
 - **Udostępnianie pozycji:** robi to aplikacja (`OnlineSessionCoordinator`), nie gra: tylko gdy polityka gry
   pozwala komuś widzieć rolę tego telefonu, co `IGameModule.GetLocationShareInterval` (Hide and Seek ≈ na żywo,
-  co 20 s; Tag co `RevealInterval`). Wymaga ciągłej pozycji, więc wtedy nagrywanie trasy startuje nawet przy
+  co 20 s; Tag tak samo, z przerwami z `IsLocationShared`). Wymaga ciągłej pozycji, więc wtedy nagrywanie trasy startuje nawet przy
   wyłączonym „Nagrywaj trasę podczas gry”. Nagłówek gry pokazuje, kto widzi pozycję, jak często i kiedy ostatnio
   ją wysłano (albo „🔒 nie jest udostępniana”). Pozycje innych: na mapie z wiekiem pozycji; po restarcie
   aplikacji ostatnie znane pozycje przychodzą z serwera (`LatestLocations`).
@@ -262,6 +262,9 @@ Opis pierwszej wersji (drużyny, rundy, cele); stare gry są w historii tylko do
 
 ## Tag — przebudowa zasad (jeden uciekinier, monety, karty)
 
+> Częściowo zastąpione sekcją „Tag — pościg na żywo”: pingi, opłaty za km, bonus tury, wybór następcy, ukryte cele
+> i format starej listy wyzwań już nie istnieją.
+
 - **Tylko online.** Salda, cele i losowania każdego gracza muszą być identyczne na wszystkich telefonach, a
   przepisywanie ich ręcznie przez komunikator by się rozjeżdżało — decyzja użytkownika: Tag bez trybu offline
   (`IGameModule.RequiresOnline`, przełącznik w kreatorze zablokowany).
@@ -310,6 +313,34 @@ Opis pierwszej wersji (drużyny, rundy, cele); stare gry są w historii tylko do
 - **Uproszczenia:** brak powiadomienia o prośbie o złapanie, gdy aplikacja uciekiniera jest zamknięta dłużej niż
   pozwala system (powiadomienie przychodzi, gdy wiadomość dotrze); geofencing celu działa, gdy gra jest otwarta
   (także przy zgaszonym ekranie).
+
+## Tag — pościg na żywo (2026-12-25)
+
+- **Skąd zasady.** Użytkownik chciał gry bardzo podobnej do znanego formatu telewizyjnego, ale bez problemów z prawami
+  autorskimi. Odtworzone są same mechaniki (kolejność, opłaty za minutę, weto, wsparcie, przerwa nocna, strefy).
+  Nazwy, teksty kart, grafika, układ ekranów i animacje są nasze; w repozytorium nie ma żadnych fragmentów filmów,
+  a nazwa programu nie występuje w aplikacji ani w dokumentacji. To nie jest opinia prawna.
+- **Stare opcje usunięte, nie ukryte** (decyzja użytkownika): pingi, opłaty za km / stałe / ręczne, bonus tury, losowy
+  następca lub łapiący, ukryte cele, promień złapania. Zapisane gry zamyka migracja `tag.v3-rules`.
+- **Kolejność graczy** jest listą graczy w wiadomości startu. Następca wynika więc ze stanu, a nie z losowania
+  w chwili złapania — dwa jednoczesne potwierdzenia wskazują tę samą osobę (mogą się różnić tylko czasem i miejscem).
+- **Opłata z góry za minuty z rozkładu**, wpisane przez uciekiniera. Nie zależy od GPS, który w tunelach i pociągach
+  zawodzi, i pozwala planować. Uczciwość wpisu widzą wszyscy w dzienniku gry.
+- **Wnioski, których źródło nie mówi wprost:** odrzucona karta wraca do talii (ale nie jako następna), karta wykonana lub
+  przyjęta wypada z gry; kart nie losuje się w trakcie przejazdu, więc weto nigdy nie zaczyna się w jadącym pojeździe.
+  Limit czasu, który minie w trakcie przejazdu, zaczyna weto po jego zakończeniu.
+- **Zegar gry** (`NightBreak`): przewaga, weto, limity, zakłócenia i wsparcie liczą tylko czas gry. Godziny przerwy są
+  w strefie czasowej hosta (`TimeZoneId`), więc wszystkie telefony stają w tej samej chwili. Koniec gry wypadający
+  w przerwie przesuwa się na jej początek; tylko tego wieczoru przejazd może wyjść poza granicę.
+- **Pozycja goniących.** Nadal nie jest udostępniana. Po zakupie „Lornetki” telefon goniącego sam odpowiada jednym
+  odczytem na zakup (żądania starsze niż 10 min są pomijane), a odpowiedzi bez zakupu są odrzucane. Kreator o tym
+  informuje. Wymaga otwartej gry na telefonie goniącego.
+- **Dwa zestawy wartości** (`TagPreset`): „Wyprawa” ma pełne wartości, „Miasto” skaluje nagrody i ceny do 20%,
+  bo na godziny w mieście pełne nagrody kupowałyby całą grę przejazdów.
+- **Strefy wygranej** (`WinZones`) to rysunek na płaskiej projekcji; o wyniku decyduje odległość geodezyjna.
+- **Animacje** rysuje `EffectsView` (GraphicsView, bez nowych bibliotek): bilet z automatu, kasownik, rogatka, węzeł
+  linii, nocny tramwaj, przystanek końcowy. Kolejkują się, dotknięcie zamyka, czytnik ekranu dostaje tekst.
+- **Protokół 4**, mimo że API serwera się nie zmieniło: starsza aplikacja nie zrozumiałaby ustawień i wiadomości gry.
 
 ## Build
 

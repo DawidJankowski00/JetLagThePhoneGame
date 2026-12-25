@@ -1,6 +1,6 @@
 # Transit Games — instrukcja dla graczy
 
-Transit Games to gry terenowe po mieście z użyciem komunikacji miejskiej, inspirowane serią „Jet Lag: The Game”.
+Transit Games to gry terenowe po mieście z użyciem komunikacji zbiorowej.
 Każda drużyna gra na jednym telefonie (albo na kilku, jeśli gracie online). Aplikacja pilnuje czasu, mapy,
 pytań, celów i wyników — zasady fair play zostają po stronie graczy.
 
@@ -9,7 +9,7 @@ pytań, celów i wyników — zasady fair play zostają po stronie graczy.
 - **Lokalizacja:** zezwól aplikacji na dostęp do lokalizacji. Trasa GPS nagrywa się także przy wygaszonym ekranie
   (na Androidzie widać wtedy stałe powiadomienie „Nagrywanie trasy GPS”).
 - **Powiadomienia:** przy pierwszym wejściu do gry aplikacja poprosi o zgodę. Dzięki niej dostaniesz przypomnienia
-  (koniec czasu ukrycia, koniec przewagi, czas na ping) i nowości od drugiej drużyny, gdy telefon jest w kieszeni.
+  (koniec czasu ukrycia, koniec przewagi lub weta, przerwa nocna) i nowości od drugiej drużyny, gdy telefon jest w kieszeni.
   Można je wyłączyć w *Ustawienia → Powiadomienia z gry*.
 - **Gra online (opcjonalnie):** w *Ustawienia → Gra online* wpisz adres serwera i swoją nazwę, włącz VPN do serwera
   i naciśnij „Sprawdź połączenie”. Bez serwera gra działa offline — drużyny przekazują sobie informacje same
@@ -57,22 +57,31 @@ Tylko online — każdy gracz potrzebuje telefonu z aplikacją. Zasady: [README]
 2. **Pozostali:** „Dołącz do gry online” → kod → „Dołącz jako: Goniący”.
 3. **Cele:** „🎯 Mój cel” → dotknij mapy (przy stacji wybiera się stacja) → „Zatwierdź”. W trybie „host ustawia”
    host używa „🎯 Cele graczy”; w trybie losowania cele pojawią się po starcie.
-4. **Start (host):** „🚦 Start” → punkt startowy z GPS albo z mapy → potwierdź. Aplikacja losuje uciekiniera.
-5. **Uciekinier:** „🚌 Przejazd” (wybór środka transportu z ceną; 🚫 = zakazany przez klątwę) i „🛑 Koniec
-   przejazdu”; „🃏 Losuj kartę”, przy wyzwaniu „✅ Wyzwanie wykonane” / „✖️ Rezygnuję”; aktywne klątwy są na liście
-   z czasem wygaśnięcia. Przy celu aplikacja sama zapyta „Jesteś na miejscu?”. Złapany naciska „🙌 Złapany” i
-   wybiera, kto złapał.
-6. **Goniący:** po przewadze „✋ Złapałem!” wysyła prośbę do uciekiniera. Host ma „⚠️ Wymuś złapanie”,
-   „🪙 Korekta monet” i — gdy po czasie gry telefon uciekiniera milczy — „📍 Wg ostatniego pingu” / „🗺️ Zaznacz na
-   mapie”.
-7. **Wyniki** („🏆 Wyniki”): zwycięzca, ranking celów, tury, salda i twoja historia monet.
+4. **Start (host):** „🚦 Start” → punkt startowy z GPS albo z mapy → potwierdź. Aplikacja losuje kolejność uciekania.
+5. **Uciekinier:**
+   - „🃏 Losuj kartę” → karta wyjeżdża jak bilet z automatu: „Wykonane” / „Przyjmuję”, „Weto” albo „Później”
+     (karta zostaje w ręce, wracasz do niej przez „🃏 Pokaż kartę”).
+   - „🎫 Kiosk” → bilet: wybierz środek transportu i wpisz minuty z rozkładu; po wyjściu „🛑 Koniec przejazdu”.
+     Niżej w kiosku jest wsparcie.
+   - „🐷 Cel oszczędzania” → pasek pokazuje, ile monet brakuje np. do biletu (tylko na Twoim telefonie).
+   - Przy celu aplikacja sama zapyta „Jesteś na miejscu?”. Złapany naciska „🙌 Złapany”.
+6. **Goniący:** po przewadze „✋ Złapałem!” wysyła prośbę do uciekiniera. Gdy uciekinier kupi „Lornetkę”, Twój telefon
+   raz wyśle mu Twoją pozycję — poza tym nikt jej nie widzi.
+7. **Host** ma też „⚠️ Wymuś złapanie”, „🪙 Korekta monet” i — gdy po czasie gry telefon uciekiniera milczy —
+   „📍 Ostatnia pozycja” / „🗺️ Zaznacz na mapie”.
+8. **Mapa:** kolor gracza to jego cel i strefa wygranej. Gdy skończy się czas, wygrywa właściciel strefy, w której
+   jest uciekinier.
+9. **Wyniki** („🏆 Wyniki”): zwycięzca, ranking celów, tury, salda i Twoja historia monet.
+
+**Wyprawa na kilka dni:** kreator wymaga obszaru i co najmniej jednej stacji. Dla całego kraju narysuj obszar na mapie
+i dodaj jedną własną stację zamiast pobierać wszystkie — cele i tak wybiera się dowolnie na mapie.
 
 ## Historia gier
 
 Zakładka *Historia* pokazuje rozegrane gry z wynikiem. Po dotknięciu gry zobaczysz:
 
-- wynik (np. drużyny i rundy w Berku, czas ukrycia w Chowanym),
-- **przebieg gry** — oś czasu: pytania i odpowiedzi, karty, zdobyte cele, pingi, złapania, początek i koniec gry,
+- wynik (np. zwycięzca i tury w Berku, czas ukrycia w Chowanym),
+- **przebieg gry** — oś czasu: pytania i odpowiedzi, karty, zdobyte cele, złapania, początek i koniec gry,
 - nagraną **trasę** — „Podgląd” otwiera ją na mapie.
 
 Grę zakończoną można usunąć z historii (trasa zostaje w zakładce *Trasy GPS*).

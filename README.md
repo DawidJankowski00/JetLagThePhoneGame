@@ -1,13 +1,13 @@
 # Transit Games
 
-A mobile app (.NET MAUI, Android + iOS) for real-world public-transport games inspired by the "Jet Lag: The Game" series.
+A mobile app (.NET MAUI, Android + iOS) for real-world games played on public transport.
 Two game modes are included: **Hide and Seek** and **Tag**. Games are modules, so a new one can be added without touching
 the existing ones. The UI is Polish by default with English translations (`*.en.resx`). The detailed documentation below is in Polish.
 
 ## Features
 - Map with game area and stations (OpenStreetMap data via Overpass)
 - **Hide and Seek**: hiders and seekers with a location-sharing policy (hiders see seekers, never the reverse)
-- **Tag**: one runner heads for a goal while chasers pursue; coins pay for transport, cards add challenges and curses
+- **Tag**: one runner heads for a goal while chasers follow them live; coins pay for every minute of travel, cards bring challenges and disruptions, a kiosk sells extras
 - Online mode: game server (ASP.NET Core + SignalR + SQLite) in Docker, with an offline message queue on the client
 - GPS track recording with GPX / GeoJSON export
 - Pluggable game modules (`GameModule` / `GameUiModule`)
@@ -34,8 +34,7 @@ cd deploy && docker compose up -d --build
 ## Dokumentacja (po polsku)
 
 
-Aplikacja mobilna (.NET MAUI, Android + iOS) do terenowych gier komunikacyjnych inspirowanych serią
-„Jet Lag: The Game”. Na start: **Chowany (Hide and Seek)** i **Berek (Tag)**. Gry są modułami —
+Aplikacja mobilna (.NET MAUI, Android + iOS) do terenowych gier komunikacyjnych. Na start: **Chowany (Hide and Seek)** i **Berek (Tag)**. Gry są modułami —
 dodanie kolejnej nie wymaga zmian w istniejących grach.
 
 ## Struktura
@@ -88,7 +87,7 @@ dotnet build src/TransitGames.App/TransitGames.App.csproj -f net10.0-android -t:
 |-----------|-------------|-------|
 | Android | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | pozycja w grze, pytania |
 | Android | `ACCESS_BACKGROUND_LOCATION`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS` | nagrywanie trasy przy wygaszonym ekranie (etap 3) |
-| Android | `POST_NOTIFICATIONS`, `USE_EXACT_ALARM` (13+), `SCHEDULE_EXACT_ALARM` (12) | powiadomienia z gry o czasie (koniec ukrycia, przewagi, pingi) |
+| Android | `POST_NOTIFICATIONS`, `USE_EXACT_ALARM` (13+), `SCHEDULE_EXACT_ALARM` (12) | powiadomienia z gry o czasie (koniec ukrycia, przewagi, weta, przerwa nocna) |
 | Android | `INTERNET`, `ACCESS_NETWORK_STATE` | kafelki OSM, Overpass, serwer gry |
 | Android | `usesCleartextTraffic` | serwer gry przez VPN pod adresem http |
 | iOS | `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription`, `UIBackgroundModes: location` | jw. |
@@ -97,32 +96,44 @@ dotnet build src/TransitGames.App/TransitGames.App.csproj -f net10.0-android -t:
 ## Berek (Tag) — zasady
 
 Gra tylko online (każdy gracz ma własny telefon). Jeden gracz **ucieka** do swojego celu, pozostali **gonią**.
+Host wybiera rodzaj gry, a potem może zmienić każdą wartość:
+
+| | Miasto (domyślnie) | Wyprawa |
+|---|---|---|
+| Czas gry | 3 h | 72 h, z przerwą nocną 20:00–6:00 |
+| Przewaga uciekiniera | 15 min | 45 min |
+| Weto | 10 min | 30 min |
+| Monety na start | 150 | 2000 |
+| Nagrody z kart | 20% wartości z talii | 100% |
+| Wsparcie: podwójna stawka / lornetka / tunel / czerwone światło | 50 / 200 / 300 / 400 | 250 / 1000 / 1500 / 2000 |
+| Czas działania tunelu i czerwonego światła | 5 min | 10 min |
 
 - **Przygotowanie:** host zakłada grę, pozostali dołączają kodem (wszyscy jako goniący). Każdy ma **własny cel** —
-  wybiera go sam na mapie, ustawia host albo cele losują się ze stacji przy starcie (z min./maks. odległością od
-  startu i min. odstępem). Host wybiera **punkt startowy** (GPS lub mapa) i naciska Start: aplikacja **losuje
-  uciekiniera**, każdy dostaje **X monet** na start.
-- **Tura:** uciekinier rusza od razu, goniący czekają **przewagę** (domyślnie 30 min; odliczanie, pościg
-  zablokowany). Pozycja uciekiniera trafia do goniących w pingach co ustawiony czas; goniących nie widzi nikt.
-- **Monety:** uciekinier **płaci za przejazdy** (goniący i piesi — nie). Model opłat: stawka za km z trasy GPS
-  (pierwszy km z góry jako zaliczka, reszta po przejeździe; saldo może zejść poniżej zera), stała opłata za przejazd
-  albo kwota wpisywana ręcznie. Bez monet na zaliczkę nie da się zacząć płatnego przejazdu. Każda zmiana salda to
-  wpis w historii (start, bonus tury, przejazd, wyzwanie, klątwa, korekta hosta z powodem).
-- **Karty:** uciekinier losuje z talii (JSON). **Wyzwanie** daje monety po wykonaniu (jedno naraz; rezygnacja lub
-  przekroczony limit czasu = przerwa w losowaniu). **Klątwa** daje monety od razu i nakłada utrudnienie na czas
-  `untilEndOfTurn` / `wholeGame` / `minutes:N`; zakaz środka transportu, mnożnik opłat i zakaz losowania aplikacja
-  egzekwuje, pozostałe utrudnienia są honorowe. Format talii: `src/TransitGames.Games.Tag/Cards/cards.json`.
-- **Złapanie:** goniący zgłasza „Złapałem!”, uciekinier potwierdza „Złapany” i wybiera, kto złapał (host może
-  wymusić złapanie, gdy telefon uciekiniera milczy). **Nowy uciekinier** to losowy goniący albo ten, kto złapał
-  (ustawienie); tura startuje z miejsca złapania, goniący znów czekają przewagę. Monety zostają, nowy uciekinier
-  dostaje **bonus tury** (stały albo dopełnienie do minimum).
-- **Koniec:** uciekinier, który dotrze do swojego celu (promień, domyślnie 100 m, + potwierdzenie), wygrywa. Po
-  upływie czasu gry wygrywa gracz, którego cel jest **najbliżej obecnego uciekiniera** (linia prosta; remis
-  możliwy); pozycję wysyła telefon uciekiniera, a gdy milczy — host podaje ostatni ping albo punkt na mapie.
-- **Wyniki:** zwycięzca, ranking odległości celów, historia tur (kto uciekał, jak długo, wydane i zarobione
-  monety, kto złapał), salda. Eksport trasy zawiera punkty zdarzeń (start, tury, złapania, przejazdy, karty,
-  dotarcie, koniec) i odcinki oznaczone rolą.
-- Gry Tag zapisane przed przebudową zasad otwierają się w historii tylko do odczytu (ze starym wynikiem drużyn).
+  wybiera go sam na mapie, ustawia host albo cele losują się ze stacji. Host wybiera **punkt startowy** i naciska
+  Start; aplikacja losuje **kolejność uciekania**. Cele i strefy wygranej wszystkich graczy widać na mapie.
+- **Tura:** uciekinier rusza od razu, goniący czekają **przewagę**. Goniący widzą uciekiniera **na żywo**.
+- **Bilety:** uciekinier płaci monetami za każdą **minutę jazdy według rozkładu**, z góry: szybka kolej 25, pociąg 10,
+  autobus / tramwaj / metro 5, prom 10, samolot 100, rower lub hulajnoga 1. Opóźnienie nic nie kosztuje,
+  wcześniejsze wyjście nic nie zwraca, pieszo zawsze za darmo. Goniący jeżdżą za darmo; taksówką najwyżej
+  30 minut na kurs (zasada honorowa).
+- **Karty:** monety zarabia się tylko kartami, jedna naraz i nie w trakcie przejazdu. **Wyzwanie** płaci po
+  wykonaniu, **zakłócenie** (w kodzie `curse`) płaci od razu po przyjęciu, ale nakłada utrudnienie. Każdą kartę można
+  odrzucić — **weto** oznacza czas tylko pieszo i bez kart. Przekroczony limit czasu to też weto. Karta wykonana
+  wypada z gry, odrzucona wraca do talii. Format talii: `src/TransitGames.Games.Tag/Cards/cards.json`.
+- **Wsparcie w kiosku:** *podwójna stawka* (następna karta płaci 2×, jej weto trwa 2×), *lornetka* (telefony
+  goniących raz podają swoją pozycję), *tunel* (pozycja uciekiniera nie jest wysyłana), *czerwone światło*
+  (goniący stoją w miejscu i nie mogą łapać).
+- **Złapanie:** goniący zgłasza „Złapałem!”, uciekinier potwierdza „Złapany” (host może wymusić złapanie, gdy telefon
+  uciekiniera milczy). Ucieka **następna osoba w kolejności**, niezależnie od tego, kto złapał. Tura startuje z
+  miejsca złapania, goniący znów czekają przewagę. Każdy zachowuje swoje monety, nikt nie dostaje bonusu.
+- **Przerwa nocna** (gdy włączona): liczniki stają, pozycje nie są wysyłane, a rano wszyscy ruszają z tych samych
+  miejsc. Przejazd musi skończyć się przed przerwą.
+- **Koniec:** uciekinier, który dotrze do swojego celu (+ potwierdzenie), wygrywa od razu. Po upływie czasu wygrywa
+  gracz, którego cel jest **najbliżej obecnego uciekiniera** (linia prosta; remis możliwy). Koniec przypadający
+  w nocy przesuwa się na poprzedni wieczór.
+- **Wyniki:** zwycięzca, ranking odległości, historia tur, salda. Eksport trasy zawiera punkty zdarzeń i odcinki
+  oznaczone rolą.
+- Gry Berka zapisane według poprzednich zasad otwierają się w historii tylko do odczytu, ze swoim wynikiem.
 
 ## Gra online
 

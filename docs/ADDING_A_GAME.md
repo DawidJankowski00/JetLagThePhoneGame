@@ -73,7 +73,7 @@ protected override IReadOnlyList<GameNotification> PlanNotifications(XSession s,
 // Nowości, gdy aplikacja jest w tle (zdarzenie z osi czasu, zwykle wiadomość od drugiej drużyny).
 public override GameNotification? NotificationFor(GameEvent e, string localRoleId) => ...;
 
-// Pozycja innego gracza z serwera (np. ping w Tagu); domyślnie cisza.
+// Pozycja innego gracza z serwera; domyślnie cisza.
 public override GameNotification? NotificationForLocation(string senderRoleId, string localRoleId) => ...;
 
 // Wynik do historii gier: nagłówek + wiersze.
@@ -97,6 +97,8 @@ Zdarzenia z `Data[GameEventData.LocalRole]` mówią, jaką rolę ma ten telefon 
 wtedy trasę na odcinki według roli.
 Zmiana formatu ustawień/stanu gry, której stare zapisy nie wczytają: zarejestruj `IGameSessionMigration`
 (`RegisterServices`); magazyn sesji uruchamia ją raz na bazę (przykład: `Legacy/LegacyTagMigration.cs`).
+Chwilowe wstrzymanie wysyłania pozycji (noc, kupiona „niewidzialność”): nadpisz `IsLocationShared(session, now)` —
+może tylko zawęzić `LocationSharing`, nigdy go nie rozszerzy.
 Miejsca z OSM do gry: `TransitGames.Geo.Places.PlaceCatalog`.
 
 Komunikacja między telefonami: wstrzyknij `IGameSyncService` i publikuj `SyncMessage` z własnym `Type`
