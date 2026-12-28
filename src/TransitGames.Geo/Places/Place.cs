@@ -45,6 +45,7 @@ public static class PlaceCategories
         new("university", PlaceShape.Point, ["nwr[\"amenity\"=\"university\"]"]),
         new("zoo", PlaceShape.Point, ["nwr[\"tourism\"=\"zoo\"]"]),
         new("airport", PlaceShape.Point, ["nwr[\"aeroway\"=\"aerodrome\"][\"iata\"]", "nwr[\"aeroway\"=\"aerodrome\"][\"icao\"]"]),
+        new("city", PlaceShape.Point, ["node[\"place\"=\"city\"]"]),
         new(DistrictId, PlaceShape.Area, []),
     ];
 

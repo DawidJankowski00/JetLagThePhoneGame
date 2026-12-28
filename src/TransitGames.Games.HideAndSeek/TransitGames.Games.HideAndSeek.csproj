@@ -10,8 +10,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Built-in hiders' deck (own texts), configurable JSON. -->
-    <EmbeddedResource Include="Cards\deck.json" LogicalName="deck.json" />
+    <!-- Question menu and curse table (own texts). -->
+    <EmbeddedResource Include="Questions\menu.json" LogicalName="menu.json" />
+    <EmbeddedResource Include="Curses\curses.json" LogicalName="curses.json" />
   </ItemGroup>
 
   <ItemGroup>

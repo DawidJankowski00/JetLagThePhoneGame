@@ -1,25 +1,25 @@
 using NetTopologySuite.Geometries;
 using NetTopologySuite.Geometries.Prepared;
 using TransitGames.Core.Stations;
-using TransitGames.Geo.Areas;
 using TransitGames.Games.HideAndSeek.Questions;
 using TransitGames.Games.HideAndSeek.Spatial;
+using TransitGames.Geo.Areas;
 
 namespace TransitGames.Games.HideAndSeek.Elimination;
 
-/// <summary>A station and whether the hiders can still be in its zone.</summary>
+/// <summary>A station and whether the hider's zone can still contain it.</summary>
 public sealed record StationStatus(Station Station, bool IsPossible);
 
-/// <summary>Result of applying all answered questions to the game area.</summary>
+/// <summary>What the answers of a round leave of the game area.</summary>
 public sealed class EliminationResult
 {
-    public required Geometry PossibleLocal { get; init; }
-
-    /// <summary>Where the hiders can be (WGS84): the area left by the answers, within zones of possible stations.</summary>
+    /// <summary>Where the hider can be (WGS84): what the answers left, near stations that are still possible.</summary>
     public required Geometry PossibleWgs84 { get; init; }
 
     /// <summary>The rest of the game area (WGS84), drawn darkened.</summary>
     public required Geometry EliminatedWgs84 { get; init; }
+
+    public required Geometry PossibleLocal { get; init; }
 
     public required IReadOnlyList<StationStatus> Stations { get; init; }
 
@@ -29,22 +29,39 @@ public sealed class EliminationResult
 }
 
 /// <summary>
-/// Computes the possible hiding area. It is a pure function of the question list (not a mutation), so editing or
-/// removing an answer simply recomputes everything from the game area.
+/// Computes the possible hiding area from the answers: a pure function of the question list.
+/// <para>
+/// An answer is about the moment it was given, and the hider may walk around the zone afterwards. The zone has a
+/// radius r and contains a station, so the hider is never further than 2r from where they answered, nor from that
+/// station. Every answer therefore rules out only what is more than 2r away from its region. The exception is a radar
+/// no wider than that: it is asked inside the zone, where the hider may not move any more, so it counts exactly.
+/// </para>
 /// </summary>
 public static class EliminationEngine
 {
+    /// <summary>Station circles are only drawn: fewer corners keep a whole country fast.</summary>
+    private const int StationSegments = 8;
+
     public static EliminationResult Compute(
         GameArea area,
         IReadOnlyList<Station> stations,
-        double hidingZoneRadiusMeters,
-        IEnumerable<AskedQuestion> questions)
+        double zoneRadiusMeters,
+        IEnumerable<(MenuQuestion Question, AskedQuestion Asked)> questions,
+        IReadOnlyCollection<string>? struckStations = null)
     {
-        var projection = area.Projection;
+        var geometry = new QuestionGeometry(area, stations);
+        var reach = 2 * zoneRadiusMeters;
         var possible = area.LocalGeometry;
-        foreach (var question in questions.Where(q => q.Answer is not null && !q.Vetoed).OrderBy(q => q.AskedAt))
+        foreach (var (question, asked) in questions)
         {
-            possible = QuestionFactory.Create(question.Spec, projection).Apply(possible, question.Answer!);
+            if (asked.Answer?.IsYes is not { } yes || geometry.YesRegion(question, asked.Spec) is not { } region)
+            {
+                continue;
+            }
+
+            var exact = yes ? GeoOps.Intersection(area.LocalGeometry, region) : GeoOps.Difference(area.LocalGeometry, region);
+            var isExact = question.Kind == QuestionKind.Radar && asked.Spec.RadiusMeters <= reach;
+            possible = GeoOps.Intersection(possible, isExact ? exact : exact.Buffer(reach, StationSegments));
             if (possible.IsEmpty)
             {
                 break;
@@ -56,9 +73,8 @@ public static class EliminationEngine
         var zones = new List<Geometry>();
         foreach (var station in stations)
         {
-            var zone = GeoOps.Circle(projection.Project(station.Location), hidingZoneRadiusMeters);
-            var isPossible = !possible.IsEmpty && prepared.Intersects(zone)
-                && !GeoOps.IsEffectivelyEmpty(GeoOps.Intersection(possible, zone));
+            var zone = GeoOps.Factory.CreatePoint(area.Projection.Project(station.Location)).Buffer(reach, StationSegments);
+            var isPossible = struckStations?.Contains(station.Id) != true && !possible.IsEmpty && prepared.Intersects(zone);
             statuses.Add(new StationStatus(station, isPossible));
             if (isPossible)
             {
@@ -67,12 +83,11 @@ public static class EliminationEngine
         }
 
         var candidate = GeoOps.Intersection(possible, GeoOps.Union(zones));
-        var eliminated = GeoOps.Difference(area.LocalGeometry, candidate);
         return new EliminationResult
         {
             PossibleLocal = candidate,
-            PossibleWgs84 = projection.Unproject(candidate),
-            EliminatedWgs84 = projection.Unproject(eliminated),
+            PossibleWgs84 = area.Projection.Unproject(candidate),
+            EliminatedWgs84 = area.Projection.Unproject(GeoOps.Difference(area.LocalGeometry, candidate)),
             Stations = statuses,
         };
     }

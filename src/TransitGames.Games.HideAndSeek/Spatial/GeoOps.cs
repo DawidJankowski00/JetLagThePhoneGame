@@ -13,10 +13,7 @@ public static class GeoOps
     /// <summary>Segments per quarter circle: 32 keeps a 1 km circle within 1.2 m of the true circle.</summary>
     public const int CircleQuadrantSegments = 32;
 
-    /// <summary>Regions smaller than this (m²) count as empty (numerical slivers along shared edges).</summary>
-    public const double EmptyAreaThreshold = 1.0;
-
-    private static readonly GeometryFactory Factory = GeometryFactories.Local;
+    internal static readonly GeometryFactory Factory = GeometryFactories.Local;
 
     public static Geometry Empty => Factory.CreatePolygon();
 
@@ -33,38 +30,6 @@ public static class GeoOps
     {
         var list = geometries.Where(g => !g.IsEmpty).ToList();
         return list.Count == 0 ? Empty : UnaryUnionOp.Union(list);
-    }
-
-    public static bool IsEffectivelyEmpty(Geometry geometry) =>
-        geometry.IsEmpty || geometry.Area < EmptyAreaThreshold;
-
-    /// <summary>
-    /// The half-plane of points strictly closer to <paramref name="closerTo"/> than to <paramref name="fartherFrom"/>
-    /// (bounded by the perpendicular bisector), as a polygon large enough to cover any game area.
-    /// </summary>
-    public static Geometry HalfPlaneCloserTo(Coordinate closerTo, Coordinate fartherFrom)
-    {
-        const double Size = 1_000_000; // 1000 km: far beyond any game area around the local origin
-        var dx = closerTo.X - fartherFrom.X;
-        var dy = closerTo.Y - fartherFrom.Y;
-        var length = Math.Sqrt(dx * dx + dy * dy);
-        if (length < 1e-9)
-        {
-            throw new ArgumentException("The two points of a thermometer must differ.");
-        }
-
-        var (ux, uy) = (dx / length, dy / length); // towards closerTo
-        var (px, py) = (-uy, ux); // along the bisector
-        var mx = (closerTo.X + fartherFrom.X) / 2;
-        var my = (closerTo.Y + fartherFrom.Y) / 2;
-        return Factory.CreatePolygon(
-        [
-            new Coordinate(mx + px * Size, my + py * Size),
-            new Coordinate(mx + px * Size + ux * Size, my + py * Size + uy * Size),
-            new Coordinate(mx - px * Size + ux * Size, my - py * Size + uy * Size),
-            new Coordinate(mx - px * Size, my - py * Size),
-            new Coordinate(mx + px * Size, my + py * Size),
-        ]);
     }
 
     /// <summary>

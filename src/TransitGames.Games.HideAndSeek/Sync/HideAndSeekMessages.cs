@@ -7,54 +7,85 @@ using TransitGames.Games.HideAndSeek.Questions;
 
 namespace TransitGames.Games.HideAndSeek.Sync;
 
-public sealed record AnswerPayload(Guid QuestionId, QuestionAnswer? Answer, bool Vetoed, DateTimeOffset AnsweredAt);
+/// <summary>The host starts the game: the players in hiding order (the first one hides now).</summary>
+public sealed record StartPayload(DateTimeOffset At, IReadOnlyList<GamePlayer> Players);
 
-public sealed record QuestionRemovedPayload(Guid QuestionId);
+public sealed record AskPayload(int Round, Guid Id, QuestionSpec Spec, DateTimeOffset At);
 
-public sealed record FoundPayload(DateTimeOffset At, GeoPoint? Location);
+/// <param name="At">When the hider answered — for a photo when it was taken, not when it got through.</param>
+public sealed record AnswerPayload(Guid QuestionId, HiderAnswer Answer, DateTimeOffset At);
+
+public sealed record RollPayload(int Round, Guid Id, IReadOnlyList<int> Dice, string CurseId, DateTimeOffset At);
+
+/// <summary>The seekers did (or failed) the task of a curse.</summary>
+public sealed record TaskPayload(Guid RollId, bool Done, DateTimeOffset At);
+
+/// <summary>The hider (or, <paramref name="Forced"/>, the host) confirms the find. The next player hides from <paramref name="Point"/>.</summary>
+public sealed record FoundPayload(int Round, DateTimeOffset At, GeoPoint? Point, bool Forced);
+
+public sealed record EndPayload(DateTimeOffset At);
 
 /// <summary>
-/// Message types of Hide and Seek and builders for them. The hiders' station and position are never part of any
-/// message; answers only reveal what the question asks.
+/// Message types of Hide and Seek and builders for them. All go to everybody. The hider's zone and position are never
+/// part of a message before the hider is found; answers only reveal what the question asks.
 /// </summary>
 public static class HideAndSeekMessages
 {
-    public const string Question = "hs.question";
-    public const string Answer = "hs.answer";
-    public const string QuestionRemoved = "hs.question.removed";
-    public const string CardPlayed = "hs.card";
-    public const string Found = "hs.found";
+    public const string Start = "hs.start";
+    public const string Ask = "hs.ask";
+    public const string Answer = "hs.reply";
+    public const string Roll = "hs.roll";
+    public const string Task = "hs.task";
+    public const string FindReport = "hs.find.report";
+    public const string Found = "hs.round.found";
+    public const string End = "hs.end";
 
-    public static SyncMessage AskQuestion(IGameSession session, AskedQuestion question) =>
-        Create(session, Question, SyncAudience.Everyone, question with { Answer = null, AnsweredAt = null, Vetoed = false }, question.AskedAt);
+    public static SyncMessage StartGame(IGameSession session, StartPayload payload) =>
+        Create(session, Start, payload, payload.At) with
+        {
+            RoleChange = RoleChange.Assign(0, new Dictionary<Guid, string> { [payload.Players[0].Id] = HideAndSeekRoles.Hider }),
+        };
 
-    /// <param name="correction">Seekers correcting their own record (entered by hand) — stays in their team.</param>
-    public static SyncMessage AnswerQuestion(IGameSession session, AnswerPayload answer, bool correction = false) =>
-        Create(session, Answer, correction ? SyncAudience.OwnTeam : SyncAudience.Everyone, answer, answer.AnsweredAt);
+    public static SyncMessage AskQuestion(IGameSession session, AskPayload payload) => Create(session, Ask, payload, payload.At);
 
-    public static SyncMessage RemoveQuestion(IGameSession session, Guid questionId, DateTimeOffset now) =>
-        Create(session, QuestionRemoved, SyncAudience.OwnTeam, new QuestionRemovedPayload(questionId), now);
+    public static SyncMessage AnswerQuestion(IGameSession session, AnswerPayload payload) => Create(session, Answer, payload, payload.At);
 
-    public static SyncMessage PlayCard(IGameSession session, CardPlay play) =>
-        Create(session, CardPlayed, SyncAudience.Everyone, play, play.PlayedAt);
+    public static SyncMessage RollDice(IGameSession session, RollPayload payload) => Create(session, Roll, payload, payload.At);
 
-    /// <summary>Only the seekers' position travels with "found" — the hiders' position is never sent.</summary>
-    public static SyncMessage FoundHiders(IGameSession session, FoundPayload found) =>
-        Create(session, Found, SyncAudience.Everyone, session.LocalRoleId == HideAndSeekRoles.Hider ? found with { Location = null } : found, found.At);
+    public static SyncMessage ReportTask(IGameSession session, TaskPayload payload) => Create(session, Task, payload, payload.At);
+
+    public static SyncMessage ReportFind(IGameSession session, FindReport payload) => Create(session, FindReport, payload, payload.At);
+
+    /// <summary>
+    /// Hider and next hider swap roles on the server at once, so the seekers' positions go to the new hider only. The
+    /// roles version follows from the round, so a late second confirmation never changes the roles again.
+    /// </summary>
+    public static SyncMessage ConfirmFind(HideAndSeekSession session, FoundPayload payload) =>
+        Create(session, Found, payload, payload.At) with
+        {
+            RoleChange = RoleChange.Assign(1 + payload.Round, new Dictionary<Guid, string>
+            {
+                [session.CurrentRound!.HiderId] = HideAndSeekRoles.Seeker,
+                [session.NextHiderId] = HideAndSeekRoles.Hider,
+            }),
+        };
+
+    public static SyncMessage EndGame(IGameSession session, EndPayload payload) => Create(session, End, payload, payload.At);
 
     public static T Read<T>(SyncMessage message) =>
         JsonSerializer.Deserialize<T>(message.PayloadJson, GameJson.Options)
         ?? throw new JsonException($"Empty payload of {message.Type}.");
 
-    private static SyncMessage Create<T>(IGameSession session, string type, SyncAudience audience, T payload, DateTimeOffset at) => new()
+    private static SyncMessage Create<T>(IGameSession session, string type, T payload, DateTimeOffset at) => new()
     {
         Id = Guid.NewGuid(),
         SessionId = session.Id,
         Type = type,
         SenderRoleId = session.LocalRoleId,
         Timestamp = at,
-        Audience = audience,
+        Audience = SyncAudience.Everyone,
         PayloadJson = JsonSerializer.Serialize(payload, GameJson.Options),
+        SenderDeviceId = session.LocalDeviceId,
     };
 }
 
@@ -65,29 +96,36 @@ public sealed class HideAndSeekMessageHandler : IGameMessageHandler
 
     public void Handle(IGameSession session, SyncMessage message)
     {
-        if (session is not HideAndSeekSession game)
+        if (session is not HideAndSeekSession game || game.Settings.IsLegacy)
         {
             return;
         }
 
         switch (message.Type)
         {
-            case HideAndSeekMessages.Question:
-                game.ApplyQuestion(HideAndSeekMessages.Read<AskedQuestion>(message));
+            case HideAndSeekMessages.Start:
+                game.ApplyStart(HideAndSeekMessages.Read<StartPayload>(message));
+                break;
+            case HideAndSeekMessages.Ask:
+                game.ApplyQuestion(HideAndSeekMessages.Read<AskPayload>(message), message.SenderDeviceId);
                 break;
             case HideAndSeekMessages.Answer:
-                var answer = HideAndSeekMessages.Read<AnswerPayload>(message);
-                game.ApplyAnswer(answer.QuestionId, answer.Answer, answer.Vetoed, answer.AnsweredAt);
+                game.ApplyAnswer(HideAndSeekMessages.Read<AnswerPayload>(message), message.SenderDeviceId);
                 break;
-            case HideAndSeekMessages.QuestionRemoved:
-                game.RemoveQuestion(HideAndSeekMessages.Read<QuestionRemovedPayload>(message).QuestionId);
+            case HideAndSeekMessages.Roll:
+                game.ApplyRoll(HideAndSeekMessages.Read<RollPayload>(message), message.SenderDeviceId);
                 break;
-            case HideAndSeekMessages.CardPlayed:
-                game.ApplyCardPlayed(HideAndSeekMessages.Read<CardPlay>(message));
+            case HideAndSeekMessages.Task:
+                game.ApplyTask(HideAndSeekMessages.Read<TaskPayload>(message));
+                break;
+            case HideAndSeekMessages.FindReport:
+                game.ApplyFindReport(HideAndSeekMessages.Read<FindReport>(message));
                 break;
             case HideAndSeekMessages.Found:
-                var found = HideAndSeekMessages.Read<FoundPayload>(message);
-                game.ApplyFound(found.At, found.Location);
+                game.ApplyFound(HideAndSeekMessages.Read<FoundPayload>(message));
+                break;
+            case HideAndSeekMessages.End:
+                game.ApplyEnd(HideAndSeekMessages.Read<EndPayload>(message));
                 break;
         }
     }

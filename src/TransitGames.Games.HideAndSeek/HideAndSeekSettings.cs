@@ -1,58 +1,122 @@
+using System.Text.Json.Serialization;
 using TransitGames.Core.Games;
+using TransitGames.Core.Timing;
+using TransitGames.Games.HideAndSeek.Curses;
 using TransitGames.Games.HideAndSeek.Questions;
 
 namespace TransitGames.Games.HideAndSeek;
 
-public enum GameSize
+/// <summary>Ready-made sets of times and distances; every value can still be changed afterwards.</summary>
+public enum HideAndSeekPreset
 {
-    Small,
-    Medium,
-    Large,
+    /// <summary>One city, one day.</summary>
+    City,
+
+    /// <summary>A whole country, several days, with a break every night.</summary>
+    Expedition,
 }
 
-/// <summary>Whether a question type may be asked, what it earns the hiders, and how long they have to answer.</summary>
-public sealed record QuestionRule(bool Enabled, int CardsDrawn, int CardsKept, TimeSpan AnswerTime);
-
+/// <summary>
+/// Rules of a game of Hide and Seek. Fixed when the host creates the game. Prices of questions belong to the menu
+/// (<see cref="QuestionMenu"/>) and are the same in every preset: what matters for the balance is how many questions
+/// pay for one die, not how long the game takes.
+/// </summary>
 public sealed class HideAndSeekSettings : GameSettings
 {
-    public GameSize Size { get; set; } = GameSize.Medium;
+    /// <summary>1 = one round with cards (no version stored), 2 = these rules; see Legacy.</summary>
+    public const int CurrentRulesVersion = 2;
 
-    /// <summary>Radius of the hiding zone around the chosen station, in meters.</summary>
-    public double HidingZoneRadiusMeters { get; set; } = DefaultRadius(GameSize.Medium);
+    private NightBreak? _clock;
+    private QuestionMenu? _menu;
+    private CurseTable? _curses;
 
-    public TimeSpan HidingTime { get; set; } = TimeSpan.FromMinutes(45);
+    public HideAndSeekSettings() => ApplyPreset(HideAndSeekPreset.City);
 
-    /// <summary>Hiders draw cards for every answered question (see <see cref="Questions"/>).</summary>
-    public bool CardsEnabled { get; set; } = true;
+    public int RulesVersion { get; set; } = CurrentRulesVersion;
 
-    /// <summary>Custom deck (same JSON format as the built-in Cards/deck.json); null = built-in deck.</summary>
-    public string? DeckJson { get; set; }
+    /// <summary>A game played under older rules, kept for the history: read-only, only its stored result is shown.</summary>
+    public bool IsLegacy { get; set; }
 
-    /// <summary>Rules per question type; missing types use <see cref="DefaultRule"/>.</summary>
-    public Dictionary<QuestionType, QuestionRule> Questions { get; set; } = DefaultRules();
+    public HideAndSeekPreset Preset { get; set; }
 
-    public static double DefaultRadius(GameSize size) => size switch
+    /// <summary>Time from the start to the end of the game, nights included.</summary>
+    public TimeSpan GameDuration { get; set; }
+
+    /// <summary>How long a hider travels before the clock starts and the seekers may ask.</summary>
+    public TimeSpan HidingTime { get; set; }
+
+    /// <summary>The hider stays within this distance of the place where the hiding time ended.</summary>
+    public double ZoneRadiusMeters { get; set; }
+
+    /// <summary>Between two questions of the same category (precise questions have no cooldown).</summary>
+    public TimeSpan CategoryCooldown { get; set; }
+
+    /// <summary>Time to answer; after that the hider's clock stands still until the answer.</summary>
+    public TimeSpan AnswerTime { get; set; }
+
+    /// <summary>Time to answer photo requests and tasks.</summary>
+    public TimeSpan PhotoTime { get; set; }
+
+    /// <summary>Time to move to another hiding place after the best roll.</summary>
+    public TimeSpan RelocationTime { get; set; }
+
+    /// <summary>Length of long curses in percent of the table, which is written for <see cref="HideAndSeekPreset.Expedition"/>.</summary>
+    public int CurseTimePercent { get; set; }
+
+    public int DiePrice { get; set; } = 50;
+
+    /// <summary>Radii of the radar questions, in the order of the menu (the last radar question is free to choose).</summary>
+    public List<double> RadarRadiiMeters { get; set; } = [];
+
+    public bool NightBreakEnabled { get; set; }
+
+    public TimeSpan NightBreakStart { get; set; } = new(17, 30, 0);
+
+    public TimeSpan NightBreakEnd { get; set; } = new(7, 30, 0);
+
+    /// <summary>Time zone of the night break: the host's, so that all devices agree.</summary>
+    public string TimeZoneId { get; set; } = TimeZoneInfo.Local.Id;
+
+    /// <summary>Custom curse table (JSON, same format as the built-in <c>Curses/curses.json</c>); null = built-in.</summary>
+    public string? CursesJson { get; set; }
+
+    /// <summary>Counts playing time (skips the nights). Do not change the settings after the first use.</summary>
+    [JsonIgnore]
+    public NightBreak Clock => _clock ??= new NightBreak(NightBreakEnabled, NightBreakStart, NightBreakEnd, NightBreak.FindTimeZone(TimeZoneId));
+
+    [JsonIgnore]
+    public QuestionMenu Menu => _menu ??= QuestionMenu.For(Preset);
+
+    [JsonIgnore]
+    public CurseTable Curses => _curses ??= CursesJson is { Length: > 0 } json ? CurseTable.Parse(json) : CurseTable.BuiltIn;
+
+    public TimeSpan TimeToAnswer(MenuQuestion question) =>
+        question.Category is QuestionCategory.Photo or QuestionCategory.Task ? PhotoTime : AnswerTime;
+
+    /// <summary>Length of the timed part of a curse in this game.</summary>
+    public TimeSpan CurseTime(CurseDefinition curse) =>
+        TimeSpan.FromMinutes(curse.IsScaled ? Math.Max(1, Math.Round(curse.Minutes * CurseTimePercent / 100.0)) : curse.Minutes);
+
+    /// <summary>Radius of a radar question; null for the one the seekers choose themselves.</summary>
+    public double? RadarRadius(MenuQuestion question) =>
+        question.RadarIndex is { } index && index < RadarRadiiMeters.Count ? RadarRadiiMeters[index] : null;
+
+    public void ApplyPreset(HideAndSeekPreset preset)
     {
-        GameSize.Small => 500,
-        GameSize.Medium => 1000,
-        GameSize.Large => 1500,
-        _ => 1000,
-    };
-
-    public QuestionRule Rule(QuestionType type) =>
-        Questions.TryGetValue(type, out var rule) ? rule : DefaultRule(type);
-
-    public static QuestionRule DefaultRule(QuestionType type) => type switch
-    {
-        QuestionType.Radar => new(true, 2, 1, TimeSpan.FromMinutes(5)),
-        QuestionType.Thermometer => new(true, 2, 1, TimeSpan.FromMinutes(5)),
-        QuestionType.Matching => new(true, 3, 1, TimeSpan.FromMinutes(5)),
-        QuestionType.Measuring => new(true, 3, 1, TimeSpan.FromMinutes(5)),
-        QuestionType.Tentacles => new(true, 4, 2, TimeSpan.FromMinutes(5)),
-        QuestionType.Photo => new(true, 1, 1, TimeSpan.FromMinutes(15)),
-        _ => new(true, 1, 1, TimeSpan.FromMinutes(5)),
-    };
-
-    public static Dictionary<QuestionType, QuestionRule> DefaultRules() =>
-        Enum.GetValues<QuestionType>().ToDictionary(t => t, DefaultRule);
+        Preset = preset;
+        _menu = null;
+        var expedition = preset == HideAndSeekPreset.Expedition;
+        GameDuration = expedition ? TimeSpan.FromDays(4) : TimeSpan.FromHours(6);
+        HidingTime = TimeSpan.FromMinutes(expedition ? 150 : 45);
+        ZoneRadiusMeters = expedition ? 800 : 400;
+        CategoryCooldown = TimeSpan.FromMinutes(expedition ? 30 : 10);
+        AnswerTime = TimeSpan.FromMinutes(5);
+        PhotoTime = TimeSpan.FromMinutes(expedition ? 20 : 10);
+        RelocationTime = TimeSpan.FromMinutes(expedition ? 45 : 15);
+        CurseTimePercent = expedition ? 100 : 33;
+        NightBreakEnabled = expedition;
+        RadarRadiiMeters = expedition
+            ? [30, 150, 800, 1500, 5000, 8000, 16_000, 40_000, 80_000]
+            : [30, 100, 250, 500, 1000, 2000, 3000, 5000, 10_000];
+    }
 }
