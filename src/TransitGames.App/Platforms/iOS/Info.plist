@@ -26,6 +26,12 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Transit Games robi zdjęcia, gdy odpowiadasz na pytanie w grze. / Transit Games takes photos when you answer a question in a game.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Transit Games nagrywa dźwięk stacji, gdy odpowiadasz na pytanie w grze. / Transit Games records the sound of a station when you answer a question in a game.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Transit Games pozwala wybrać zdjęcie jako odpowiedź, gdy aparat jest niedostępny. / Transit Games lets you pick a photo as an answer when there is no camera.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Transit Games pokazuje Twoją pozycję na mapie gry i używa jej do pytań i celów. / Transit Games shows your position on the game map and uses it for questions and targets.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>

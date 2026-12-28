@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.HideAndSeek.Maui.ViewModels"
+             xmlns:res="clr-namespace:TransitGames.Games.HideAndSeek.Resources;assembly=TransitGames.Games.HideAndSeek"
+             x:Class="TransitGames.Games.HideAndSeek.Maui.Pages.AnswerPage"
+             x:DataType="vm:AnswerViewModel"
+             Title="{x:Static res:HideAndSeekStrings.AnswerTitle}"
+             Style="{StaticResource PageBackground}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,12" Spacing="12">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding CategoryText}" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding QuestionText}" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="{Binding RuleText}" IsVisible="{Binding HasRule}" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding TimeText}" FontAttributes="Bold" TextColor="{StaticResource Warning}" />
+                </VerticalStackLayout>
+            </Border>
+            <Label Text="{Binding HintText}" IsVisible="{Binding HasHint}" Style="{StaticResource HintBanner}" Margin="-16,0" />
+
+            <VerticalStackLayout IsVisible="{Binding IsChoice}" Spacing="8" BindableLayout.ItemsSource="{Binding Options}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AnswerOption">
+                        <Button Text="{Binding Label}" Style="{StaticResource BigButton}"
+                                Command="{Binding ChooseCommand, Source={RelativeSource AncestorType={x:Type vm:AnswerViewModel}}, x:DataType=vm:AnswerViewModel}" CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Entry IsVisible="{Binding IsText}" Text="{Binding AnswerText}" Placeholder="{x:Static res:HideAndSeekStrings.AnswerPlaceholder}" MaxLength="200" />
+
+            <VerticalStackLayout IsVisible="{Binding IsPhoto}" Spacing="8">
+                <Label Text="{x:Static res:HideAndSeekStrings.PhotoPeople}" Style="{StaticResource Caption}" />
+                <Image Source="{Binding Photo}" IsVisible="{Binding HasFile}" HeightRequest="280" Aspect="AspectFit" />
+                <Button Text="{x:Static res:HideAndSeekStrings.PhotoTake}" Style="{StaticResource BigSecondaryButton}" Command="{Binding TakePhotoCommand}" IsEnabled="{Binding IsIdle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout IsVisible="{Binding IsSound}" Spacing="8">
+                <Button Text="{Binding RecordText}" Style="{StaticResource BigSecondaryButton}" Command="{Binding RecordCommand}" IsEnabled="{Binding IsIdle}" />
+                <Button Text="{x:Static res:HideAndSeekStrings.SoundPlay}" Style="{StaticResource BigSecondaryButton}" Command="{Binding PlaySoundCommand}" IsVisible="{Binding HasFile}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout IsVisible="{Binding IsTrace}" Spacing="8">
+                <Label Text="{x:Static res:HideAndSeekStrings.TraceHint}" Style="{StaticResource Caption}" />
+                <GraphicsView Drawable="{Binding TraceShape}" HeightRequest="220" />
+                <Label Text="{Binding TraceLength}" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                <Button Text="{Binding TraceText}" Style="{StaticResource BigSecondaryButton}" Command="{Binding TraceCommand}" />
+            </VerticalStackLayout>
+
+            <Button Text="{x:Static res:HideAndSeekStrings.AnswerSend}" Style="{StaticResource BigButton}" Command="{Binding SubmitCommand}" IsEnabled="{Binding CanSend}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsChoice}" Value="True">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Button Text="{x:Static res:HideAndSeekStrings.AnswerImpossible}" Style="{StaticResource BigSecondaryButton}" Command="{Binding RefuseCommand}" IsVisible="{Binding CanRefuse}" IsEnabled="{Binding IsIdle}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

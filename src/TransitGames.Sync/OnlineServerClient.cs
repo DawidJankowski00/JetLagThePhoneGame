@@ -47,8 +47,13 @@ public static class OnlineServerUrl
 /// <summary>REST part of the online protocol: server info, creating and joining games, photos and sounds.</summary>
 public sealed class OnlineServerClient
 {
+    /// <summary>Files travel over a phone network; everything else is small and should fail fast.</summary>
+    private static readonly TimeSpan FileTimeout = TimeSpan.FromSeconds(90);
+    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
+
     private readonly HttpClient _http;
 
+    /// <param name="http">Its own timeout must not be shorter than the one for files.</param>
     public OnlineServerClient(HttpClient http) => _http = http;
 
     public async Task<ServerInfo> GetInfoAsync(string serverUrl, CancellationToken cancellationToken = default)
@@ -117,10 +122,12 @@ public sealed class OnlineServerClient
             request.Content = JsonContent.Create(body, body.GetType(), options: OnlineJson.Options);
         }
 
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(body is HttpContent ? FileTimeout : RequestTimeout);
         HttpResponseMessage response;
         try
         {
-            response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            response = await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {

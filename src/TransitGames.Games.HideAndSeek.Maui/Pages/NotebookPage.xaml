@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.HideAndSeek.Maui.ViewModels"
+             xmlns:res="clr-namespace:TransitGames.Games.HideAndSeek.Resources;assembly=TransitGames.Games.HideAndSeek"
+             x:Class="TransitGames.Games.HideAndSeek.Maui.Pages.NotebookPage"
+             x:DataType="vm:NotebookViewModel"
+             Title="{x:Static res:HideAndSeekStrings.ActionNotebook}"
+             Style="{StaticResource PageBackground}">
+    <Grid RowDefinitions="Auto,*">
+        <Label Text="{x:Static res:HideAndSeekStrings.NotebookStrikeHint}" IsVisible="{Binding IsSeeker}" Style="{StaticResource Caption}" Margin="16,8" />
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Notes}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="{x:Static res:HideAndSeekStrings.NotebookEmpty}" Style="{StaticResource Caption}" Margin="24" HorizontalTextAlignment="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:NoteRow">
+                    <Border Style="{StaticResource Card}" Margin="16,6">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Heading}" Style="{StaticResource Caption}" FontSize="12" />
+                            <Label Text="{Binding Question}" />
+                            <Label Text="{Binding Answer}" FontSize="18" FontAttributes="Bold" />
+                            <Image Source="{Binding Photo}" IsVisible="{Binding HasPhoto}" HeightRequest="220" Aspect="AspectFit">
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenPhotoCommand, Source={RelativeSource AncestorType={x:Type vm:NotebookViewModel}}, x:DataType=vm:NotebookViewModel}" CommandParameter="{Binding}" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                            <Button Text="{x:Static res:HideAndSeekStrings.PhotoOpen}" IsVisible="{Binding HasPhoto}" Style="{StaticResource ToolButton}"
+                                    Command="{Binding OpenPhotoCommand, Source={RelativeSource AncestorType={x:Type vm:NotebookViewModel}}, x:DataType=vm:NotebookViewModel}" CommandParameter="{Binding}" />
+                            <Button Text="{x:Static res:HideAndSeekStrings.SoundPlay}" IsVisible="{Binding HasSound}" Style="{StaticResource ToolButton}"
+                                    Command="{Binding PlaySoundCommand, Source={RelativeSource AncestorType={x:Type vm:NotebookViewModel}}, x:DataType=vm:NotebookViewModel}" CommandParameter="{Binding}" />
+                            <GraphicsView Drawable="{Binding Trace}" IsVisible="{Binding HasTrace}" HeightRequest="200" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

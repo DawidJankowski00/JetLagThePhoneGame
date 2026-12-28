@@ -426,7 +426,7 @@ public static class SyncServiceCollectionExtensions
         services.AddSingleton<OnlineSessionStore>();
         services.AddSingleton(new OnlineConnectionOptions());
         services.AddSingleton<SignalRGameSyncService>();
-        services.AddSingleton(_ => new OnlineServerClient(new HttpClient { Timeout = TimeSpan.FromSeconds(15) }));
+        services.AddSingleton(_ => new OnlineServerClient(new HttpClient()));
         return services;
     }
 }

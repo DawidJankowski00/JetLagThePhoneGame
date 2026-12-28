@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:TransitGames.Games.Tag.Maui.ViewModels"
              xmlns:effects="clr-namespace:TransitGames.UI.Effects;assembly=TransitGames.UI"
              xmlns:controls="clr-namespace:TransitGames.UI.Controls;assembly=TransitGames.UI"
+             xmlns:panel="clr-namespace:TransitGames.UI.ViewModels;assembly=TransitGames.UI"
              xmlns:res="clr-namespace:TransitGames.Games.Tag.Resources;assembly=TransitGames.Games.Tag"
              x:Class="TransitGames.Games.Tag.Maui.Pages.TagGamePage"
              x:DataType="vm:TagGameViewModel"
@@ -54,7 +55,7 @@
             <ScrollView MaximumHeightRequest="170">
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Info}" Spacing="4">
                     <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="vm:InfoRow">
+                        <DataTemplate x:DataType="panel:InfoRow">
                             <Grid ColumnDefinitions="28,*" ColumnSpacing="4">
                                 <Label Text="{Binding Icon}" FontSize="16" VerticalOptions="Start" />
                                 <VerticalStackLayout Grid.Column="1">
@@ -69,7 +70,7 @@
 
             <FlexLayout BindableLayout.ItemsSource="{Binding Actions}" Wrap="Wrap" JustifyContent="SpaceBetween">
                 <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="vm:TagAction">
+                    <DataTemplate x:DataType="panel:PanelAction">
                         <Grid FlexLayout.Basis="49%" Margin="0,3">
                             <Button Text="{Binding Text}" Command="{Binding Command}" IsEnabled="{Binding IsEnabled}" IsVisible="{Binding IsPrimary}"
                                     Style="{StaticResource BigButton}" FontSize="14" Padding="4,0" MinimumHeightRequest="46" HeightRequest="46" />

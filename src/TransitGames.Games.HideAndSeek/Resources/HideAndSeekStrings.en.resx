@@ -4,21 +4,82 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ActionAnswerFormat" xml:space="preserve"><value>Answer ({0})</value></data>
+  <data name="ActionAsk" xml:space="preserve"><value>Ask</value></data>
+  <data name="ActionDice" xml:space="preserve"><value>Dice</value></data>
+  <data name="ActionEndGame" xml:space="preserve"><value>End and show the result</value></data>
+  <data name="ActionForceFind" xml:space="preserve"><value>Confirm for the hider</value></data>
+  <data name="ActionFoundMe" xml:space="preserve"><value>They found me</value></data>
+  <data name="ActionFoundThem" xml:space="preserve"><value>Found!</value></data>
+  <data name="ActionNotebook" xml:space="preserve"><value>Notebook</value></data>
+  <data name="ActionResults" xml:space="preserve"><value>Results</value></data>
+  <data name="ActionSetZone" xml:space="preserve"><value>Set the zone here</value></data>
+  <data name="ActionStart" xml:space="preserve"><value>Start the game</value></data>
+  <data name="ActionTable" xml:space="preserve"><value>Disruptions</value></data>
+  <data name="ActionTask" xml:space="preserve"><value>Task</value></data>
+  <data name="AnswerConfirmFormat" xml:space="preserve"><value>Send the answer “{0}”? It cannot be changed.</value></data>
   <data name="AnswerDone" xml:space="preserve"><value>done</value></data>
+  <data name="AnswerEndgame" xml:space="preserve"><value>The seekers are in your zone, so you may not move. Answer that you cannot do it.</value></data>
+  <data name="AnswerHintFormat" xml:space="preserve"><value>According to your phone's GPS: {0}</value></data>
   <data name="AnswerImpossible" xml:space="preserve"><value>cannot do it</value></data>
+  <data name="AnswerImpossibleConfirm" xml:space="preserve"><value>Send that you cannot do it? You keep the coins.</value></data>
+  <data name="AnswerLateHider" xml:space="preserve"><value>Time is up. Your clock stands still until you answer.</value></data>
+  <data name="AnswerLateSeeker" xml:space="preserve"><value>The answer is late. The hider's clock stands still.</value></data>
   <data name="AnswerNo" xml:space="preserve"><value>No</value></data>
   <data name="AnswerPending" xml:space="preserve"><value>waiting for an answer</value></data>
   <data name="AnswerPhoto" xml:space="preserve"><value>photo</value></data>
+  <data name="AnswerPlaceholder" xml:space="preserve"><value>Your answer</value></data>
+  <data name="AnswerSend" xml:space="preserve"><value>Send</value></data>
   <data name="AnswerSound" xml:space="preserve"><value>recording</value></data>
+  <data name="AnswerTimeFormat" xml:space="preserve"><value>Time to answer: {0}</value></data>
+  <data name="AnswerTitle" xml:space="preserve"><value>Answer</value></data>
   <data name="AnswerTrace" xml:space="preserve"><value>shape of the route</value></data>
   <data name="AnswerYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="AskConfirmFormat" xml:space="preserve"><value>The hider gets {0} and has {1} to answer.</value></data>
+  <data name="AskSendsPosition" xml:space="preserve"><value>The question sends your present position to the hider.</value></data>
+  <data name="AskWithoutData" xml:space="preserve"><value>Question sent. The map data could not be loaded, so the hider answers without a hint and the map will not change.</value></data>
+  <data name="BlockAllAsked" xml:space="preserve"><value>All questions of this line have left.</value></data>
+  <data name="BlockAlreadyAsked" xml:space="preserve"><value>This question was already asked in this round.</value></data>
+  <data name="BlockCooldownFormat" xml:space="preserve"><value>Next question of this line in {0}</value></data>
+  <data name="BlockCursedFormat" xml:space="preserve"><value>Disruption: questions in {0}</value></data>
+  <data name="BlockNotSeeker" xml:space="preserve"><value>Only the seekers ask.</value></data>
+  <data name="BlockTask" xml:space="preserve"><value>First do the task of the disruption.</value></data>
+  <data name="BlockTaskRetryFormat" xml:space="preserve"><value>Task failed. Next attempt in {0}</value></data>
+  <data name="BlockWrongPhase" xml:space="preserve"><value>Not possible right now.</value></data>
+  <data name="ButtonFinish" xml:space="preserve"><value>Finish on this phone</value></data>
+  <data name="ButtonLeave" xml:space="preserve"><value>Leave</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CardDisruption" xml:space="preserve"><value>Disruption</value></data>
+  <data name="CardDone" xml:space="preserve"><value>Done</value></data>
+  <data name="CardFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="CardFailedFormat" xml:space="preserve"><value>After a failed attempt you wait {0} min.</value></data>
+  <data name="CardUnderstood" xml:space="preserve"><value>Got it</value></data>
   <data name="Category_Compare" xml:space="preserve"><value>Compare</value></data>
   <data name="Category_Photo" xml:space="preserve"><value>Photo</value></data>
   <data name="Category_Precise" xml:space="preserve"><value>Precise</value></data>
   <data name="Category_Radar" xml:space="preserve"><value>Radar</value></data>
   <data name="Category_Task" xml:space="preserve"><value>Task</value></data>
   <data name="CoinsFormat" xml:space="preserve"><value>{0} coins</value></data>
+  <data name="CountdownAnswer" xml:space="preserve"><value>Time to answer</value></data>
+  <data name="CountdownHiding" xml:space="preserve"><value>Hiding time</value></data>
+  <data name="CountdownMoving" xml:space="preserve"><value>New hideout</value></data>
+  <data name="DiceCountFormat" xml:space="preserve"><value>Dice: {0} for {1}</value></data>
+  <data name="DiceFewer" xml:space="preserve"><value>Fewer dice</value></data>
+  <data name="DiceMore" xml:space="preserve"><value>More dice</value></data>
+  <data name="DiceOddsFormat" xml:space="preserve"><value>Sum from {0} to {1}. Chance of {2}+: {3:P0}, of {4}+: {5:P0}.</value></data>
+  <data name="DiceOpenQuestion" xml:space="preserve"><value>Answer the open question first.</value></data>
+  <data name="DiceRoll" xml:space="preserve"><value>Roll</value></data>
+  <data name="DiceTooExpensiveFormat" xml:space="preserve"><value>Not enough coins. One die costs {0}.</value></data>
+  <data name="EffectRoundFormat" xml:space="preserve"><value>Round {0}</value></data>
+  <data name="EffectSumFormat" xml:space="preserve"><value>Sum: {0}</value></data>
+  <data name="EffectTheyHideFormat" xml:space="preserve"><value>You wait {0}. Then you may ask and seek.</value></data>
+  <data name="EffectWinner" xml:space="preserve"><value>Hidden the longest</value></data>
+  <data name="EffectYouHide" xml:space="preserve"><value>You hide!</value></data>
+  <data name="EffectYouHideFormat" xml:space="preserve"><value>You have {0} to find a hideout near a station.</value></data>
+  <data name="EndGameConfirm" xml:space="preserve"><value>End the game for everybody? The longest run so far wins.</value></data>
+  <data name="EndgameDetail" xml:space="preserve"><value>Stay where you are. The seekers do not know that they are so close. Keep answering questions.</value></data>
   <data name="EventCurseFormat" xml:space="preserve"><value>Disruption: {0} (sum {1})</value></data>
+  <data name="EventEndgame" xml:space="preserve"><value>The seekers are in your zone</value></data>
   <data name="EventFindReportFormat" xml:space="preserve"><value>{0} reports a find</value></data>
   <data name="EventFoundForced" xml:space="preserve"><value>Confirmed by the host</value></data>
   <data name="EventFoundFormat" xml:space="preserve"><value>{0} found after {1}</value></data>
@@ -26,22 +87,47 @@
   <data name="EventRoundFormat" xml:space="preserve"><value>Round {0}: {1} hides</value></data>
   <data name="EventTaskDoneFormat" xml:space="preserve"><value>Done: {0}</value></data>
   <data name="EventTaskFailedFormat" xml:space="preserve"><value>Failed attempt: {0}</value></data>
+  <data name="FindConfirmFormat" xml:space="preserve"><value>Have you really found {0}? The hider has to confirm it.</value></data>
+  <data name="ForceFindConfirm" xml:space="preserve"><value>Use this only when the hider's phone does not work. The round ends.</value></data>
+  <data name="FoundConfirm" xml:space="preserve"><value>Do you confirm that they found you? The round ends and the next player leaves from here.</value></data>
+  <data name="FoundTitle" xml:space="preserve"><value>End of the round</value></data>
   <data name="GameDescription" xml:space="preserve"><value>One player hides, the others buy information from them and seek. Then you swap. The longest single hiding run wins.</value></data>
+  <data name="GameLeftFormat" xml:space="preserve"><value>Game ends in: {0}</value></data>
   <data name="GameName" xml:space="preserve"><value>Hide and Seek</value></data>
+  <data name="HiddenForFormat" xml:space="preserve"><value>Hidden for: {0} · {1}</value></data>
   <data name="HoursFormat" xml:space="preserve"><value>{0} h</value></data>
   <data name="HoursMinutesFormat" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="InfoNextHiderFormat" xml:space="preserve"><value>Hides next: {0}</value></data>
+  <data name="InfoZoneDistanceFormat" xml:space="preserve"><value>From the centre: {0}</value></data>
+  <data name="InfoZoneFormat" xml:space="preserve"><value>Zone: {0} around, station {1}</value></data>
+  <data name="InfoZoneLaterFormat" xml:space="preserve"><value>The zone ({0}) will be set around you</value></data>
+  <data name="InfoZoneNoStation" xml:space="preserve"><value>Careful: there is no station within this radius.</value></data>
+  <data name="InfoZoneStationFormat" xml:space="preserve"><value>Station within this radius: {0}</value></data>
   <data name="LegacyBonus" xml:space="preserve"><value>Card bonuses</value></data>
   <data name="LegacyFoundFormat" xml:space="preserve"><value>Hidden for {0}</value></data>
   <data name="LegacyHidingTime" xml:space="preserve"><value>Hiding time</value></data>
+  <data name="LegacyNotFoundFormat" xml:space="preserve"><value>The hiders were not found ({0})</value></data>
   <data name="LegacyNote" xml:space="preserve"><value>Game under the previous rules (one round and cards) — read-only.</value></data>
   <data name="LegacyNoteTitle" xml:space="preserve"><value>Old rules</value></data>
-  <data name="LegacyNotFoundFormat" xml:space="preserve"><value>The hiders were not found ({0})</value></data>
   <data name="LegacyStation" xml:space="preserve"><value>Hiders' station</value></data>
+  <data name="MapHiddenFormat" xml:space="preserve"><value>{0}
+The map returns in {1}</value></data>
   <data name="MinutesFormat" xml:space="preserve"><value>{0} min</value></data>
+  <data name="NoLocation" xml:space="preserve"><value>No GPS position. Turn on location and try again.</value></data>
   <data name="NotHiddenYet" xml:space="preserve"><value>has not hidden yet</value></data>
+  <data name="NotebookEmpty" xml:space="preserve"><value>Questions and answers will appear here.</value></data>
+  <data name="NotebookStrikeHint" xml:space="preserve"><value>You can cross out a station yourself: tap it on the map.</value></data>
+  <data name="NoticeDecidedFormat" xml:space="preserve"><value>Nobody can beat {0} any more. You can end the game.</value></data>
+  <data name="NoticeEndgame" xml:space="preserve"><value>Stay exactly where you are.</value></data>
+  <data name="NoticeFindFormat" xml:space="preserve"><value>{0} reports that they found you. Confirm it if it is true.</value></data>
+  <data name="NoticeFindHostFormat" xml:space="preserve"><value>{0} reports a find. Waiting for the hider.</value></data>
+  <data name="NoticeNoZone" xml:space="preserve"><value>No GPS position, the zone cannot be set.</value></data>
+  <data name="NoticeOutsideZone" xml:space="preserve"><value>You are outside your zone. Go back.</value></data>
+  <data name="NoticeWaitingForPlayers" xml:space="preserve"><value>The game needs at least two players.</value></data>
   <data name="NotifyAnswerSoonBody" xml:space="preserve"><value>In 2 minutes your clock stops until you answer.</value></data>
   <data name="NotifyAnswerSoonTitle" xml:space="preserve"><value>Answer the question</value></data>
   <data name="NotifyAnswerTitle" xml:space="preserve"><value>There is an answer</value></data>
+  <data name="NotifyEndgameBody" xml:space="preserve"><value>Do not move.</value></data>
   <data name="NotifyFindTitle" xml:space="preserve"><value>Find reported</value></data>
   <data name="NotifyGameEndedTitle" xml:space="preserve"><value>Game over</value></data>
   <data name="NotifyHidingOverHider" xml:space="preserve"><value>The clock runs. Stay in your zone from now on.</value></data>
@@ -61,22 +147,86 @@
   <data name="NotifyRoundTitle" xml:space="preserve"><value>New round</value></data>
   <data name="NotifyTimeUpBody" xml:space="preserve"><value>The longest run wins. See the results.</value></data>
   <data name="NotifyTimeUpTitle" xml:space="preserve"><value>Game time is up</value></data>
+  <data name="PhaseGameOver" xml:space="preserve"><value>Game over</value></data>
+  <data name="PhaseHidden" xml:space="preserve"><value>You are hidden</value></data>
+  <data name="PhaseHideNow" xml:space="preserve"><value>Hide!</value></data>
+  <data name="PhaseHideNowDetail" xml:space="preserve"><value>There must be a station in your zone. When the time is over, the zone is set where you are.</value></data>
+  <data name="PhaseHidesFormat" xml:space="preserve"><value>{0} is hiding</value></data>
+  <data name="PhaseMoveNow" xml:space="preserve"><value>Change your hideout!</value></data>
+  <data name="PhaseMovesDetail" xml:space="preserve"><value>The clock stands still. Earlier answers no longer hold.</value></data>
+  <data name="PhaseMovesFormat" xml:space="preserve"><value>{0} is changing the hideout</value></data>
+  <data name="PhaseSeekFormat" xml:space="preserve"><value>You seek: {0}</value></data>
+  <data name="PhaseSetup" xml:space="preserve"><value>Getting ready</value></data>
+  <data name="PhotoFailed" xml:space="preserve"><value>The photo could not be taken. Check that the app may use the camera.</value></data>
+  <data name="PhotoOpen" xml:space="preserve"><value>Open the photo</value></data>
+  <data name="PhotoPeople" xml:space="preserve"><value>Do not photograph strangers, especially children. Only the players get the photo, without its location data.</value></data>
+  <data name="PhotoTake" xml:space="preserve"><value>Take a photo</value></data>
   <data name="PresetCity" xml:space="preserve"><value>City — a few hours</value></data>
   <data name="PresetExpedition" xml:space="preserve"><value>Expedition — four days across a country</value></data>
   <data name="RadarAny" xml:space="preserve"><value>any radius</value></data>
   <data name="RadarFormat" xml:space="preserve"><value>Are you within this distance of us: {0}?</value></data>
+  <data name="RadarPrompt" xml:space="preserve"><value>Radius in meters</value></data>
+  <data name="RecordBeatenFormat" xml:space="preserve"><value>New record: {0} longer</value></data>
+  <data name="RecordFormat" xml:space="preserve"><value>Record: {0}, {1}. {2} to go</value></data>
   <data name="ResultLeaderFormat" xml:space="preserve"><value>{0} leads: {1}</value></data>
   <data name="ResultNobody" xml:space="preserve"><value>Game over without a winner</value></data>
   <data name="ResultNotStarted" xml:space="preserve"><value>The game has not started yet</value></data>
   <data name="ResultOpen" xml:space="preserve"><value>The first run is on</value></data>
   <data name="ResultQuestions" xml:space="preserve"><value>Questions</value></data>
   <data name="ResultWinnerFormat" xml:space="preserve"><value>{0} wins: hidden for {1}</value></data>
+  <data name="ResultsRounds" xml:space="preserve"><value>Rounds</value></data>
+  <data name="ResultsStandings" xml:space="preserve"><value>Best runs</value></data>
+  <data name="RetryInFormat" xml:space="preserve"><value>Next attempt in {0}</value></data>
   <data name="RoleHider" xml:space="preserve"><value>Hider</value></data>
   <data name="RoleHiderDescription" xml:space="preserve"><value>Hides, answers questions and buys disruptions.</value></data>
   <data name="RoleSeeker" xml:space="preserve"><value>Seeker</value></data>
   <data name="RoleSeekerDescription" xml:space="preserve"><value>Seeks by buying information from the question menu.</value></data>
   <data name="RoundRowDetailsFormat" xml:space="preserve"><value>{0} · questions: {1} · disruptions: {2}</value></data>
   <data name="RoundRowFormat" xml:space="preserve"><value>Round {0}: {1}</value></data>
+  <data name="SetZoneConfirmFormat" xml:space="preserve"><value>Zone: {0} around this place. You can still change it until the hiding time is over.</value></data>
+  <data name="SetZoneDoneFormat" xml:space="preserve"><value>Zone set. Station: {0}. If there was no station nearby, the zone is around it and you have to get there.</value></data>
+  <data name="SettingsAnswerTime" xml:space="preserve"><value>Time to answer</value></data>
+  <data name="SettingsCooldown" xml:space="preserve"><value>Break between questions of one category</value></data>
+  <data name="SettingsCursePercent" xml:space="preserve"><value>Length of disruptions</value></data>
+  <data name="SettingsCurses" xml:space="preserve"><value>Table of disruptions</value></data>
+  <data name="SettingsCursesBuiltIn" xml:space="preserve"><value>Built-in, 21 disruptions</value></data>
+  <data name="SettingsCursesCustomFormat" xml:space="preserve"><value>Custom: {0}</value></data>
+  <data name="SettingsCursesInvalidFormat" xml:space="preserve"><value>Invalid file: {0}</value></data>
+  <data name="SettingsCursesLoad" xml:space="preserve"><value>Load JSON</value></data>
+  <data name="SettingsCursesReset" xml:space="preserve"><value>Reset</value></data>
+  <data name="SettingsDiePrice" xml:space="preserve"><value>Price of a die</value></data>
+  <data name="SettingsGameDuration" xml:space="preserve"><value>Game duration</value></data>
+  <data name="SettingsHidingTime" xml:space="preserve"><value>Hiding time</value></data>
+  <data name="SettingsNightEnd" xml:space="preserve"><value>Until</value></data>
+  <data name="SettingsNightStart" xml:space="preserve"><value>From</value></data>
+  <data name="SettingsOnlineOnly" xml:space="preserve"><value>Hide and Seek is online only: every player has their own phone, and the game draws the order of hiding.</value></data>
+  <data name="SettingsPhotoTime" xml:space="preserve"><value>Time for a photo or a task</value></data>
+  <data name="SettingsPreset" xml:space="preserve"><value>Kind of game</value></data>
+  <data name="SettingsPresetHint" xml:space="preserve"><value>Sets all values and the questions. You can change each value afterwards.</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>The hider sees the seekers live. The hider's position is never sent until they are found.</value></data>
+  <data name="SettingsRelocationTime" xml:space="preserve"><value>Time to change the hideout</value></data>
+  <data name="SettingsZoneHint" xml:space="preserve"><value>There must be a station within this distance of the hider.</value></data>
+  <data name="SettingsZoneRadius" xml:space="preserve"><value>Zone radius</value></data>
+  <data name="SetupGuest" xml:space="preserve"><value>Wait until the host starts the game.</value></data>
+  <data name="SetupHost" xml:space="preserve"><value>Start when everybody has joined. The order of hiding will be drawn.</value></data>
+  <data name="SetupNotInGame" xml:space="preserve"><value>The game started without you, you can only watch.</value></data>
+  <data name="SoundAgain" xml:space="preserve"><value>Record again</value></data>
+  <data name="SoundFailed" xml:space="preserve"><value>The sound could not be recorded. Check that the app may use the microphone.</value></data>
+  <data name="SoundPlay" xml:space="preserve"><value>Play</value></data>
+  <data name="SoundRecord" xml:space="preserve"><value>Record</value></data>
+  <data name="SoundRecordingFormat" xml:space="preserve"><value>Stop recording ({0}/{1} s)</value></data>
   <data name="StandingFormat" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="StartConfirmFormat" xml:space="preserve"><value>Players: {0}. Nobody can join after the start.</value></data>
+  <data name="StationRestoreQuestion" xml:space="preserve"><value>Bring this station back to the map?</value></data>
+  <data name="StationStrikeQuestion" xml:space="preserve"><value>Cross out this station on your map?</value></data>
+  <data name="StationsLeftFormat" xml:space="preserve"><value>Possible stations: {0} of {1}</value></data>
+  <data name="TermsApp" xml:space="preserve"><value>The app enforces it</value></data>
+  <data name="TermsHonour" xml:space="preserve"><value>On your honour</value></data>
+  <data name="TermsTask" xml:space="preserve"><value>No questions until it is done</value></data>
+  <data name="TraceAgain" xml:space="preserve"><value>Start again</value></data>
+  <data name="TraceConfirmFormat" xml:space="preserve"><value>Send the walk ({0})? The seekers see only its shape.</value></data>
+  <data name="TraceHint" xml:space="preserve"><value>Tap “Start” and walk. You may lock the screen.</value></data>
+  <data name="TraceStart" xml:space="preserve"><value>Start</value></data>
   <data name="UnknownPlayer" xml:space="preserve"><value>?</value></data>
+  <data name="You" xml:space="preserve"><value>you</value></data>
 </root>

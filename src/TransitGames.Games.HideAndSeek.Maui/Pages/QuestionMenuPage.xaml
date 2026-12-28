@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.HideAndSeek.Maui.ViewModels"
+             xmlns:res="clr-namespace:TransitGames.Games.HideAndSeek.Resources;assembly=TransitGames.Games.HideAndSeek"
+             x:Class="TransitGames.Games.HideAndSeek.Maui.Pages.QuestionMenuPage"
+             x:DataType="vm:QuestionMenuViewModel"
+             Title="{x:Static res:HideAndSeekStrings.ActionAsk}"
+             Style="{StaticResource PageBackground}">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- The lines of the timetable. -->
+        <FlexLayout Padding="6" HeightRequest="66" BindableLayout.ItemsSource="{Binding Lines}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="vm:CategoryLine">
+                    <Border FlexLayout.Basis="20%" Margin="2" BackgroundColor="{Binding Color}" Opacity="{Binding Opacity}" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="2,8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:QuestionMenuViewModel}}, x:DataType=vm:QuestionMenuViewModel}" CommandParameter="{Binding}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Name}" TextColor="White" FontAttributes="Bold" FontSize="12" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding Status}" TextColor="White" FontSize="12" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </FlexLayout>
+        <Label Grid.Row="1" Text="{Binding BlockText}" IsVisible="{Binding HasBlock}" Style="{StaticResource HintBanner}" />
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Departures}" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:DepartureRow">
+                    <Grid ColumnDefinitions="6,*,Auto" ColumnSpacing="10" Padding="12,8" Opacity="{Binding Opacity}">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AskCommand, Source={RelativeSource AncestorType={x:Type vm:QuestionMenuViewModel}}, x:DataType=vm:QuestionMenuViewModel}" CommandParameter="{Binding}" />
+                        </Grid.GestureRecognizers>
+                        <BoxView Color="{Binding Color}" CornerRadius="3" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="{Binding Text}" FontSize="16" />
+                            <Label Text="{Binding Rule}" IsVisible="{Binding HasRule}" Style="{StaticResource Caption}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="{Binding Status}" FontAttributes="Bold" VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

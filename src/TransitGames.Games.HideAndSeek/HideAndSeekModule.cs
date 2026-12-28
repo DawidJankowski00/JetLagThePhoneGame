@@ -115,6 +115,7 @@ public sealed class HideAndSeekModule : GameModule<HideAndSeekSettings, HideAndS
             HideAndSeekEvents.QuestionAnswered when !hider => new("a." + gameEvent.Id, HideAndSeekStrings.NotifyAnswerTitle, $"{gameEvent.Title} {details}"),
             HideAndSeekEvents.CurseRolled when !hider => new("curse." + gameEvent.Id, gameEvent.Title, details),
             HideAndSeekEvents.FindReported when hider => new("find." + gameEvent.Id, HideAndSeekStrings.NotifyFindTitle, gameEvent.Title),
+            HideAndSeekEvents.EndgameStarted when hider => new("endgame", gameEvent.Title, HideAndSeekStrings.NotifyEndgameBody),
             HideAndSeekEvents.RoundStarted => new("round", HideAndSeekStrings.NotifyRoundTitle, gameEvent.Title),
             HideAndSeekEvents.GameEnded => new("end", HideAndSeekStrings.NotifyGameEndedTitle, gameEvent.Title),
             _ => null,

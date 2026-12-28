@@ -106,6 +106,8 @@ Komunikacja między telefonami: wstrzyknij `IGameSyncService` i publikuj `SyncMe
 przekazuje ją drużynom zgodnie z `Audience`). Własne wiadomości też przychodzą przez `MessageReceived`, więc stan
 gry zmieniaj w jednym miejscu — w `IGameMessageHandler.Handle` (idempotentnie). Dyspozytor wywołuje go także dla
 sesji, która nie jest na ekranie. Przykład kompletnej gry: `TransitGames.Games.HideAndSeek` (`Sync/HideAndSeekMessages.cs`).
+Zdjęcia i dźwięki: `OnlineServerClient.UploadAsync` zwraca `MediaRef`, który wkładasz do ładunku wiadomości; zdjęcie
+przepuść najpierw przez `JpegMetadata.Strip` (przykład: `Media/GameMedia.cs` w Chowanym).
 Pozycji nie wysyłaj samodzielnie: robi to aplikacja zgodnie z `LocationSharing` i `GetLocationShareInterval`,
 a pozycje innych graczy są w `Header.Players`.
 
@@ -128,6 +130,7 @@ Strony są rozwiązywane z DI (rejestrowane automatycznie na podstawie `Routes`)
 `ActiveSessionViewModel` + `SessionHeaderView` (nagłówek gry, a także `Area` i `Stations` bieżącej sesji),
 `GameMapView` (mapa z obszarem, stacjami, własną pozycją `Header.OwnLocation`, pozycjami innych graczy `Header.Players`, trasą `Track` i punktami `Waypoints`), `IMapLayerProvider` (własne warstwy:
 `CreatePolygonLayer`/`CreatePointLayer` + `SetPolygon`/`SetPoints`, dodawane przez `GameMapView.AddLayer`),
+`EffectsView` + własne sceny (`Scene`) do animacji, `InfoRow`/`PanelAction` do panelu gry,
 `IDialogService`, `INavigationService`, style `BigButton`, `Card`, `ToolButton`, kolory warstw mapy (`Map*`).
 
 ```xml

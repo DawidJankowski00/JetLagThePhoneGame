@@ -138,7 +138,7 @@
 - **Obecność** (kto jest połączony) jest trzymana w pamięci serwera; po restarcie kontenera wszyscy łączą się
   ponownie automatycznie.
 
-## Hide and Seek (etap 5)
+## Hide and Seek (etap 5) — zasady zastąpione przebudową niżej
 
 - **Jedna sesja = jedna runda ze stałymi rolami.** Zamiana ról wymagałaby zmiany roli urządzenia na serwerze
   (token jest przypisany do roli) i odwrócenia udostępniania pozycji; kolejną rundę zaczyna się jako nową grę
@@ -341,6 +341,33 @@ Opis pierwszej wersji (drużyny, rundy, cele); stare gry są w historii tylko do
 - **Animacje** rysuje `EffectsView` (GraphicsView, bez nowych bibliotek): bilet z automatu, kasownik, rogatka, węzeł
   linii, nocny tramwaj, przystanek końcowy. Kolejkują się, dotknięcie zamyka, czytnik ekranu dostaje tekst.
 - **Protokół 4**, mimo że API serwera się nie zmieniło: starsza aplikacja nie zrozumiałaby ustawień i wiadomości gry.
+
+## Hide and Seek — rundy, pytania i kostki (2026-12-29)
+
+Plan przyjęty przez użytkownika: [PLAN_CHOWANY.md](PLAN_CHOWANY.md). Stare zasady (karty, termometr, macki, gra offline)
+usunięte; zapisane gry zamyka migracja `hide-and-seek.v2-rules`.
+
+- **Ta sama zasada co w Tagu:** odtworzone są mechaniki, a nazwy, teksty, grafika i animacje są nasze.
+- **Kolejność ukrywania** jest losowana na starcie i jest częścią stanu. Znalezienie rundy k zmienia role w wersji 1 + k, więc
+  drugie, spóźnione potwierdzenie niczego nie zmienia.
+- **Strefa nie opuszcza telefonu ukrywającego.** Końcówkę wykrywa ten
+  telefon z pozycji szukających.
+- **Zapas przy wykluczaniu.** Odpowiedź dotyczy chwili, w której padła, a ukrywający może potem chodzić po strefie. Dlatego
+  każda odpowiedź wyklucza tylko to, co leży dalej niż dwa promienie strefy od jej obszaru. Wyjątkiem są radary nie większe niż
+  ten zapas: pyta się o nie w końcówce, gdy ukrywający stoi. Test własności pilnuje, że uczciwa odpowiedź nigdy nie skreśla
+  stacji ukrywającego.
+- **Północ/południe i wschód/zachód** to linia równoleżnika lub południka, nie prosta w metrach: w skali kraju różnica to
+  kilometry.
+- **Odstępstwa od planu.** „Bliżej dużej wody” zastąpiło muzeum (woda w OSM to obszary, za ciężkie na jedną wiadomość).
+  Strona rzeki, kraina geograficzna i pytania o ulice są ręczne: podpowiedź wymagałaby pobrania danych z okolicy kryjówki.
+  Zapytania do OpenStreetMap dotyczą zawsze całego obszaru albo pozycji szukających.
+- **Bez danych z mapy pytanie i tak działa:** ukrywający odpowiada sam, a mapa się nie zmienia.
+- **Czas ukrycia** to czas gry od końca ukrywania do znalezienia, bez zmian kryjówki i bez spóźnionych odpowiedzi (nakładające
+  się przerwy liczą się raz). Liczy się chwila zrobienia zdjęcia, nie dotarcia na serwer.
+- **Zdjęcia** zmniejsza i czyści telefon (`JpegMetadata`), a serwer odrzuca takie, które mają metadane. Dźwięk jest w WAV
+  (16 kHz, mono), bo zapisują i czytają go oba systemy; 30 s to około 1 MB.
+- **Balans** sprawdza `tools/HideAndSeekSim` na prawdziwym menu, cenach i tabeli zakłóceń. To model, nie ludzie: czytaj go jako
+  „co się zmieni, gdy zmienię liczbę”. Wynik dla wartości domyślnych jest w PROGRESS.md.
 
 ## Build
 

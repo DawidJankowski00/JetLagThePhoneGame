@@ -6,8 +6,9 @@ the existing ones. The UI is Polish by default with English translations (`*.en.
 
 ## Features
 - Map with game area and stations (OpenStreetMap data via Overpass)
-- **Hide and Seek**: hiders and seekers with a location-sharing policy (hiders see seekers, never the reverse)
+- **Hide and Seek**: one player hides near a station, the others buy information from a menu of 76 questions; the coins buy the hider dice that disrupt the search. Answers shade the map; the longest single hiding run wins
 - **Tag**: one runner heads for a goal while chasers follow them live; coins pay for every minute of travel, cards bring challenges and disruptions, a kiosk sells extras
+- Photos and sounds as answers, sent through the game server without their location metadata
 - Online mode: game server (ASP.NET Core + SignalR + SQLite) in Docker, with an offline message queue on the client
 - GPS track recording with GPX / GeoJSON export
 - Pluggable game modules (`GameModule` / `GameUiModule`)
@@ -58,6 +59,7 @@ tests/                               # xUnit dla Core, Geo, Tracking, Sync (serw
 deploy/docker-compose.yml            # uruchomienie serwera w Dockerze
 docs/                                # decyzje, postęp, jak dodać grę
 tools/resx.py                        # dopisywanie kluczy do par resx pl/en
+tools/HideAndSeekSim/                # symulacja balansu Chowanego (monety, kostki, tempo szukania)
 ```
 
 ## Wymagania

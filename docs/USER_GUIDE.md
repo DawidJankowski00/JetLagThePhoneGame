@@ -33,20 +33,39 @@ otwartą (trwa dalej w świecie), „Zakończ” kończy ją — w grze online n
 
 ## Chowany (Hide and Seek)
 
-**Ukrywający** mają czas na dojazd i ukrycie się w strefie wokół wybranej stacji. **Szukający** zadają pytania,
-a aplikacja na ich podstawie zaciemnia na mapie miejsca, w których ukrywających być nie może.
+Tylko online — każdy gracz potrzebuje telefonu z aplikacją. Jedna osoba się ukrywa, reszta szuka razem. Znaleziony wraca
+do szukających, a następna osoba rusza się ukryć z tego miejsca. **Wygrywa najdłuższe pojedyncze ukrycie.**
 
-- **Ukrywający:** wybierzcie stację (z mapy albo losowo) przed końcem czasu ukrycia — 5 minut wcześniej przyjdzie
-  przypomnienie. Na pytania odpowiadacie w aplikacji; podpowiedź z GPS mówi, jaka jest prawdziwa odpowiedź.
-  Za odpowiedzi dobieracie karty (premie czasowe, klątwy, weto). Weto zamiast odpowiedzi też jest kartą.
-- **Szukający:** „Zadaj pytanie” → rodzaj pytania (radar, termometr, dopasowanie, mierzenie, macki, zdjęcie). Pozycję
-  bierzemy z GPS; można ją poprawić dotknięciem mapy. Po odpowiedzi mapa się zawęża, a licznik pokazuje, ile stacji
-  zostało. Odpowiedź można poprawić, a pytanie usunąć — mapa przelicza się sama.
-- Gdy znajdziecie ukrywających: „Znalezieni”. Wynik ukrywających to czas od końca ukrywania do znalezienia
-  plus premie z kart.
-- **Offline:** szukający czytają odpowiedź drugiej drużyny i wpisują ją; ukrywający dodają otrzymane pytanie przez
-  „Dodaj otrzymane pytanie”.
-- **Prywatność:** ukrywający widzą pozycję szukających (online), szukający nigdy nie widzą ukrywających.
+1. **Host:** Gry → Chowany → obszar → stacje → ustawienia („Miasto” na kilka godzin albo „Wyprawa” na cztery dni) →
+   „Rozpocznij grę”. Podaj innym kod. Gdy wszyscy dołączą: „Rozpocznij grę” na ekranie gry. Kolejność ukrywania jest losowana.
+2. **Ukrywający — dojazd.** Masz czas na ukrycie (miasto 45 min, wyprawa 2,5 h). Gdy minie, wokół ciebie powstaje strefa
+   (400 m / 800 m). Musi w niej być stacja; jeśli jej nie ma, strefa powstaje wokół najbliższej stacji i musisz tam dojść.
+   „Ustaw strefę tutaj” ustala ją wcześniej. Potem ruszaj się tylko w strefie.
+3. **Szukający — pytania.** „Zapytaj” otwiera rozkład pytań: pięć kolorowych linii.
+
+   | Linia | Cena | Pytań | Przerwa |
+   |---|---|---|---|
+   | Porównanie | 40 | 16 | 10 min / 30 min |
+   | Radar | 30 | 10 | 10 min / 30 min |
+   | Zdjęcie | 15 | 14 | 10 min / 30 min |
+   | Zadanie | 10 | 12 | 10 min / 30 min |
+   | Precyzyjne | 10 | 24 | brak |
+
+   Cena trafia do ukrywającego. Każde pytanie można zadać raz na rundę. Po odpowiedzi mapa się zaciemnia, a licznik
+   pokazuje, ile stacji zostało. Stację możesz też skreślić sam: dotknij jej na mapie. „Notatnik” trzyma wszystkie
+   odpowiedzi, zdjęcia i nagrania.
+4. **Ukrywający — odpowiedzi.** „Odpowiedz” pokazuje pytanie i podpowiedź z GPS. Masz 5 minut, a na zdjęcie lub zadanie 10
+   (wyprawa: 20). Spóźnienie zatrzymuje twój zegar. Gdy czegoś nie da się zrobić, wyślij „nie mogę tego zrobić”.
+5. **Kostki.** Za 50 monet kupujesz kostkę. Im więcej kostek naraz, tym wyższa suma i gorsze zakłócenie dla szukających. Od
+   sumy 21 możesz zmienić kryjówkę: zegar stoi, a wcześniejsze odpowiedzi przestają obowiązywać. Monety przepadają na końcu
+   rundy. Tabela jest pod przyciskiem „Zakłócenia”.
+6. **Końcówka.** Gdy szukający wejdą do strefy, twój telefon da znać i od tej chwili nie możesz się ruszyć. Szukający się
+   o tym nie dowiadują.
+7. **Koniec rundy.** Szukający naciskają „Znaleźliśmy!”, a ukrywający potwierdza „Znaleźli mnie”. Gdy jego telefon nie działa,
+   potwierdza host.
+
+**Prywatność:** ukrywający widzi szukających na żywo. Pozycja ukrywającego i jego strefa nie są nikomu wysyłane, dopóki go nie
+znajdą. Ze zdjęć aplikacja usuwa współrzędne i inne dane. Nie fotografujcie obcych osób, zwłaszcza dzieci.
 
 ## Berek (Tag)
 

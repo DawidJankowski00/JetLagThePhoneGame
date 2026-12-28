@@ -1,67 +1,120 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.Graphics.Platform;
 using NetTopologySuite.Geometries;
+using TransitGames.Core.Geography;
 using TransitGames.Core.Stations;
-using TransitGames.Games.HideAndSeek.Cards;
+using TransitGames.Games.HideAndSeek.Curses;
+using TransitGames.Games.HideAndSeek.Elimination;
+using TransitGames.Games.HideAndSeek.Maui.Effects;
+using TransitGames.Games.HideAndSeek.Maui.Media;
 using TransitGames.Games.HideAndSeek.Maui.Services;
 using TransitGames.Games.HideAndSeek.Questions;
 using TransitGames.Games.HideAndSeek.Resources;
-using TransitGames.Geo.Projection;
-using TransitGames.Games.HideAndSeek.Spatial;
+using TransitGames.Sync;
+using TransitGames.UI.Effects;
 using TransitGames.UI.Services;
 using TransitGames.UI.ViewModels;
 
 namespace TransitGames.Games.HideAndSeek.Maui.ViewModels;
 
+/// <summary>A radar pulse to draw on the map.</summary>
+public sealed record RadarPulse(GeoPoint Center, double RadiusMeters);
+
 /// <summary>
-/// Main Hide and Seek screen for both roles. Seekers: eliminated/possible area, remaining stations, ask, history,
-/// "found". Hiders: hiding countdown, own station and zone, incoming questions, cards, "found". Both see what the
-/// seekers know (the eliminated area).
+/// Main screen for every player and phase: setup and start, the hider's panel (zone, open questions, dice, being
+/// found), the seekers' panel (menu, notebook, tasks of disruptions, reporting a find) and the host's extras. All of
+/// it comes from the session state; answers, dice, new rounds, the end game and the end are also played as effects.
 /// </summary>
 public sealed partial class HideAndSeekGameViewModel : ObservableObject
 {
-    private static readonly TimeSpan CurseShownFor = TimeSpan.FromMinutes(30);
-
     private readonly HideAndSeekController _game;
+    private readonly GameMedia _media;
     private readonly IDialogService _dialogs;
     private readonly INavigationService _navigation;
     private readonly ILogger<HideAndSeekGameViewModel> _logger;
+    private readonly SemaphoreSlim _refreshLock = new(1, 1);
     private IDispatcherTimer? _timer;
     private HideAndSeekSession? _observed;
-    private int _refreshVersion;
+    private Seen? _seen;
+    private HideAndSeekPhase? _lastPhase;
+    private Geometry? _shownShade;
+    private string _actionsKey = string.Empty;
+    private bool _isVisible;
 
     public HideAndSeekGameViewModel(
         ActiveSessionViewModel header,
         HideAndSeekController game,
+        GameMedia media,
         IDialogService dialogs,
         INavigationService navigation,
         ILogger<HideAndSeekGameViewModel> logger)
     {
         Header = header;
         _game = game;
+        _media = media;
         _dialogs = dialogs;
         _navigation = navigation;
         _logger = logger;
+    }
+
+    /// <summary>What was already shown as an effect in a game; opening the screen is not news.</summary>
+    private sealed class Seen
+    {
+        public required Guid SessionId { get; init; }
+        public int Round { get; set; } = -1;
+        public HashSet<Guid> Items { get; } = [];
+        public bool Endgame { get; set; }
+        public bool End { get; set; }
     }
 
     public ActiveSessionViewModel Header { get; }
 
     public HideAndSeekSession? Session => _game.Session;
 
+    /// <summary>The animation layer of the page.</summary>
+    public EffectsView? Effects { get; set; }
+
+    /// <summary>Plays the frames of the shade on the map (set by the page).</summary>
+    public Func<IReadOnlyList<Geometry>, Task>? SweepShade { get; set; }
+
+    /// <summary>Plays a radar pulse on the map (set by the page).</summary>
+    public Func<RadarPulse, Task>? PulseRadar { get; set; }
+
+    /// <summary>Coins of the hider of this round; everybody sees them.</summary>
     [ObservableProperty]
-    public partial bool IsSeeker { get; set; }
+    [NotifyPropertyChangedFor(nameof(HasCoins))]
+    public partial int? Coins { get; set; }
+
+    public bool HasCoins => Coins is not null;
 
     [ObservableProperty]
-    public partial bool IsHider { get; set; }
+    public partial string PhaseTitle { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string PhaseText { get; set; } = string.Empty;
+    public partial string PhaseDetail { get; set; } = string.Empty;
+
+    /// <summary>The countdown that matters most now (hiding, answer, ban...).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCountdown))]
+    public partial string? CountdownText { get; set; }
 
     [ObservableProperty]
-    public partial string StatusText { get; set; } = string.Empty;
+    public partial double CountdownProgress { get; set; }
 
-    /// <summary>A line needing attention: a question waiting for an answer, a fresh curse, a card to choose.</summary>
+    public bool HasCountdown => CountdownText is not null;
+
+    /// <summary>The running time chases the best run of the game.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRecord))]
+    public partial string? RecordText { get; set; }
+
+    [ObservableProperty]
+    public partial double RecordProgress { get; set; }
+
+    public bool HasRecord => RecordText is not null;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotice))]
     public partial string? NoticeText { get; set; }
@@ -69,30 +122,13 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
     public bool HasNotice => !string.IsNullOrEmpty(NoticeText);
 
     [ObservableProperty]
-    public partial string QuestionsButtonText { get; set; } = HideAndSeekStrings.ButtonQuestions;
+    public partial IReadOnlyList<InfoRow> Info { get; set; } = [];
 
     [ObservableProperty]
-    public partial string CardsButtonText { get; set; } = HideAndSeekStrings.ButtonCards;
+    public partial IReadOnlyList<PanelAction> Actions { get; set; } = [];
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPlaying))]
-    public partial bool IsFound { get; set; }
-
-    public bool IsPlaying => !IsFound;
-
-    [ObservableProperty]
-    public partial bool CanAsk { get; set; }
-
-    [ObservableProperty]
-    public partial bool NeedsStation { get; set; }
-
-    /// <summary>Stations for the map; stations the hiders cannot be at are shown as disabled.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<Station> MapStations { get; set; } = [];
-
-    /// <summary>WGS84 geometries for the page's map layers.</summary>
-    [ObservableProperty]
-    public partial Geometry? EliminatedArea { get; set; }
 
     [ObservableProperty]
     public partial Geometry? PossibleArea { get; set; }
@@ -100,8 +136,24 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
     [ObservableProperty]
     public partial Geometry? HiderZone { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStationsLeft))]
+    public partial string? StationsLeftText { get; set; }
+
+    public bool HasStationsLeft => StationsLeftText is not null;
+
+    /// <summary>Set while a disruption covers the seekers' map.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMapHidden))]
+    public partial string? MapHiddenText { get; set; }
+
+    public bool IsMapHidden => MapHiddenText is not null;
+
     public void OnAppearing()
     {
+        _isVisible = true;
+        _lastPhase = null;
+        Effects?.Resume();
         Header.Activate();
         Observe(Session);
         _timer ??= Application.Current!.Dispatcher.CreateTimer();
@@ -109,11 +161,14 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
         _timer.Tick -= OnTick;
         _timer.Tick += OnTick;
         _timer.Start();
-        _ = RefreshAsync();
+        Refresh();
+        _ = PrefetchAsync();
     }
 
     public void OnDisappearing()
     {
+        _isVisible = false;
+        Effects?.Stop();
         Header.Deactivate();
         _timer?.Stop();
         Observe(null);
@@ -133,55 +188,60 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
         }
     }
 
-    private void OnStateChanged(object? sender, EventArgs e) => MainThread.BeginInvokeOnMainThread(() => _ = RefreshAsync());
+    private void OnStateChanged(object? sender, EventArgs e) => MainThread.BeginInvokeOnMainThread(Refresh);
 
-    private void OnTick(object? sender, EventArgs e) => UpdateTexts();
+    private void OnTick(object? sender, EventArgs e) => UpdatePanel();
 
-    private async Task RefreshAsync()
+    private void Refresh()
     {
-        if (Session is not { } session)
+        if (Session is null)
         {
             return;
         }
 
-        IsHider = session.IsHider;
-        IsSeeker = !session.IsHider;
-        UpdateTexts();
+        Header.RefreshRole();
+        UpdatePanel();
+        _ = RefreshAsync();
+    }
 
-        var version = ++_refreshVersion;
+    /// <summary>News first, then the map: the shade moves when the board with the answer has closed.</summary>
+    private async Task RefreshAsync()
+    {
+        await _refreshLock.WaitAsync();
         try
         {
-            var result = await _game.ComputeAsync();
-            if (result is null || version != _refreshVersion)
+            await _game.WatchHiderAsync();
+            if (_isVisible && Session is { } session)
             {
-                return;
+                var pulses = await AnnounceAsync(session);
+                await UpdateMapAsync(session, pulses);
             }
-
-            EliminatedArea = result.EliminatedWgs84;
-            PossibleArea = result.PossibleWgs84;
-            var possible = result.Stations.Where(s => s.IsPossible).Select(s => s.Station.Id).ToHashSet();
-            MapStations = session.Settings.Stations.Select(s => s with { IsEnabled = possible.Contains(s.Id) }).ToList();
-            StatusText = string.Format(HideAndSeekStrings.StationsLeftFormat, result.RemainingStations, result.TotalStations);
-            HiderZone = HiderZoneGeometry(session);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Computing the eliminated area failed");
+            _logger.LogWarning(ex, "Refreshing the game screen failed");
         }
-    }
-
-    private Geometry? HiderZoneGeometry(HideAndSeekSession session)
-    {
-        if (!session.IsHider || _game.Area is not { } area
-            || session.Settings.Stations.FirstOrDefault(s => s.Id == session.HiderStationId) is not { } station)
+        finally
         {
-            return null;
+            _refreshLock.Release();
         }
-
-        return area.Projection.Unproject(GeoOps.Circle(area.Projection.Project(station.Location), session.Settings.HidingZoneRadiusMeters));
     }
 
-    private void UpdateTexts()
+    private async Task PrefetchAsync()
+    {
+        try
+        {
+            await _game.PrefetchAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogInformation(ex, "Loading places in advance failed");
+        }
+    }
+
+    // ---- Panel -----------------------------------------------------------------------------------------------
+
+    private void UpdatePanel()
     {
         if (Session is not { } session)
         {
@@ -190,105 +250,569 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
 
         var now = _game.Now;
         var phase = session.Phase(now);
-        IsFound = phase == HideAndSeekPhase.Found;
-        CanAsk = phase == HideAndSeekPhase.Seeking;
-        NeedsStation = session.IsHider && session.HiderStationId is null && !IsFound;
-        var bonus = session.BonusMinutes > 0 ? " " + string.Format(HideAndSeekStrings.BonusFormat, session.BonusMinutes) : string.Empty;
-        PhaseText = phase switch
+        var isPlaying = phase is HideAndSeekPhase.Hiding or HideAndSeekPhase.Seeking or HideAndSeekPhase.Relocating;
+        (PhaseTitle, PhaseDetail) = PhaseTexts(session, phase, now);
+        Coins = isPlaying ? session.Coins(session.CurrentRound!.Index) : null;
+        UpdateCountdown(session, phase, now);
+        UpdateRecord(session, phase, now);
+        MapHiddenText = session.IsSeeker && session.ActiveCurses(now).FirstOrDefault(c => c.Curse.Effect == CurseEffect.NoMap) is { } blackout
+            ? string.Format(HideAndSeekStrings.MapHiddenFormat, blackout.Curse.LocalizedTitle, HideAndSeekTexts.Countdown(blackout.Until!.Value - now))
+            : null;
+
+        if (_lastPhase is { } last && last != phase)
         {
-            HideAndSeekPhase.Hiding => string.Format(
-                session.IsHider ? HideAndSeekStrings.PhaseHidingHiderFormat : HideAndSeekStrings.PhaseHidingSeekerFormat,
-                Countdown(session.HidingEndsAt - now)),
-            HideAndSeekPhase.Seeking => string.Format(
-                session.IsHider ? HideAndSeekStrings.PhaseSeekingHiderFormat : HideAndSeekStrings.PhaseSeekingSeekerFormat,
-                HideAndSeekSession.FormatDuration(session.HiddenFor(now))) + bonus,
-            _ => string.Format(HideAndSeekStrings.PhaseFoundFormat, HideAndSeekSession.FormatDuration(session.HiddenFor(now))) + bonus,
+            if (phase == HideAndSeekPhase.NightBreak && session.Settings.Clock.At(now) is { } night)
+            {
+                _ = PlayAsync(new GameEffect(new NightScene(), HideAndSeekStrings.NotifyNightStartTitle,
+                    string.Format(HideAndSeekStrings.NotifyNightStartFormat, HideAndSeekTexts.LocalTime(night.End)), StaysOpen: true, Length: 3200));
+            }
+
+            // The clock has moved on without a message: zone, map and end screen depend on it.
+            _ = RefreshAsync();
+        }
+
+        _lastPhase = phase;
+        NoticeText = Notice(session, phase, now);
+        var info = BuildInfo(session, phase, now);
+        if (!info.SequenceEqual(Info))
+        {
+            Info = info;
+        }
+
+        // Buttons are rebuilt only when what they offer changes (not every second).
+        var actions = BuildActions(session, phase, now);
+        var key = string.Join('|', actions.Select(a => $"{a.Text}:{a.IsPrimary}:{a.IsEnabled}"));
+        if (key != _actionsKey)
+        {
+            _actionsKey = key;
+            Actions = actions;
+        }
+    }
+
+    private (string Title, string Detail) PhaseTexts(HideAndSeekSession session, HideAndSeekPhase phase, DateTimeOffset now)
+    {
+        var left = session.GameEndsAt is { } end ? string.Format(HideAndSeekStrings.GameLeftFormat, HideAndSeekTexts.Minutes(end - now)) : string.Empty;
+        var hider = session.Hider?.Name ?? string.Empty;
+        return phase switch
+        {
+            HideAndSeekPhase.Setup => (HideAndSeekStrings.PhaseSetup, session.IsHost ? HideAndSeekStrings.SetupHost : HideAndSeekStrings.SetupGuest),
+            HideAndSeekPhase.GameOver => (HideAndSeekStrings.PhaseGameOver, HideAndSeekTexts.Headline(session, now)),
+            HideAndSeekPhase.NightBreak => (
+                HideAndSeekStrings.NotifyNightStartTitle,
+                string.Format(HideAndSeekStrings.NotifyNightStartFormat, HideAndSeekTexts.LocalTime(session.Settings.Clock.At(now)?.End ?? now))),
+            _ when !session.IsLocalPlayerInGame => (string.Format(HideAndSeekStrings.PhaseSeekFormat, hider), HideAndSeekStrings.SetupNotInGame),
+            HideAndSeekPhase.Hiding => session.IsHider
+                ? (HideAndSeekStrings.PhaseHideNow, HideAndSeekStrings.PhaseHideNowDetail)
+                : (string.Format(HideAndSeekStrings.PhaseHidesFormat, hider), left),
+            HideAndSeekPhase.Relocating => session.IsHider
+                ? (HideAndSeekStrings.PhaseMoveNow, HideAndSeekStrings.PhaseHideNowDetail)
+                : (string.Format(HideAndSeekStrings.PhaseMovesFormat, hider), HideAndSeekStrings.PhaseMovesDetail),
+            _ => (
+                session.IsHider ? HideAndSeekStrings.PhaseHidden : string.Format(HideAndSeekStrings.PhaseSeekFormat, hider),
+                string.Format(HideAndSeekStrings.HiddenForFormat, HideAndSeekTexts.Duration(session.HiddenFor(session.CurrentRound!, now)), left)),
         };
-
-        var unanswered = session.Questions.Where(q => !q.IsAnswered).ToList();
-        QuestionsButtonText = unanswered.Count > 0
-            ? string.Format(HideAndSeekStrings.ButtonQuestionsNewFormat, session.Questions.Count, unanswered.Count)
-            : string.Format(HideAndSeekStrings.ButtonQuestionsFormat, session.Questions.Count);
-        CardsButtonText = session.PendingDraws.Count > 0
-            ? string.Format(HideAndSeekStrings.ButtonCardsNewFormat, session.Hand.Count)
-            : string.Format(HideAndSeekStrings.ButtonCardsFormat, session.Hand.Count);
-
-        NoticeText = session.IsHider ? HiderNotice(session, unanswered, now) : SeekerNotice(session, unanswered, now);
     }
 
-    private static string? HiderNotice(HideAndSeekSession session, List<AskedQuestion> unanswered, DateTimeOffset now)
+    private void UpdateCountdown(HideAndSeekSession session, HideAndSeekPhase phase, DateTimeOffset now)
     {
-        if (unanswered.FirstOrDefault() is { } question)
+        var settings = session.Settings;
+        (string Text, DateTimeOffset End, TimeSpan Whole)? shown = null;
+        switch (phase)
         {
-            var left = question.AskedAt + session.Settings.Rule(question.Spec.Type).AnswerTime - now;
-            return string.Format(HideAndSeekStrings.NoticeAnswerFormat, QuestionTexts.Title(question.Spec), Countdown(left));
+            case HideAndSeekPhase.Hiding:
+                shown = (HideAndSeekStrings.CountdownHiding, session.HidingEndsAt(session.CurrentRound!), settings.HidingTime);
+                break;
+            case HideAndSeekPhase.Relocating when session.RelocationEndsAt(now) is { } moved:
+                shown = (HideAndSeekStrings.CountdownMoving, moved, settings.RelocationTime);
+                break;
+            case HideAndSeekPhase.Seeking when session.Questions.FirstOrDefault(q => !q.IsAnswered) is { } open:
+                var deadline = session.AnswerDeadline(open);
+                shown = deadline > now ? (HideAndSeekStrings.CountdownAnswer, deadline, deadline - open.AskedAt) : null;
+                if (shown is null)
+                {
+                    // Overdue: the hider's clock stands still.
+                    CountdownText = session.IsHider ? HideAndSeekStrings.AnswerLateHider : HideAndSeekStrings.AnswerLateSeeker;
+                    CountdownProgress = 0;
+                    return;
+                }
+
+                break;
+            case HideAndSeekPhase.Seeking when session.ActiveCurses(now).Where(c => c.Curse.Effect == CurseEffect.NoQuestions).MaxBy(c => c.Until) is { Until: { } until } ban:
+                shown = (ban.Curse.LocalizedTitle, until, settings.CurseTime(ban.Curse));
+                break;
         }
 
-        return session.PendingDraws.Count > 0 ? HideAndSeekStrings.NoticeChooseCards : null;
+        CountdownText = shown is { } s ? $"{s.Text} · {HideAndSeekTexts.Countdown(s.End - now)}" : null;
+        CountdownProgress = shown is { } c && c.Whole > TimeSpan.Zero ? Math.Clamp((c.End - now) / c.Whole, 0, 1) : 0;
     }
 
-    private static string? SeekerNotice(HideAndSeekSession session, List<AskedQuestion> unanswered, DateTimeOffset now)
+    private void UpdateRecord(HideAndSeekSession session, HideAndSeekPhase phase, DateTimeOffset now)
     {
-        var curse = session.CardsPlayed.LastOrDefault(p => p.Kind == CardKind.Curse && now - p.PlayedAt < CurseShownFor);
-        if (curse is not null)
+        RecordText = null;
+        if (phase != HideAndSeekPhase.Seeking || session.Runs(now) is not { Count: > 1 } runs
+            || runs.FirstOrDefault(r => !r.IsRunning) is not { Time: { Ticks: > 0 } } best)
         {
-            var card = session.Deck.Find(curse.CardId);
-            return string.Format(HideAndSeekStrings.NoticeCurseFormat, card?.LocalizedTitle, card?.LocalizedText);
+            return;
         }
 
-        return unanswered.FirstOrDefault() is { } question
-            ? string.Format(HideAndSeekStrings.NoticeWaitingFormat, QuestionTexts.Title(question.Spec))
+        var time = session.HiddenFor(session.CurrentRound!, now);
+        RecordProgress = Math.Min(1, time / best.Time);
+        RecordText = time > best.Time
+            ? string.Format(HideAndSeekStrings.RecordBeatenFormat, HideAndSeekTexts.Duration(time - best.Time))
+            : string.Format(HideAndSeekStrings.RecordFormat, best.Hider.Name, HideAndSeekTexts.Duration(best.Time), HideAndSeekTexts.Duration(best.Time - time));
+    }
+
+    private string? Notice(HideAndSeekSession session, HideAndSeekPhase phase, DateTimeOffset now)
+    {
+        if (phase == HideAndSeekPhase.Setup)
+        {
+            return session.IsHost && _game.Peers.Count < 2 ? HideAndSeekStrings.NoticeWaitingForPlayers : null;
+        }
+
+        if (phase == HideAndSeekPhase.Seeking && (session.IsHider || session.IsHost) && session.PendingFindReports is [.., var report])
+        {
+            return string.Format(session.IsHider ? HideAndSeekStrings.NoticeFindFormat : HideAndSeekStrings.NoticeFindHostFormat, session.NameOf(report.SeekerId));
+        }
+
+        if (session.IsHider && phase == HideAndSeekPhase.Seeking)
+        {
+            return session.Local.EndgameAt is not null ? HideAndSeekStrings.NoticeEndgame
+                : session.Local.ZoneCenter is null ? HideAndSeekStrings.NoticeNoZone
+                : _game.LastLocation is { } here && !session.IsInZone(here) ? HideAndSeekStrings.NoticeOutsideZone
+                : null;
+        }
+
+        return session.IsHost && session.DecidedWinner(now) is { } winner && phase != HideAndSeekPhase.GameOver
+            ? string.Format(HideAndSeekStrings.NoticeDecidedFormat, winner.Name)
             : null;
     }
 
-    private static string Countdown(TimeSpan left) =>
-        left <= TimeSpan.Zero ? HideAndSeekStrings.Overdue : $"{(int)left.TotalMinutes}:{left.Seconds:00}";
-
-    [RelayCommand]
-    private Task AskAsync() => _navigation.GoToAsync(HideAndSeekUiModule.AskRoute);
-
-    [RelayCommand]
-    private Task QuestionsAsync() => _navigation.GoToAsync(HideAndSeekUiModule.QuestionsRoute);
-
-    [RelayCommand]
-    private Task CardsAsync() => _navigation.GoToAsync(HideAndSeekUiModule.CardsRoute);
-
-    [RelayCommand]
-    private async Task FoundAsync()
+    private List<InfoRow> BuildInfo(HideAndSeekSession session, HideAndSeekPhase phase, DateTimeOffset now)
     {
-        if (await _dialogs.ConfirmAsync(HideAndSeekStrings.FoundTitle, IsHider ? HideAndSeekStrings.FoundConfirmHider : HideAndSeekStrings.FoundConfirmSeeker))
+        if (phase == HideAndSeekPhase.Setup)
         {
-            await _game.FoundAsync();
+            return [.. _game.Peers.Select(p => new InfoRow(p.IsConnected ? "🟢" : "⚪", p.Name, p.DeviceId == session.LocalPlayerId ? HideAndSeekStrings.You : string.Empty))];
         }
+
+        var rows = new List<InfoRow>();
+        if (phase is HideAndSeekPhase.GameOver or HideAndSeekPhase.NightBreak)
+        {
+            return rows;
+        }
+
+        if (session.IsHider)
+        {
+            var radius = HideAndSeekTexts.Distance(session.Settings.ZoneRadiusMeters);
+            rows.Add(session.Local.ZoneCenter is { } center
+                ? new InfoRow("⭕", string.Format(HideAndSeekStrings.InfoZoneFormat, radius, session.Local.ZoneStation), _game.LastLocation is { } here
+                    ? string.Format(HideAndSeekStrings.InfoZoneDistanceFormat, HideAndSeekTexts.Distance(here.DistanceTo(center)))
+                    : string.Empty)
+                : new InfoRow("⭕", string.Format(HideAndSeekStrings.InfoZoneLaterFormat, radius), _game.LastLocation is { } spot && session.StationInZone(spot) is { } station
+                    ? string.Format(HideAndSeekStrings.InfoZoneStationFormat, station.Name)
+                    : HideAndSeekStrings.InfoZoneNoStation));
+        }
+
+        foreach (var open in session.Questions.Where(q => !q.IsAnswered))
+        {
+            if (session.MenuOf(open) is { } question)
+            {
+                rows.Add(new InfoRow("❓", HideAndSeekTexts.Question(question, open.Spec), HideAndSeekStrings.AnswerPending));
+            }
+        }
+
+        foreach (var active in session.ActiveCurses(now).Where(c => c.Curse.Effect != CurseEffect.Relocate))
+        {
+            var until = active.Until is { } end && !active.Curse.IsTask ? $"\n{HideAndSeekTexts.Countdown(end - now)}"
+                : session.RetryAt(active.Roll, now) is { } retry ? $"\n{string.Format(HideAndSeekStrings.RetryInFormat, HideAndSeekTexts.Countdown(retry - now))}"
+                : string.Empty;
+            rows.Add(new InfoRow("⚠️", active.Curse.LocalizedTitle, active.Curse.LocalizedText(session.Settings) + until));
+        }
+
+        rows.Add(new InfoRow("⏭️", string.Format(HideAndSeekStrings.InfoNextHiderFormat, session.NameOf(session.NextHiderId)), string.Empty));
+        return rows;
     }
 
-    [RelayCommand]
-    private async Task RandomStationAsync()
+    private List<PanelAction> BuildActions(HideAndSeekSession session, HideAndSeekPhase phase, DateTimeOffset now)
     {
-        if (Session is not { } session || session.Settings.Stations.Count == 0)
+        var actions = new List<PanelAction>();
+        var open = session.Questions.Count(q => !q.IsAnswered);
+        if (phase == HideAndSeekPhase.Setup)
+        {
+            if (session.IsHost)
+            {
+                actions.Add(new(HideAndSeekStrings.ActionStart, StartGameCommand, IsPrimary: true, IsEnabled: _game.Peers.Count >= 2));
+            }
+
+            actions.Add(new(HideAndSeekStrings.ActionTable, DiceCommand));
+            return actions;
+        }
+
+        if (session.CanChooseZone(now))
+        {
+            actions.Add(new(HideAndSeekStrings.ActionSetZone, SetZoneCommand, IsPrimary: session.Local.ZoneCenter is null));
+        }
+
+        if (phase == HideAndSeekPhase.Seeking && session.IsHider)
+        {
+            if (open > 0)
+            {
+                actions.Add(new(string.Format(HideAndSeekStrings.ActionAnswerFormat, open), AnswerCommand, IsPrimary: true));
+            }
+
+            actions.Add(new(HideAndSeekStrings.ActionFoundMe, ConfirmFindCommand, IsPrimary: session.PendingFindReports.Count > 0));
+        }
+
+        if (session.IsSeeker && phase == HideAndSeekPhase.Seeking)
+        {
+            actions.Add(new(HideAndSeekStrings.ActionAsk, MenuCommand, IsPrimary: true));
+            if (session.ActiveCurses(now).Any(c => c.Curse.IsTask))
+            {
+                actions.Add(new(HideAndSeekStrings.ActionTask, ShowTaskCommand));
+            }
+
+            actions.Add(new(HideAndSeekStrings.ActionFoundThem, ReportFindCommand));
+            if (session.IsHost && session.PendingFindReports.Count > 0)
+            {
+                actions.Add(new(HideAndSeekStrings.ActionForceFind, ConfirmFindCommand));
+            }
+        }
+
+        actions.Add(new(session.IsHider ? HideAndSeekStrings.ActionDice : HideAndSeekStrings.ActionTable, DiceCommand));
+        actions.Add(new(HideAndSeekStrings.ActionNotebook, NotebookCommand));
+        actions.Add(new(HideAndSeekStrings.ActionResults, ResultsCommand, IsPrimary: phase == HideAndSeekPhase.GameOver));
+        if (session.IsHost && phase != HideAndSeekPhase.GameOver)
+        {
+            actions.Add(new(HideAndSeekStrings.ActionEndGame, EndGameCommand, IsPrimary: session.DecidedWinner(now) is not null));
+        }
+
+        return actions;
+    }
+
+    // ---- Map -------------------------------------------------------------------------------------------------
+
+    private async Task UpdateMapAsync(HideAndSeekSession session, IReadOnlyList<RadarPulse> pulses)
+    {
+        HiderZone = session.IsHider && session.Local.ZoneCenter is { } center ? _game.Circle(center, session.Settings.ZoneRadiusMeters) : null;
+        if (session.CurrentRound is null || !session.IsSeeker || session.Phase(_game.Now) is HideAndSeekPhase.GameOver)
+        {
+            // The hider and the players before the start see the plain map.
+            MapStations = session.Settings.Stations;
+            StationsLeftText = null;
+            PossibleArea = null;
+            await ShadeAsync(null);
+            return;
+        }
+
+        if (await _game.ComputeAsync() is not { } result)
         {
             return;
         }
 
-        var station = session.Settings.Stations[Random.Shared.Next(session.Settings.Stations.Count)];
-        if (await _dialogs.ConfirmAsync(HideAndSeekStrings.StationTitle, string.Format(HideAndSeekStrings.StationRandomFormat, station.Name)))
+        foreach (var pulse in pulses)
         {
-            session.ChooseStation(station.Id);
+            await (PulseRadar?.Invoke(pulse) ?? Task.CompletedTask);
         }
+
+        await ShadeAsync(result);
+        MapStations = [.. result.Stations.Select(s => s.IsPossible ? s.Station : s.Station with { IsEnabled = false })];
+        PossibleArea = result.RemainingStations < result.TotalStations ? result.PossibleWgs84 : null;
+        StationsLeftText = string.Format(HideAndSeekStrings.StationsLeftFormat, result.RemainingStations, result.TotalStations);
     }
 
-    /// <summary>Hiders pick their station by tapping it on the map (only while none is chosen).</summary>
+    private async Task ShadeAsync(EliminationResult? result)
+    {
+        var before = _shownShade;
+        // Before the first answer the whole area is possible except for places far from any station: no shade.
+        var after = result is { } r && r.RemainingStations < r.TotalStations ? r.EliminatedWgs84 : null;
+        if (ReferenceEquals(before, after) || SweepShade is not { } sweep)
+        {
+            return;
+        }
+
+        _shownShade = after;
+        await sweep(after is null ? []
+            : _isVisible ? await Task.Run(() => ShadeSweep.Between(before ?? after.Factory.CreatePolygon(), after))
+            : [after]);
+    }
+
     [RelayCommand]
     private async Task StationTappedAsync(Station station)
     {
-        if (Session is not { IsHider: true } session || session.HiderStationId is not null)
+        if (Session is not { IsSeeker: true } session || session.Settings.Stations.FirstOrDefault(s => s.Id == station.Id) is not { } known)
         {
             return;
         }
 
-        if (await _dialogs.ConfirmAsync(HideAndSeekStrings.StationTitle, string.Format(HideAndSeekStrings.StationChooseFormat, station.Name)))
+        var isStruck = session.Local.StruckStations.Contains(known.Id);
+        if (await _dialogs.ConfirmAsync(known.Name, isStruck ? HideAndSeekStrings.StationRestoreQuestion : HideAndSeekStrings.StationStrikeQuestion))
         {
-            session.ChooseStation(station.Id);
+            session.ToggleStation(known.Id);
+        }
+    }
+
+    // ---- News ------------------------------------------------------------------------------------------------
+
+    private async Task PlayAsync(GameEffect effect)
+    {
+        if (!_isVisible || Effects is not { } effects)
+        {
+            return;
+        }
+
+        try
+        {
+            await effects.PlayAsync(effect);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Playing an effect failed");
+        }
+    }
+
+    /// <summary>Shows what happened since the last time, oldest first.</summary>
+    /// <returns>Radar answers to draw on the map afterwards.</returns>
+    private async Task<IReadOnlyList<RadarPulse>> AnnounceAsync(HideAndSeekSession session)
+    {
+        var now = _game.Now;
+        var isOver = session.Phase(now) == HideAndSeekPhase.GameOver;
+        if (_seen?.SessionId != session.Id)
+        {
+            _seen = new Seen { SessionId = session.Id, Round = session.CurrentRound?.Index ?? -1, Endgame = session.Local.EndgameAt is not null, End = isOver };
+            _seen.Items.UnionWith(session.Questions.Where(q => q.IsAnswered).Select(q => q.Id).Concat(session.Rolls.Select(r => r.Id)));
+            return [];
+        }
+
+        var seen = _seen;
+        if (session.CurrentRound is not { } round)
+        {
+            return [];
+        }
+
+        if (seen.Round != round.Index)
+        {
+            seen.Round = round.Index;
+            seen.Endgame = false;
+            if (!isOver)
+            {
+                await PlayAsync(RoundEffect(session, round));
+            }
+        }
+
+        var pulses = new List<RadarPulse>();
+        var news = session.Rolls.Where(r => r.Round == round.Index && !seen.Items.Contains(r.Id)).Select(r => (r.At, Show: new Func<Task>(() => ShowRollAsync(session, r)), r.Id))
+            .Concat(session.Questions.Where(q => q.IsAnswered && !seen.Items.Contains(q.Id)).Select(q => (At: q.AnsweredAt!.Value, Show: new Func<Task>(() => ShowAnswerAsync(session, q)), q.Id)))
+            .OrderBy(n => n.At)
+            .ToList();
+        seen.Items.UnionWith(news.Select(n => n.Id));
+        if (!isOver)
+        {
+            foreach (var item in news.TakeLast(3)) // after a long absence the rest is in the notebook
+            {
+                await item.Show();
+            }
+
+            pulses.AddRange(session.Questions
+                .Where(q => news.Any(n => n.Id == q.Id) && q.Spec is { Seekers: not null, RadiusMeters: not null })
+                .Select(q => new RadarPulse(q.Spec.Seekers!.Value, q.Spec.RadiusMeters!.Value)));
+        }
+
+        if (session.Local.EndgameAt is not null && !seen.Endgame)
+        {
+            seen.Endgame = true;
+            await PlayAsync(new GameEffect(new LightsOutScene(), HideAndSeekStrings.EventEndgame, HideAndSeekStrings.NoticeEndgame, HideAndSeekStrings.EndgameDetail, StaysOpen: true, Length: 3200));
+        }
+
+        if (isOver && !seen.End)
+        {
+            seen.End = true;
+            var best = session.Runs(now).FirstOrDefault(r => r.Time > TimeSpan.Zero);
+            await PlayAsync(new GameEffect(
+                new TerminusScene(),
+                best is null ? HideAndSeekStrings.PhaseGameOver : HideAndSeekStrings.EffectWinner,
+                best?.Hider.Name,
+                HideAndSeekTexts.Headline(session, now),
+                StaysOpen: true,
+                Length: 4500));
+        }
+
+        return pulses;
+    }
+
+    private GameEffect RoundEffect(HideAndSeekSession session, HidingRound round)
+    {
+        var found = round.Index > 0 && session.Rounds[round.Index - 1] is { } last
+            ? string.Format(HideAndSeekStrings.EventFoundFormat, session.NameOf(last.HiderId), HideAndSeekTexts.Duration(session.HiddenFor(last, _game.Now))) + "\n\n"
+            : string.Empty;
+        var hiding = HideAndSeekTexts.Minutes(session.Settings.HidingTime);
+        return new GameEffect(
+            new TurntableScene(),
+            string.Format(HideAndSeekStrings.EffectRoundFormat, round.Index + 1),
+            session.IsHider ? HideAndSeekStrings.EffectYouHide : string.Format(HideAndSeekStrings.PhaseHidesFormat, session.NameOf(round.HiderId)),
+            found + string.Format(session.IsHider ? HideAndSeekStrings.EffectYouHideFormat : HideAndSeekStrings.EffectTheyHideFormat, hiding),
+            StaysOpen: true,
+            Length: 2800);
+    }
+
+    private async Task ShowAnswerAsync(HideAndSeekSession session, AskedQuestion asked)
+    {
+        if (session.IsHider || session.MenuOf(asked) is not { } question || asked.Answer is not { } answer)
+        {
+            return;
+        }
+
+        var title = HideAndSeekTexts.Answer(question, answer);
+        var text = HideAndSeekTexts.Question(question, asked.Spec);
+        if (question.Input == AnswerInput.Photo && answer.Media is { } media)
+        {
+            try
+            {
+                await using var file = File.OpenRead(await _media.GetFileAsync(media));
+                using var photo = PlatformImage.FromStream(file);
+                await PlayAsync(new GameEffect(new LockerScene(photo), HideAndSeekStrings.NotifyAnswerTitle, Detail: text, StaysOpen: true, Length: 1800));
+                return;
+            }
+            catch (Exception ex) when (ex is OnlineException or IOException)
+            {
+                _logger.LogInformation(ex, "The photo is not here yet"); // it can be opened from the notebook later
+            }
+        }
+
+        await PlayAsync(new GameEffect(new FlapBoardScene(title), title, Detail: text, StaysOpen: true, Length: 1700));
+    }
+
+    private async Task ShowRollAsync(HideAndSeekSession session, CurseRoll roll)
+    {
+        var curse = session.CurseOf(roll);
+        await PlayAsync(new GameEffect(
+            new DiceScene(roll.Dice, session.Settings.Curses.Curses[^1].Sum),
+            string.Format(HideAndSeekStrings.EffectSumFormat, roll.Dice.Sum()),
+            curse.LocalizedTitle,
+            session.IsHider ? curse.LocalizedText(session.Settings) : null,
+            StaysOpen: session.IsHider,
+            Length: 2600));
+        if (session.IsSeeker)
+        {
+            await ShowCurseAsync(session, roll);
+        }
+    }
+
+    /// <summary>The disruption as a card; a task can be reported as done or failed right there.</summary>
+    private async Task ShowCurseAsync(HideAndSeekSession session, CurseRoll roll)
+    {
+        if (!_isVisible || Effects is not { } effects)
+        {
+            return;
+        }
+
+        var curse = session.CurseOf(roll);
+        var isOpenTask = curse.IsTask && roll.DoneAt is null;
+        var retry = session.RetryAt(roll, _game.Now);
+        var canFail = isOpenTask && curse.RetryMinutes > 0;
+        var decision = await effects.ShowCardAsync(new CardTicket(
+            HideAndSeekStrings.CardDisruption,
+            IsDisruption: true,
+            DoubledText: null,
+            curse.LocalizedTitle,
+            curse.LocalizedText(session.Settings),
+            CurseTerms(curse),
+            retry is { } at ? string.Format(HideAndSeekStrings.RetryInFormat, HideAndSeekTexts.Countdown(at - _game.Now)) : string.Format(HideAndSeekStrings.EffectSumFormat, roll.Dice.Sum()),
+            isOpenTask ? HideAndSeekStrings.CardDone : HideAndSeekStrings.CardUnderstood,
+            canFail ? HideAndSeekStrings.CardFailed : null,
+            canFail ? string.Format(HideAndSeekStrings.CardFailedFormat, curse.RetryMinutes) : null,
+            CanRefuse: retry is null));
+        if (isOpenTask && decision != CardDecision.Later)
+        {
+            if (decision == CardDecision.Done && session.RetryAt(roll, _game.Now) is { } wait)
+            {
+                await _dialogs.AlertAsync(curse.LocalizedTitle, string.Format(HideAndSeekStrings.RetryInFormat, HideAndSeekTexts.Countdown(wait - _game.Now)));
+                return;
+            }
+
+            await _game.ReportTaskAsync(roll, decision == CardDecision.Done);
+        }
+    }
+
+    private static string CurseTerms(CurseDefinition curse) => curse.Effect switch
+    {
+        CurseEffect.TaskBeforeQuestion => HideAndSeekStrings.TermsTask,
+        CurseEffect.Duty or CurseEffect.HonourTime => HideAndSeekStrings.TermsHonour,
+        _ => HideAndSeekStrings.TermsApp,
+    };
+
+    // ---- Commands --------------------------------------------------------------------------------------------
+
+    [RelayCommand]
+    private async Task StartGameAsync()
+    {
+        var names = string.Join(", ", _game.Peers.Select(p => p.Name));
+        if (await _dialogs.ConfirmAsync(HideAndSeekStrings.ActionStart, string.Format(HideAndSeekStrings.StartConfirmFormat, names)) && !await _game.StartGameAsync())
+        {
+            await _dialogs.AlertAsync(HideAndSeekStrings.ActionStart, HideAndSeekStrings.NoticeWaitingForPlayers);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SetZoneAsync()
+    {
+        if (Session is not { } session
+            || !await _dialogs.ConfirmAsync(HideAndSeekStrings.ActionSetZone, string.Format(HideAndSeekStrings.SetZoneConfirmFormat, HideAndSeekTexts.Distance(session.Settings.ZoneRadiusMeters))))
+        {
+            return;
+        }
+
+        var ok = await _game.SetZoneHereAsync();
+        await _dialogs.AlertAsync(HideAndSeekStrings.ActionSetZone, ok ? string.Format(HideAndSeekStrings.SetZoneDoneFormat, session.Local.ZoneStation) : HideAndSeekStrings.NoLocation);
+    }
+
+    [RelayCommand]
+    private Task MenuAsync() => _navigation.GoToAsync(HideAndSeekUiModule.MenuRoute);
+
+    [RelayCommand]
+    private Task AnswerAsync() => _navigation.GoToAsync(HideAndSeekUiModule.AnswerRoute);
+
+    [RelayCommand]
+    private Task DiceAsync() => _navigation.GoToAsync(HideAndSeekUiModule.DiceRoute);
+
+    [RelayCommand]
+    private Task NotebookAsync() => _navigation.GoToAsync(HideAndSeekUiModule.NotebookRoute);
+
+    [RelayCommand]
+    private Task ResultsAsync() => _navigation.GoToAsync(HideAndSeekUiModule.ResultsRoute);
+
+    [RelayCommand]
+    private async Task ShowTaskAsync()
+    {
+        if (Session is { } session && session.ActiveCurses(_game.Now).FirstOrDefault(c => c.Curse.IsTask) is { } task)
+        {
+            await ShowCurseAsync(session, task.Roll);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ReportFindAsync()
+    {
+        if (Session is { } session && await _dialogs.ConfirmAsync(HideAndSeekStrings.ActionFoundThem, string.Format(HideAndSeekStrings.FindConfirmFormat, session.Hider?.Name)))
+        {
+            await _game.ReportFindAsync();
+        }
+    }
+
+    [RelayCommand]
+    private async Task ConfirmFindAsync()
+    {
+        if (Session is { } session
+            && await _dialogs.ConfirmAsync(HideAndSeekStrings.FoundTitle, session.IsHider ? HideAndSeekStrings.FoundConfirm : HideAndSeekStrings.ForceFindConfirm))
+        {
+            await _game.ConfirmFindAsync();
+        }
+    }
+
+    [RelayCommand]
+    private async Task EndGameAsync()
+    {
+        if (await _dialogs.ConfirmAsync(HideAndSeekStrings.ActionEndGame, HideAndSeekStrings.EndGameConfirm))
+        {
+            await _game.EndGameAsync();
         }
     }
 }

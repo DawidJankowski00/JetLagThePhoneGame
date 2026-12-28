@@ -2,20 +2,20 @@ using TransitGames.Games.HideAndSeek.Maui.ViewModels;
 
 namespace TransitGames.Games.HideAndSeek.Maui.Pages;
 
-public partial class QuestionsPage : ContentPage
+public partial class DicePage : ContentPage
 {
-    private readonly QuestionsViewModel _viewModel;
+    private readonly DiceViewModel _viewModel;
 
-    public QuestionsPage(QuestionsViewModel viewModel)
+    public DicePage(DiceViewModel viewModel)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.OnAppearingAsync();
+        _viewModel.OnAppearing();
     }
 
     protected override void OnDisappearing()

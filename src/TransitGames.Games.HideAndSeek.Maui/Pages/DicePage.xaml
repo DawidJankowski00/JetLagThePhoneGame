@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.HideAndSeek.Maui.ViewModels"
+             xmlns:effects="clr-namespace:TransitGames.UI.Effects;assembly=TransitGames.UI"
+             xmlns:res="clr-namespace:TransitGames.Games.HideAndSeek.Resources;assembly=TransitGames.Games.HideAndSeek"
+             x:Class="TransitGames.Games.HideAndSeek.Maui.Pages.DicePage"
+             x:DataType="vm:DiceViewModel"
+             Title="{x:Static res:HideAndSeekStrings.ActionTable}"
+             Style="{StaticResource PageBackground}">
+    <Grid RowDefinitions="Auto,*">
+        <Border Style="{StaticResource Card}" Margin="16,12,16,4" IsVisible="{Binding IsHider}">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{Binding DiceText}" FontSize="18" FontAttributes="Bold" VerticalOptions="Center" />
+                    <effects:CoinCounter Grid.Column="1" Value="{Binding Coins}" />
+                </Grid>
+                <Label Text="{Binding OddsText}" Style="{StaticResource Caption}" />
+                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+                    <Button Text="−" FontSize="22" WidthRequest="54" Padding="0" Style="{StaticResource BigSecondaryButton}" Command="{Binding FewerCommand}" SemanticProperties.Description="{x:Static res:HideAndSeekStrings.DiceFewer}" />
+                    <Button Grid.Column="1" Text="+" FontSize="22" WidthRequest="54" Padding="0" Style="{StaticResource BigSecondaryButton}" Command="{Binding MoreCommand}" SemanticProperties.Description="{x:Static res:HideAndSeekStrings.DiceMore}" />
+                    <Button Grid.Column="2" Text="{x:Static res:HideAndSeekStrings.DiceRoll}" Style="{StaticResource BigButton}" Command="{Binding RollCommand}" IsEnabled="{Binding CanRoll}" />
+                </Grid>
+                <Label Text="{Binding BlockText}" IsVisible="{Binding HasBlock}" TextColor="{StaticResource Warning}" />
+            </VerticalStackLayout>
+        </Border>
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Curses}" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:CurseRow">
+                    <Grid ColumnDefinitions="48,*" ColumnSpacing="10" Padding="16,8">
+                        <Label Text="{Binding Sum}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Warning}" />
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="{Binding Title}" FontAttributes="Bold" />
+                            <Label Text="{Binding Text}" Style="{StaticResource Caption}" FontSize="13" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

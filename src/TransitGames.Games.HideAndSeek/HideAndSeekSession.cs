@@ -419,6 +419,7 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
         }
 
         Mutate(s => s.Local.EndgameAt = now);
+        Raise(GameEvent.Create(Id, now, HideAndSeekEvents.EndgameStarted, HideAndSeekStrings.EventEndgame, actorRoleId: HideAndSeekRoles.Hider));
         return true;
     }
 
@@ -617,5 +618,8 @@ public static class HideAndSeekEvents
     public const string CurseRolled = "hs.curse";
     public const string TaskReported = "hs.task";
     public const string FindReported = "hs.find.reported";
+
+    /// <summary>Only on the hider's phone: the seekers do not know that they are in the zone.</summary>
+    public const string EndgameStarted = "hs.endgame";
     public const string GameEnded = "hs.game.ended";
 }

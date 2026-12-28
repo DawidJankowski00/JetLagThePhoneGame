@@ -10,13 +10,9 @@ using TransitGames.Games.Tag.Destinations;
 using TransitGames.Games.Tag.PowerUps;
 using TransitGames.Games.Tag.Resources;
 using TransitGames.UI.Services;
+using TransitGames.UI.ViewModels;
 
 namespace TransitGames.Games.Tag.Maui.ViewModels;
-
-public sealed record SettingsChoice<T>(T Value, string Label)
-{
-    public override string ToString() => Label;
-}
 
 /// <summary>
 /// Edits <see cref="TagSettings"/> in place (new-game wizard): the kind of game (sets everything), times, night break,

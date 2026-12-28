@@ -2,11 +2,11 @@ using TransitGames.Games.HideAndSeek.Maui.ViewModels;
 
 namespace TransitGames.Games.HideAndSeek.Maui.Pages;
 
-public partial class CardsPage : ContentPage
+public partial class QuestionMenuPage : ContentPage
 {
-    private readonly CardsViewModel _viewModel;
+    private readonly QuestionMenuViewModel _viewModel;
 
-    public CardsPage(CardsViewModel viewModel)
+    public QuestionMenuPage(QuestionMenuViewModel viewModel)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
@@ -15,15 +14,6 @@ using TransitGames.UI.Services;
 using TransitGames.UI.ViewModels;
 
 namespace TransitGames.Games.Tag.Maui.ViewModels;
-
-/// <summary>A line of the info panel (coins, ride, challenge, curse, player...).</summary>
-public sealed record InfoRow(string Icon, string Title, string Detail);
-
-/// <summary>A button of the action panel; the set depends on the role and the phase.</summary>
-public sealed record TagAction(string Text, ICommand Command, bool IsPrimary = false, bool IsEnabled = true)
-{
-    public bool IsSecondary => !IsPrimary;
-}
 
 /// <summary>A line of the map legend: whose destination and win zone has this colour.</summary>
 public sealed record LegendRow(string ColorKey, string Text, bool IsRunner);
@@ -119,7 +109,7 @@ public sealed partial class TagGameViewModel : ObservableObject
     public partial IReadOnlyList<InfoRow> Info { get; set; } = [];
 
     [ObservableProperty]
-    public partial IReadOnlyList<TagAction> Actions { get; set; } = [];
+    public partial IReadOnlyList<PanelAction> Actions { get; set; } = [];
 
     [ObservableProperty]
     public partial IReadOnlyList<MapMarker> Markers { get; set; } = [];
@@ -462,9 +452,9 @@ public sealed partial class TagGameViewModel : ObservableObject
         session.PendingDestinations.Count,
         _game.Peers.Count);
 
-    private List<TagAction> BuildActions(TagSession session, TagPhase phase, DateTimeOffset now)
+    private List<PanelAction> BuildActions(TagSession session, TagPhase phase, DateTimeOffset now)
     {
-        var actions = new List<TagAction>();
+        var actions = new List<PanelAction>();
         switch (phase)
         {
             case TagPhase.Setup:

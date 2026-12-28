@@ -61,13 +61,16 @@ Każda drużyna może mieć kilka telefonów (każdy dołącza kodem z tą samą
 - Wyjątek w Tagu: gdy uciekinier kupi „Lornetkę”, telefon każdego goniącego raz wysyła swoją pozycję zwykłą wiadomością
   gry (`tag.chaser.sighting`), widoczną dla uczestników tej gry.
 
-## Protokół (wersja 4)
+## Protokół (wersja 5)
 
 REST:
 - `GET /api/info` → `ServerInfo` (nazwa, wersja, wersja protokołu)
 - `POST /api/lobbies` (`CreateLobbyRequest`) → `LobbyTicket`
 - `GET /api/lobbies/{code}` → `LobbyInfo`
 - `POST /api/lobbies/{code}/join` (`JoinLobbyRequest`) → `JoinLobbyResult` (bilet + ustawienia gry)
+- `POST /api/media` (treść pliku, `Content-Type`, `Authorization: Bearer <token>`) → `MediaRef`; `GET /api/media/{id}` → plik.
+  Tylko urządzenia tej samej gry; JPEG, MP4 lub WAV do 2 MB, najwyżej 500 plików na grę. Zdjęcie z metadanymi (EXIF, GPS)
+  jest odrzucane. Pliki leżą w bazie serwera i znikają razem z grą.
 
 SignalR `/hubs/game` (token w `access_token` lub nagłówku `Authorization: Bearer`):
 - `Publish(SyncMessage)` → numer sekwencyjny; idempotentne (ponowienie tej samej wiadomości nie dubluje jej)
@@ -80,7 +83,7 @@ SignalR `/hubs/game` (token w `access_token` lub nagłówku `Authorization: Bear
   aplikacji trzeba przebudować kontener (`docker compose up -d --build`) — aplikacja i serwer muszą mieć tę samą
   wersję protokołu. Widoczność wiadomości liczy się wg roli urządzenia w wersji z chwili wysłania.
 
-Wersja 4 nie zmienia wywołań serwera, tylko wiadomości i ustawienia Taga; numer wzrósł, żeby telefony ze starymi i nowymi
-zasadami nie spotkały się w jednej grze.
+Wersja 5 dodaje pliki i nowe zasady Chowanego. Numer rośnie także przy zmianie samych wiadomości gry (jak w wersji 4), żeby
+telefony ze starymi i nowymi zasadami nie spotkały się w jednej grze.
 
 Kontrakty: `src/TransitGames.Core/Sync/OnlineContracts.cs`.

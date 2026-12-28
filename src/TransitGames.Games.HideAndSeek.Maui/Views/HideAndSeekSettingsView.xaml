@@ -6,36 +6,63 @@
              x:Class="TransitGames.Games.HideAndSeek.Maui.Views.HideAndSeekSettingsView"
              x:DataType="vm:HideAndSeekSettingsViewModel">
     <VerticalStackLayout Spacing="12">
+        <Label Text="{x:Static res:HideAndSeekStrings.SettingsOnlineOnly}" Style="{StaticResource Caption}" />
+        <Label Text="{x:Static res:HideAndSeekStrings.SettingsPrivacy}" Style="{StaticResource Caption}" />
+
         <Border Style="{StaticResource Card}">
             <VerticalStackLayout Spacing="4">
-                <Label Text="{x:Static res:HideAndSeekStrings.SettingsSize}" FontAttributes="Bold" />
-                <Picker ItemsSource="{Binding Sizes}" SelectedItem="{Binding SelectedSize}" />
-                <Label Text="{x:Static res:HideAndSeekStrings.SettingsHidingTime}" FontAttributes="Bold" Margin="0,8,0,0" />
-                <Picker ItemsSource="{Binding HidingTimes}" SelectedItem="{Binding SelectedHidingTime}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsPreset}" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsPresetHint}" Style="{StaticResource Caption}" FontSize="12" />
             </VerticalStackLayout>
         </Border>
+
         <Border Style="{StaticResource Card}">
             <VerticalStackLayout Spacing="4">
-                <Label Text="{x:Static res:HideAndSeekStrings.SettingsQuestions}" FontAttributes="Bold" />
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding QuestionTypes}" Spacing="2">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="vm:QuestionTypeToggle">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <VerticalStackLayout VerticalOptions="Center">
-                                    <Label Text="{Binding Name}" />
-                                    <Label Text="{Binding Details}" Style="{StaticResource Caption}" FontSize="12" />
-                                </VerticalStackLayout>
-                                <Switch Grid.Column="1" IsToggled="{Binding IsEnabled}" VerticalOptions="Center" />
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsGameDuration}" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding GameDurations}" SelectedItem="{Binding SelectedGameDuration}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsHidingTime}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding HidingTimes}" SelectedItem="{Binding SelectedHidingTime}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsZoneRadius}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding ZoneRadii}" SelectedItem="{Binding SelectedZoneRadius}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsZoneHint}" Style="{StaticResource Caption}" FontSize="12" />
                 <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                    <VerticalStackLayout VerticalOptions="Center">
-                        <Label Text="{x:Static res:HideAndSeekStrings.SettingsCards}" />
-                        <Label Text="{x:Static res:HideAndSeekStrings.SettingsCardsHint}" Style="{StaticResource Caption}" FontSize="12" />
-                    </VerticalStackLayout>
-                    <Switch Grid.Column="1" IsToggled="{Binding CardsEnabled}" VerticalOptions="Center" />
+                    <Label Text="{x:Static res:HideAndSeekStrings.NotifyNightStartTitle}" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding NightBreakEnabled}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" IsVisible="{Binding NightBreakEnabled}">
+                    <Label Text="{x:Static res:HideAndSeekStrings.SettingsNightStart}" />
+                    <TimePicker Grid.Row="1" Time="{Binding NightBreakStart}" Format="HH:mm" />
+                    <Label Grid.Column="1" Text="{x:Static res:HideAndSeekStrings.SettingsNightEnd}" />
+                    <TimePicker Grid.Row="1" Grid.Column="1" Time="{Binding NightBreakEnd}" Format="HH:mm" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsCooldown}" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Cooldowns}" SelectedItem="{Binding SelectedCooldown}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsAnswerTime}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding AnswerTimes}" SelectedItem="{Binding SelectedAnswerTime}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsPhotoTime}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding PhotoTimes}" SelectedItem="{Binding SelectedPhotoTime}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsDiePrice}" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding DiePrices}" SelectedItem="{Binding SelectedDiePrice}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsCursePercent}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding CursePercents}" SelectedItem="{Binding SelectedCursePercent}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsRelocationTime}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding RelocationTimes}" SelectedItem="{Binding SelectedRelocationTime}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsCurses}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Label Text="{Binding CursesText}" Style="{StaticResource Caption}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="{x:Static res:HideAndSeekStrings.SettingsCursesLoad}" Style="{StaticResource ToolButton}" Command="{Binding LoadCursesCommand}" />
+                    <Button Grid.Column="1" Text="{x:Static res:HideAndSeekStrings.SettingsCursesReset}" Style="{StaticResource ToolButton}" Command="{Binding ResetCursesCommand}" />
                 </Grid>
             </VerticalStackLayout>
         </Border>
