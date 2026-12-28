@@ -1,7 +1,7 @@
-namespace TransitGames.Games.Tag.Maui.Effects;
+namespace TransitGames.UI.Effects;
 
 /// <summary>Colours of the effects: a transit signage look of our own, the same in both themes.</summary>
-internal static class EffectColors
+public static class EffectColors
 {
     public static readonly Color Backdrop = Color.FromArgb("#F0123B3A");
     public static readonly Color Paper = Color.FromArgb("#FFFDF6E3");
@@ -14,7 +14,7 @@ internal static class EffectColors
 }
 
 /// <summary>A drawing that plays from 0 to 1 behind the text of an effect.</summary>
-internal abstract class Scene : IDrawable
+public abstract class Scene : IDrawable
 {
     public float Progress { get; set; }
 
@@ -27,7 +27,7 @@ internal abstract class Scene : IDrawable
 }
 
 /// <summary>A card is done or taken: a conductor's punch closes on the ticket, leaves a hole and the chad falls out.</summary>
-internal sealed class PunchScene(Color accent) : Scene
+public sealed class PunchScene(Color accent) : Scene
 {
     public override void Draw(ICanvas canvas, RectF area)
     {
@@ -68,7 +68,7 @@ internal sealed class PunchScene(Color accent) : Scene
 }
 
 /// <summary>A veto: the arm of a level crossing comes down and its lights blink.</summary>
-internal sealed class BarrierScene : Scene
+public sealed class BarrierScene : Scene
 {
     public override void Draw(ICanvas canvas, RectF area)
     {
@@ -103,7 +103,7 @@ internal sealed class BarrierScene : Scene
 }
 
 /// <summary>A catch on a line map: the chasers' lines reach the runner's and meet at an interchange.</summary>
-internal sealed class InterchangeScene(int chasers) : Scene
+public sealed class InterchangeScene(int chasers) : Scene
 {
     private static readonly Color[] LineColors =
         [EffectColors.Coral, Color.FromArgb("#FFFFC857"), Color.FromArgb("#FF9AA5F5"), Color.FromArgb("#FFE58BC4")];
@@ -169,7 +169,7 @@ internal sealed class InterchangeScene(int chasers) : Scene
 }
 
 /// <summary>The night break: the moon rises over a parked tram whose windows go dark one by one.</summary>
-internal sealed class NightScene : Scene
+public sealed class NightScene : Scene
 {
     public override void Draw(ICanvas canvas, RectF area)
     {
@@ -209,7 +209,7 @@ internal sealed class NightScene : Scene
 }
 
 /// <summary>The end: a line runs through its stops to the terminus while small tickets rain down.</summary>
-internal sealed class TerminusScene : Scene
+public sealed class TerminusScene : Scene
 {
     private static readonly Color[] Paper = [EffectColors.Mint, EffectColors.Coral, EffectColors.Paper, Color.FromArgb("#FFFFC857")];
 
@@ -252,7 +252,7 @@ internal sealed class TerminusScene : Scene
 }
 
 /// <summary>A paper ticket: coloured head, a torn-off stub line with notches; disruptions carry warning stripes.</summary>
-internal sealed class TicketShape(Color accent, bool striped, bool doubled) : IDrawable
+public sealed class TicketShape(Color accent, bool striped, bool doubled) : IDrawable
 {
     public const float HeadHeight = 54;
     public const float StubHeight = 92;

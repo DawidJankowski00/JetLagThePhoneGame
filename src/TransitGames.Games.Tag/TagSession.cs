@@ -79,19 +79,8 @@ public sealed class TagSession : GameSessionBase<TagSettings, TagState>
     public GeoPoint? StartPoint => State.StartPoint;
 
     /// <summary>The time limit; one that falls into a night break is moved to the evening it started.</summary>
-    public DateTimeOffset? GameEndsAt
-    {
-        get
-        {
-            if (State.StartedAt is not { } start)
-            {
-                return null;
-            }
-
-            var end = start + Settings.GameDuration;
-            return Settings.Clock.At(end.AddTicks(-1)) is { } night && night.Start > start ? night.Start : end;
-        }
-    }
+    public DateTimeOffset? GameEndsAt =>
+        State.StartedAt is { } start ? Settings.Clock.EndOfGame(start, Settings.GameDuration) : null;
 
     public IReadOnlyList<TagPlayer> Players => State.Players;
 

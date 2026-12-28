@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace TransitGames.Games.Tag.Maui.Effects;
+namespace TransitGames.UI.Effects;
 
 /// <summary>A balance that counts to its new value, with the difference floating up beside it.</summary>
 public sealed class CoinCounter : ContentView

@@ -33,7 +33,6 @@
   <data name="ArrivedYes" xml:space="preserve"><value>Yes, I'm here!</value></data>
   <data name="ButtonFinish" xml:space="preserve"><value>End game</value></data>
   <data name="ButtonLeave" xml:space="preserve"><value>Leave</value></data>
-  <data name="CardButtonDecideLater" xml:space="preserve"><value>Later</value></data>
   <data name="CardButtonDone" xml:space="preserve"><value>Done</value></data>
   <data name="CardButtonTake" xml:space="preserve"><value>Take it</value></data>
   <data name="CardButtonVeto" xml:space="preserve"><value>Veto</value></data>
@@ -73,7 +72,6 @@
   <data name="EffectNightFormat" xml:space="preserve"><value>Night break until {0}</value></data>
   <data name="EffectNightTitle" xml:space="preserve"><value>GOOD NIGHT</value></data>
   <data name="EffectStartTitle" xml:space="preserve"><value>HERE WE GO!</value></data>
-  <data name="EffectTapToClose" xml:space="preserve"><value>Tap to close</value></data>
   <data name="EffectTurnChaserFormat" xml:space="preserve"><value>The chase starts in {0}</value></data>
   <data name="EffectTurnRunnerFormat" xml:space="preserve"><value>Your turn! You have {0} and a {1} head start.</value></data>
   <data name="EffectVetoFormat" xml:space="preserve"><value>On foot for {0}</value></data>

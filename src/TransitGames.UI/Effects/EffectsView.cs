@@ -1,26 +1,39 @@
-using TransitGames.Games.Tag.Resources;
+using TransitGames.UI.Resources;
 
-namespace TransitGames.Games.Tag.Maui.Effects;
+namespace TransitGames.UI.Effects;
 
 /// <summary>A full-screen moment of the game: a scene with a few words.</summary>
 /// <param name="StaysOpen">Waits for a tap; otherwise it closes by itself shortly after the animation.</param>
-internal sealed record GameEffect(Scene Scene, string Title, string? Subtitle = null, string? Detail = null, bool StaysOpen = false, uint Length = 1400);
+public sealed record GameEffect(Scene Scene, string Title, string? Subtitle = null, string? Detail = null, bool StaysOpen = false, uint Length = 1400);
 
-/// <summary>A drawn card as shown to the runner.</summary>
-internal sealed record CardTicket(string Kind, bool IsDisruption, bool IsDoubled, string Title, string Description, string Reward, string Terms, string DoneText, string VetoHint, bool CanVeto);
+/// <summary>A card shown as a ticket, with the choice to accept or to refuse it.</summary>
+/// <param name="DoubledText">Shown beside the kind when the card counts twice; null when it does not.</param>
+/// <param name="RefuseText">Null: the card cannot be refused, there is only one button.</param>
+public sealed record CardTicket(
+    string Kind,
+    bool IsDisruption,
+    string? DoubledText,
+    string Title,
+    string Description,
+    string Reward,
+    string Terms,
+    string DoneText,
+    string? RefuseText = null,
+    string? RefuseHint = null,
+    bool CanRefuse = true);
 
-internal enum CardDecision
+public enum CardDecision
 {
     Later,
     Done,
-    Veto,
+    Refused,
 }
 
 /// <summary>
 /// The layer above the game screen for animations. Effects queue up, so a catch and the news after it never overlap;
 /// a tap always closes the current one. Invisible and transparent for touches while idle.
 /// </summary>
-internal sealed class EffectsView : Grid
+public sealed class EffectsView : Grid
 {
     private const string AnimationName = "scene";
 
@@ -66,7 +79,7 @@ internal sealed class EffectsView : Grid
         Children.Add(texts);
         if (effect.StaysOpen)
         {
-            var hint = Text(TagStrings.EffectTapToClose, 13);
+            var hint = Text(UiStrings.EffectTapToClose, 13);
             hint.VerticalOptions = LayoutOptions.End;
             hint.Margin = new Thickness(0, 0, 0, 36);
             hint.InputTransparent = true;
@@ -95,7 +108,7 @@ internal sealed class EffectsView : Grid
         await ShowAsync(async () =>
         {
             var accent = card.IsDisruption ? EffectColors.Disruption : EffectColors.Challenge;
-            var head = Text(card.IsDoubled ? $"{card.Kind} · {TagStrings.CardDoubled} ×2" : card.Kind, 17, FontAttributes.Bold);
+            var head = Text(card.DoubledText is { } doubled ? $"{card.Kind} · {doubled}" : card.Kind, 17, FontAttributes.Bold);
             head.HeightRequest = TicketShape.HeadHeight;
             head.VerticalTextAlignment = TextAlignment.Center;
 
@@ -122,7 +135,7 @@ internal sealed class EffectsView : Grid
                 Padding = 8,
                 RowDefinitions = [new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto)],
             };
-            var shape = new GraphicsView { Drawable = new TicketShape(accent, card.IsDisruption, card.IsDoubled), Margin = -8 };
+            var shape = new GraphicsView { Drawable = new TicketShape(accent, card.IsDisruption, card.DoubledText is not null), Margin = -8 };
             ticket.Add(shape);
             ticket.SetRowSpan(shape, 3);
             ticket.Add(head);
@@ -131,12 +144,26 @@ internal sealed class EffectsView : Grid
             ticket.GestureRecognizers.Add(new TapGestureRecognizer()); // a tap on the ticket does not close it
 
             var buttons = new Grid { ColumnSpacing = 10, RowSpacing = 6, WidthRequest = ticket.WidthRequest, Opacity = 0, ColumnDefinitions = [new(), new()] };
-            buttons.Add(Choice(TagStrings.CardButtonVeto, CardDecision.Veto, EffectColors.Coral, card.CanVeto));
-            buttons.Add(Choice(card.DoneText, CardDecision.Done, EffectColors.Mint, true), 1);
-            var hint = Text(card.VetoHint, 13);
-            buttons.Add(hint, 0, 1);
-            buttons.SetColumnSpan(hint, 2);
-            var later = Choice(TagStrings.CardButtonDecideLater, CardDecision.Later, Colors.Transparent, true);
+            var done = Choice(card.DoneText, CardDecision.Done, EffectColors.Mint, true);
+            if (card.RefuseText is { } refuse)
+            {
+                buttons.Add(Choice(refuse, CardDecision.Refused, EffectColors.Coral, card.CanRefuse));
+                buttons.Add(done, 1);
+            }
+            else
+            {
+                buttons.Add(done);
+                buttons.SetColumnSpan(done, 2);
+            }
+
+            if (card.RefuseHint is { } explanation)
+            {
+                var hint = Text(explanation, 13);
+                buttons.Add(hint, 0, 1);
+                buttons.SetColumnSpan(hint, 2);
+            }
+
+            var later = Choice(UiStrings.EffectLater, CardDecision.Later, Colors.Transparent, true);
             later.TextColor = Colors.White;
             buttons.Add(later, 0, 2);
             buttons.SetColumnSpan(later, 2);

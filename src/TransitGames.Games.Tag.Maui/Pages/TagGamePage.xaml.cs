@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using Mapsui.Layers;
-using TransitGames.Games.Tag.Maui.Effects;
 using TransitGames.Games.Tag.Maui.ViewModels;
+using TransitGames.UI.Effects;
 using TransitGames.UI.Maps;
 
 namespace TransitGames.Games.Tag.Maui.Pages;

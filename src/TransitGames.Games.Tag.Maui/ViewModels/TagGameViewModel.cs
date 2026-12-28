@@ -6,10 +6,10 @@ using Microsoft.Extensions.Logging;
 using TransitGames.Core.Geography;
 using TransitGames.Games.Tag.Cards;
 using TransitGames.Games.Tag.Destinations;
-using TransitGames.Games.Tag.Maui.Effects;
 using TransitGames.Games.Tag.Maui.Services;
 using TransitGames.Games.Tag.PowerUps;
 using TransitGames.Games.Tag.Resources;
+using TransitGames.UI.Effects;
 using TransitGames.UI.Maps;
 using TransitGames.UI.Services;
 using TransitGames.UI.ViewModels;
@@ -74,7 +74,7 @@ public sealed partial class TagGameViewModel : ObservableObject
     public TagSession? Session => _game.Session;
 
     /// <summary>The animation layer of the page.</summary>
-    internal EffectsView? Effects { get; set; }
+    public EffectsView? Effects { get; set; }
 
     /// <summary>The local player's coins (null before the start).</summary>
     [ObservableProperty]
@@ -815,7 +815,7 @@ public sealed partial class TagGameViewModel : ObservableObject
         var decision = await effects.ShowCardAsync(new CardTicket(
             TagTexts.CardType(card.Type),
             isCurse,
-            drawn.Doubled,
+            drawn.Doubled ? $"{TagStrings.CardDoubled} ×2" : null,
             card.LocalizedTitle,
             card.LocalizedDescription,
             card.MaxCount is { } most
@@ -823,6 +823,7 @@ public sealed partial class TagGameViewModel : ObservableObject
                 : string.Format(TagStrings.CardRewardFormat, session.RewardOf(drawn)),
             terms,
             isCurse ? TagStrings.CardButtonTake : TagStrings.CardButtonDone,
+            TagStrings.CardButtonVeto,
             canVeto ? string.Format(TagStrings.CardVetoCostFormat, vetoLength) : TagStrings.CardVetoRiding,
             canVeto));
 
@@ -856,7 +857,7 @@ public sealed partial class TagGameViewModel : ObservableObject
 
                 break;
 
-            case CardDecision.Veto:
+            case CardDecision.Refused:
                 await _game.ResolveCardAsync(drawn, completed: false);
                 if (drawn.Status == DrawnCardStatus.Vetoed)
                 {

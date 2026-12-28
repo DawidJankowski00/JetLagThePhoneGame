@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace TransitGames.Games.Tag.Maui.Effects;
+namespace TransitGames.UI.Effects;
 
 /// <summary>The app colour with the given resource key (the legend uses the same keys as the map).</summary>
 public sealed class ResourceColorConverter : IValueConverter

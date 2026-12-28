@@ -33,7 +33,6 @@
   <data name="ArrivedYes" xml:space="preserve"><value>Tak, jestem!</value></data>
   <data name="ButtonFinish" xml:space="preserve"><value>Zakończ grę</value></data>
   <data name="ButtonLeave" xml:space="preserve"><value>Wyjdź</value></data>
-  <data name="CardButtonDecideLater" xml:space="preserve"><value>Później</value></data>
   <data name="CardButtonDone" xml:space="preserve"><value>Wykonane</value></data>
   <data name="CardButtonTake" xml:space="preserve"><value>Przyjmuję</value></data>
   <data name="CardButtonVeto" xml:space="preserve"><value>Weto</value></data>
@@ -73,7 +72,6 @@
   <data name="EffectNightFormat" xml:space="preserve"><value>Przerwa nocna do {0}</value></data>
   <data name="EffectNightTitle" xml:space="preserve"><value>DOBRANOC</value></data>
   <data name="EffectStartTitle" xml:space="preserve"><value>RUSZAMY!</value></data>
-  <data name="EffectTapToClose" xml:space="preserve"><value>Dotknij, aby zamknąć</value></data>
   <data name="EffectTurnChaserFormat" xml:space="preserve"><value>Pościg rusza za {0}</value></data>
   <data name="EffectTurnRunnerFormat" xml:space="preserve"><value>Teraz ty! Masz {0} i {1} przewagi.</value></data>
   <data name="EffectVetoFormat" xml:space="preserve"><value>{0} tylko pieszo</value></data>

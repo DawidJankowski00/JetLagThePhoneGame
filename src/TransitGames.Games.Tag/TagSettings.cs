@@ -1,10 +1,10 @@
 using System.Text.Json.Serialization;
 using TransitGames.Core.Games;
+using TransitGames.Core.Timing;
 using TransitGames.Games.Tag.Cards;
 using TransitGames.Games.Tag.Coins;
 using TransitGames.Games.Tag.Destinations;
 using TransitGames.Games.Tag.PowerUps;
-using TransitGames.Games.Tag.Timing;
 
 namespace TransitGames.Games.Tag;
 
@@ -94,7 +94,7 @@ public sealed class TagSettings : GameSettings
 
     /// <summary>Counts playing time (skips the nights). Do not change the settings after the first use.</summary>
     [JsonIgnore]
-    public NightBreak Clock => _clock ??= new NightBreak(NightBreakEnabled, NightBreakStart, NightBreakEnd, FindTimeZone(TimeZoneId));
+    public NightBreak Clock => _clock ??= new NightBreak(NightBreakEnabled, NightBreakStart, NightBreakEnd, NightBreak.FindTimeZone(TimeZoneId));
 
     public CardDeck LoadCards() => CardsJson is null ? CardDeck.BuiltIn : CardDeck.Parse(CardsJson);
 
@@ -134,7 +134,4 @@ public sealed class TagSettings : GameSettings
         [PowerUpKind.Stealth] = 1500,
         [PowerUpKind.FreezeChasers] = 2000,
     };
-
-    private static TimeZoneInfo FindTimeZone(string id) =>
-        TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone) ? zone : TimeZoneInfo.Local;
 }

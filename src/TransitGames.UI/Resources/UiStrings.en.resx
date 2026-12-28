@@ -28,6 +28,8 @@
   <data name="ChooseRole" xml:space="preserve"><value>Your role</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Downloading" xml:space="preserve"><value>Downloading…</value></data>
+  <data name="EffectLater" xml:space="preserve"><value>Later</value></data>
+  <data name="EffectTapToClose" xml:space="preserve"><value>Tap to close</value></data>
   <data name="ElapsedLabel" xml:space="preserve"><value>Game time</value></data>
   <data name="Error" xml:space="preserve"><value>Error</value></data>
   <data name="FinishGame" xml:space="preserve"><value>Finish game</value></data>

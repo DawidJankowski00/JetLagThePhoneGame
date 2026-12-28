@@ -1,11 +1,11 @@
-namespace TransitGames.Games.Tag.Timing;
+namespace TransitGames.Core.Timing;
 
 /// <summary>One night: from the evening the game pauses until it goes on in the morning.</summary>
 public readonly record struct BreakPeriod(DateTimeOffset Start, DateTimeOffset End);
 
 /// <summary>
-/// The daily pause of long games and the clock that skips it: head starts, vetoes, power-ups, disruptions and
-/// challenge limits all count playing time only. The hours are local to the time zone of the host, carried in the
+/// The daily pause of long games and the clock that skips it: head starts, cooldowns, penalties and time limits all
+/// count playing time only. The hours are local to the time zone of the host, carried in the
 /// settings, so every device pauses at the same moment.
 /// </summary>
 public sealed class NightBreak
@@ -63,6 +63,38 @@ public sealed class NightBreak
 
         return cursor + duration;
     }
+
+    /// <summary>Playing time between two moments (zero when <paramref name="to"/> is not later).</summary>
+    public TimeSpan Between(DateTimeOffset from, DateTimeOffset to)
+    {
+        var total = TimeSpan.Zero;
+        var cursor = At(from) is { } now ? now.End : from;
+        while (cursor < to)
+        {
+            var next = Next(cursor);
+            if (next is not { } night || night.Start >= to)
+            {
+                return total + (to - cursor);
+            }
+
+            total += night.Start - cursor;
+            cursor = night.End;
+        }
+
+        return total;
+    }
+
+    /// <summary>
+    /// A time limit that falls into a night is moved to the evening before it — unless the game started that night.
+    /// </summary>
+    public DateTimeOffset EndOfGame(DateTimeOffset start, TimeSpan duration)
+    {
+        var end = start + duration;
+        return At(end.AddTicks(-1)) is { } night && night.Start > start ? night.Start : end;
+    }
+
+    public static TimeZoneInfo FindTimeZone(string id) =>
+        TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone) ? zone : TimeZoneInfo.Local;
 
     private IEnumerable<BreakPeriod> Around(DateTimeOffset at)
     {

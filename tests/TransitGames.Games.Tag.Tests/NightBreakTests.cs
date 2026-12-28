@@ -1,6 +1,6 @@
 using TransitGames.Games.Tag.Coins;
 using TransitGames.Games.Tag.PowerUps;
-using TransitGames.Games.Tag.Timing;
+using TransitGames.Core.Timing;
 
 namespace TransitGames.Games.Tag.Tests;
 
@@ -25,6 +25,16 @@ public class NightBreakTests
         Assert.Equal(Start.AddHours(19), Night.Add(Start.AddHours(7), TimeSpan.FromHours(2)));
         Assert.Equal(Start.AddHours(18.5), Night.Add(Start.AddHours(10), TimeSpan.FromMinutes(30))); // from the middle of the night
         Assert.Equal(Start.AddHours(24 + 19), Night.Add(Start.AddHours(7), TimeSpan.FromHours(1 + 14 + 1))); // two nights
+    }
+
+    [Fact]
+    public void Playing_time_between_two_moments_leaves_out_the_nights()
+    {
+        Assert.Equal(TimeSpan.FromHours(8 + 2), Night.Between(Start, Start.AddHours(20)));
+        Assert.Equal(TimeSpan.FromHours(1), Night.Between(Start.AddHours(12), Start.AddHours(19))); // from the middle of a night
+        Assert.Equal(TimeSpan.Zero, Night.Between(Start.AddHours(9), Start.AddHours(17)));
+        Assert.Equal(TimeSpan.Zero, Night.Between(Start.AddHours(2), Start));
+        Assert.Equal(Start.AddHours(43), Night.Add(Start, Night.Between(Start, Start.AddHours(43))));
     }
 
     [Fact]
