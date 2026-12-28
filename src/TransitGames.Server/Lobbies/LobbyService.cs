@@ -285,6 +285,7 @@ public sealed class LobbyService
             {
                 await db.ExecuteAsync("DELETE FROM messages WHERE SessionId = ?", lobby.SessionId);
                 await db.ExecuteAsync("DELETE FROM device_roles WHERE SessionId = ?", lobby.SessionId);
+                await db.ExecuteAsync("DELETE FROM media WHERE SessionId = ?", lobby.SessionId);
                 await db.ExecuteAsync("DELETE FROM devices WHERE SessionId = ?", lobby.SessionId);
                 await db.DeleteAsync(lobby);
             }

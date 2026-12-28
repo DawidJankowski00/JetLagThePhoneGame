@@ -7,6 +7,7 @@ using TransitGames.Server;
 using TransitGames.Server.Auth;
 using TransitGames.Server.Hubs;
 using TransitGames.Server.Lobbies;
+using TransitGames.Server.Media;
 using TransitGames.Server.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,7 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton<ServerStore>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<LobbyService>();
+builder.Services.AddSingleton<MediaService>();
 builder.Services.AddSingleton<PresenceTracker>();
 builder.Services.AddSingleton<SessionGate>();
 builder.Services.AddHostedService<RetentionService>();
@@ -46,17 +48,7 @@ app.MapHealthChecks("/health");
 var version = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0";
 app.MapGet("/api/info", () => new ServerInfo("Transit Games", version.Split('+')[0], OnlineProtocol.Version));
 
-var lobbies = app.MapGroup("/api/lobbies").AddEndpointFilter(async (context, next) =>
-{
-    try
-    {
-        return await next(context);
-    }
-    catch (LobbyException ex)
-    {
-        return Results.Json(ex.ToError(), statusCode: ex.StatusCode);
-    }
-});
+var lobbies = app.MapGroup("/api/lobbies").AddEndpointFilter(ReportErrors);
 
 lobbies.MapPost("/", async (CreateLobbyRequest request, LobbyService service) =>
     Results.Ok(await service.CreateAsync(request)));
@@ -67,9 +59,41 @@ lobbies.MapGet("/{code}", async (string code, LobbyService service, PresenceTrac
 lobbies.MapPost("/{code}/join", async (string code, JoinLobbyRequest request, LobbyService service) =>
     Results.Ok(await service.JoinAsync(code, request)));
 
+var media = app.MapGroup(OnlineMedia.Path)
+    .RequireAuthorization(p => p.AddAuthenticationSchemes(DeviceTokenAuthenticationHandler.SchemeName).RequireAuthenticatedUser())
+    .AddEndpointFilter(ReportErrors);
+
+media.MapPost("/", async (HttpContext context, MediaService service) =>
+    Results.Ok(await service.SaveAsync(
+        DeviceTokenAuthenticationHandler.GetDevice(context.User), context.Request.ContentType, context.Request.Body, context.RequestAborted)));
+
+media.MapGet("/{id:guid}", async (Guid id, HttpContext context, MediaService service) =>
+{
+    if (await service.FindAsync(DeviceTokenAuthenticationHandler.GetDevice(context.User), id) is not { } file)
+    {
+        return Results.NotFound();
+    }
+
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    context.Response.Headers.CacheControl = "private, no-store";
+    return Results.Bytes(file.Data, file.ContentType);
+});
+
 app.MapHub<GameHub>(OnlineProtocol.HubPath);
 
 app.Run();
+
+static async ValueTask<object?> ReportErrors(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+{
+    try
+    {
+        return await next(context);
+    }
+    catch (LobbyException ex)
+    {
+        return Results.Json(ex.ToError(), statusCode: ex.StatusCode);
+    }
+}
 
 /// <summary>Entry point; public for WebApplicationFactory in the integration tests.</summary>
 public partial class Program;

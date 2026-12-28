@@ -103,6 +103,22 @@ internal sealed class DeviceRoleRow
     public string RoleId { get; set; } = string.Empty;
 }
 
+/// <summary>A photo or sound of a game.</summary>
+[Table("media")]
+internal sealed class MediaRow
+{
+    [PrimaryKey]
+    public Guid Id { get; set; }
+
+    [Indexed]
+    public Guid SessionId { get; set; }
+
+    public Guid DeviceId { get; set; }
+    public string ContentType { get; set; } = string.Empty;
+    public byte[] Data { get; set; } = [];
+    public long CreatedAtTicks { get; set; }
+}
+
 /// <summary>SQLite persistence of the server: games survive a container restart.</summary>
 public sealed class ServerStore : IAsyncDisposable
 {
@@ -123,7 +139,7 @@ public sealed class ServerStore : IAsyncDisposable
         _init = new Lazy<Task>(async () =>
         {
             await _connection.EnableWriteAheadLoggingAsync();
-            await _connection.CreateTablesAsync<LobbyRow, DeviceRow, MessageRow, DeviceRoleRow>();
+            await _connection.CreateTablesAsync<LobbyRow, DeviceRow, MessageRow, DeviceRoleRow, MediaRow>();
 
             // Devices stored before role history existed: their role at version 0.
             await _connection.ExecuteAsync(

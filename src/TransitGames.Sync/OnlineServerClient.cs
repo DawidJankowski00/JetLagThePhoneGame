@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using TransitGames.Core.Sync;
@@ -43,7 +44,7 @@ public static class OnlineServerUrl
     }
 }
 
-/// <summary>REST part of the online protocol: server info, creating and joining games.</summary>
+/// <summary>REST part of the online protocol: server info, creating and joining games, photos and sounds.</summary>
 public sealed class OnlineServerClient
 {
     private readonly HttpClient _http;
@@ -72,12 +73,46 @@ public sealed class OnlineServerClient
     public Task<JoinLobbyResult> JoinLobbyAsync(string serverUrl, string code, JoinLobbyRequest request, CancellationToken cancellationToken = default) =>
         SendAsync<JoinLobbyResult>(HttpMethod.Post, serverUrl, $"/api/lobbies/{Uri.EscapeDataString(OnlineProtocol.NormalizeCode(code))}/join", request, cancellationToken);
 
-    private async Task<T> SendAsync<T>(HttpMethod method, string serverUrl, string path, object? body, CancellationToken cancellationToken)
+    /// <summary>Stores a file for the players of the game of <paramref name="link"/>. Photos must have no metadata (<see cref="JpegMetadata"/>).</summary>
+    public Task<MediaRef> UploadAsync(OnlineLink link, byte[] data, string contentType, CancellationToken cancellationToken = default)
+    {
+        var content = new ByteArrayContent(data);
+        content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        return SendAsync<MediaRef>(HttpMethod.Post, link.ServerUrl, OnlineMedia.Path, content, cancellationToken, link.Token);
+    }
+
+    public async Task<byte[]> DownloadAsync(OnlineLink link, Guid mediaId, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"{link.ServerUrl}{OnlineMedia.Path}/{mediaId}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", link.Token);
+        try
+        {
+            using var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            throw new OnlineException(OnlineException.NetworkError, ex.Message, ex);
+        }
+    }
+
+    private async Task<T> SendAsync<T>(
+        HttpMethod method, string serverUrl, string path, object? body, CancellationToken cancellationToken, string? token = null)
     {
         var baseUrl = OnlineServerUrl.Normalize(serverUrl)
             ?? throw new OnlineException(OnlineErrorCodes.InvalidRequest, $"Invalid server address '{serverUrl}'.");
         using var request = new HttpRequestMessage(method, baseUrl + path);
-        if (body is not null)
+        if (token is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        if (body is HttpContent content)
+        {
+            request.Content = content;
+        }
+        else if (body is not null)
         {
             request.Content = JsonContent.Create(body, body.GetType(), options: OnlineJson.Options);
         }

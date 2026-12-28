@@ -6,7 +6,7 @@ namespace TransitGames.Core.Sync;
 /// <summary>Wire contract between the app and TransitGames.Server. Bump <see cref="Version"/> on breaking changes, also of a game's messages: all phones of a game must agree.</summary>
 public static class OnlineProtocol
 {
-    public const int Version = 4;
+    public const int Version = 5;
 
     public const string HubPath = "/hubs/game";
 
@@ -80,6 +80,24 @@ public sealed record LobbyInfo(
 /// <summary>Credentials of one device in one game. The token authenticates the SignalR connection.</summary>
 /// <param name="RolesVersion">Roles version <paramref name="RoleId"/> belongs to (non-zero when joining after roles changed).</param>
 public sealed record LobbyTicket(string Code, Guid SessionId, Guid DeviceId, string RoleId, string Token, int RolesVersion = 0);
+
+/// <summary>A photo or sound stored on the server for one game; messages carry only this reference.</summary>
+public sealed record MediaRef(Guid Id, string ContentType);
+
+/// <summary>Limits and addresses of files sent with an online game.</summary>
+public static class OnlineMedia
+{
+    /// <summary>POST a file here, GET it from "{Path}/{id}"; both with the device token.</summary>
+    public const string Path = "/api/media";
+
+    public const int MaxBytes = 2 * 1024 * 1024;
+
+    public const string Jpeg = "image/jpeg";
+    public const string Mp4Audio = "audio/mp4";
+    public const string WavAudio = "audio/wav";
+
+    public static IReadOnlyCollection<string> ContentTypes { get; } = [Jpeg, Mp4Audio, WavAudio];
+}
 
 public sealed record JoinLobbyResult(LobbyTicket Ticket, string GameId, string SettingsJson);
 
