@@ -273,7 +273,7 @@ public sealed class TurntableScene : Scene
             {
                 canvas.DrawLine(
                     center.X + dx * (radius + 6) - dy * side, center.Y + dy * (radius + 6) + dx * side,
-                    center.X + dx * area.Width - dy * side, center.Y + dy * area.Width + dx * side);
+                    center.X + dx * radius * 1.7f - dy * side, center.Y + dy * radius * 1.7f + dx * side);
             }
         }
 

@@ -272,3 +272,29 @@ prawdziwej starej bazy, telefony fizyczne, iOS (logikę większości pokrywają 
 
 **Do zrobienia przy wdrożeniu:** przebudować kontener serwera (`docker compose up -d --build`, protokół 4) i zaktualizować
 aplikację na wszystkich telefonach.
+
+## ✅ Chowany — rundy, pytania i kostki (2026-12-29)
+
+Zlecenie użytkownika: Chowany według znanego formatu, zbalansowany, bez cudzych nazw, tekstów i grafiki. Plan z jego
+decyzjami: [PLAN_CHOWANY.md](PLAN_CHOWANY.md). Uzasadnienia: [DECISIONS.md](DECISIONS.md), sekcja „Hide and Seek — rundy,
+pytania i kostki”.
+
+**Działa:** jeden ukrywający i kolejka graczy, wygrywa najdłuższe pojedyncze ukrycie; strefa wokół ukrywającego ze stacją w
+środku; 76 pytań w pięciu kategoriach (osobny zestaw dla „Miasta” i „Wyprawy”) z cenami, przerwami i limitem odpowiedzi;
+podpowiedzi z GPS i zaciemnianie mapy; kostki i 21 zakłóceń, w tym zmiana kryjówki; końcówka wykrywana na telefonie
+ukrywającego; przerwa nocna; zdjęcia, nagrania i kształt trasy jako odpowiedzi; notatnik, wyniki na peronach, animacje.
+Zapisane gry zamyka migracja `hide-and-seek.v2-rules`. Protokół 5 (pliki na serwerze).
+
+**Wspólne dla gier:** `NightBreak` w Core, `EffectsView` i sceny, `InfoRow`/`PanelAction`/`SettingsChoice` w UI,
+`JpegMetadata`, `GameMedia`. SignalR 10.0.16 (łata CVE-2026-70159).
+
+**Symulacja balansu** (`tools/HideAndSeekSim`, wartości domyślne, ukrywający zbiera na kilka kostek):
+
+@@SIM@@
+
+@@EMU@@
+
+- Testy: @@TESTS@@
+
+**Do zrobienia przy wdrożeniu:** przebudować kontener serwera (`docker compose up -d --build`, protokół 5) i zaktualizować
+aplikację na wszystkich telefonach.

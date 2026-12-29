@@ -9,10 +9,10 @@
              Style="{StaticResource PageBackground}">
     <Grid RowDefinitions="Auto,Auto,*">
         <!-- The lines of the timetable. -->
-        <FlexLayout Padding="6" HeightRequest="66" BindableLayout.ItemsSource="{Binding Lines}">
+        <FlexLayout Padding="6" HeightRequest="78" BindableLayout.ItemsSource="{Binding Lines}">
             <BindableLayout.ItemTemplate>
                 <DataTemplate x:DataType="vm:CategoryLine">
-                    <Border FlexLayout.Basis="20%" Margin="2" BackgroundColor="{Binding Color}" Opacity="{Binding Opacity}" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="2,8">
+                    <Border FlexLayout.Basis="20%" Margin="2" BackgroundColor="{Binding Color}" Opacity="{Binding Opacity}" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="2,10">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:QuestionMenuViewModel}}, x:DataType=vm:QuestionMenuViewModel}" CommandParameter="{Binding}" />
                         </Border.GestureRecognizers>

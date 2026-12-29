@@ -29,6 +29,7 @@
   <data name="AnswerPending" xml:space="preserve"><value>czeka na odpowiedź</value></data>
   <data name="AnswerPhoto" xml:space="preserve"><value>zdjęcie</value></data>
   <data name="AnswerPlaceholder" xml:space="preserve"><value>Twoja odpowiedź</value></data>
+  <data name="AnswerRefuse" xml:space="preserve"><value>Nie mogę tego zrobić</value></data>
   <data name="AnswerSend" xml:space="preserve"><value>Wyślij</value></data>
   <data name="AnswerSound" xml:space="preserve"><value>nagranie</value></data>
   <data name="AnswerTimeFormat" xml:space="preserve"><value>Czas na odpowiedź: {0}</value></data>
@@ -46,7 +47,7 @@
   <data name="BlockTask" xml:space="preserve"><value>Najpierw wykonajcie zadanie z zakłócenia.</value></data>
   <data name="BlockTaskRetryFormat" xml:space="preserve"><value>Nieudane zadanie. Następna próba za {0}</value></data>
   <data name="BlockWrongPhase" xml:space="preserve"><value>Teraz nie można tego zrobić.</value></data>
-  <data name="ButtonFinish" xml:space="preserve"><value>Zakończ u siebie</value></data>
+  <data name="ButtonFinish" xml:space="preserve"><value>Zakończ grę</value></data>
   <data name="ButtonLeave" xml:space="preserve"><value>Wyjdź</value></data>
   <data name="Cancel" xml:space="preserve"><value>Anuluj</value></data>
   <data name="CardDisruption" xml:space="preserve"><value>Zakłócenie</value></data>
@@ -81,8 +82,8 @@
   <data name="EventCurseFormat" xml:space="preserve"><value>Zakłócenie: {0} (suma {1})</value></data>
   <data name="EventEndgame" xml:space="preserve"><value>Szukający są w twojej strefie</value></data>
   <data name="EventFindReportFormat" xml:space="preserve"><value>{0} zgłasza znalezienie</value></data>
-  <data name="EventFoundForced" xml:space="preserve"><value>Potwierdził host</value></data>
-  <data name="EventFoundFormat" xml:space="preserve"><value>{0} znaleziony po {1}</value></data>
+  <data name="EventFoundForced" xml:space="preserve"><value>Potwierdzone przez hosta</value></data>
+  <data name="EventFoundFormat" xml:space="preserve"><value>Znaleziono: {0}, ukrycie {1}</value></data>
   <data name="EventGameStarted" xml:space="preserve"><value>Start gry</value></data>
   <data name="EventRoundFormat" xml:space="preserve"><value>Runda {0}: ukrywa się {1}</value></data>
   <data name="EventTaskDoneFormat" xml:space="preserve"><value>Wykonane: {0}</value></data>

@@ -89,6 +89,13 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
 
     public bool HasCoins => Coins is not null;
 
+    /// <summary>
+    /// "End game" closes the game on every phone. While it is played only the host may end it, and with a result
+    /// (<see cref="EndGameCommand"/>).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanFinish { get; set; }
+
     [ObservableProperty]
     public partial string PhaseTitle { get; set; } = string.Empty;
 
@@ -253,6 +260,7 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
         var isPlaying = phase is HideAndSeekPhase.Hiding or HideAndSeekPhase.Seeking or HideAndSeekPhase.Relocating;
         (PhaseTitle, PhaseDetail) = PhaseTexts(session, phase, now);
         Coins = isPlaying ? session.Coins(session.CurrentRound!.Index) : null;
+        CanFinish = phase == HideAndSeekPhase.GameOver || phase == HideAndSeekPhase.Setup && session.IsHost;
         UpdateCountdown(session, phase, now);
         UpdateRecord(session, phase, now);
         MapHiddenText = session.IsSeeker && session.ActiveCurses(now).FirstOrDefault(c => c.Curse.Effect == CurseEffect.NoMap) is { } blackout

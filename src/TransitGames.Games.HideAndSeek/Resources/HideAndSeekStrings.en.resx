@@ -29,6 +29,7 @@
   <data name="AnswerPending" xml:space="preserve"><value>waiting for an answer</value></data>
   <data name="AnswerPhoto" xml:space="preserve"><value>photo</value></data>
   <data name="AnswerPlaceholder" xml:space="preserve"><value>Your answer</value></data>
+  <data name="AnswerRefuse" xml:space="preserve"><value>I cannot do it</value></data>
   <data name="AnswerSend" xml:space="preserve"><value>Send</value></data>
   <data name="AnswerSound" xml:space="preserve"><value>recording</value></data>
   <data name="AnswerTimeFormat" xml:space="preserve"><value>Time to answer: {0}</value></data>
@@ -46,7 +47,7 @@
   <data name="BlockTask" xml:space="preserve"><value>First do the task of the disruption.</value></data>
   <data name="BlockTaskRetryFormat" xml:space="preserve"><value>Task failed. Next attempt in {0}</value></data>
   <data name="BlockWrongPhase" xml:space="preserve"><value>Not possible right now.</value></data>
-  <data name="ButtonFinish" xml:space="preserve"><value>Finish on this phone</value></data>
+  <data name="ButtonFinish" xml:space="preserve"><value>End game</value></data>
   <data name="ButtonLeave" xml:space="preserve"><value>Leave</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="CardDisruption" xml:space="preserve"><value>Disruption</value></data>

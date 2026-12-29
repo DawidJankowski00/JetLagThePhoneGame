@@ -70,7 +70,7 @@
   <data name="LeaveGame" xml:space="preserve"><value>Wyjdź (gra zostanie zapisana)</value></data>
   <data name="MapCenterOnMe" xml:space="preserve"><value>Pokaż moją pozycję</value></data>
   <data name="MetersFormat" xml:space="preserve"><value>{0} m</value></data>
-  <data name="MinPlayersFormat" xml:space="preserve"><value>Min. drużyn: {0}</value></data>
+  <data name="MinPlayersFormat" xml:space="preserve"><value>Min. graczy: {0}</value></data>
   <data name="ModeBus" xml:space="preserve"><value>Autobus</value></data>
   <data name="ModeRail" xml:space="preserve"><value>Kolej</value></data>
   <data name="ModeSubway" xml:space="preserve"><value>Metro</value></data>

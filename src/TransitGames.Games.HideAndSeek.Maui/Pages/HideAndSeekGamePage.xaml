@@ -79,7 +79,7 @@
                 <Button Text="{x:Static res:HideAndSeekStrings.ButtonLeave}" Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="2,0" MinimumHeightRequest="40" HeightRequest="40"
                         Command="{Binding Header.LeaveCommand}" />
                 <Button Grid.Column="1" Text="{x:Static res:HideAndSeekStrings.ButtonFinish}" Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="2,0" MinimumHeightRequest="40" HeightRequest="40"
-                        Command="{Binding Header.FinishCommand}" />
+                        Command="{Binding Header.FinishCommand}" IsVisible="{Binding CanFinish}" />
             </Grid>
         </VerticalStackLayout>
 
