@@ -14,7 +14,8 @@
       "tests\\TransitGames.Tracking.Tests\\TransitGames.Tracking.Tests.csproj",
       "src\\TransitGames.Sync\\TransitGames.Sync.csproj",
       "src\\TransitGames.Server\\TransitGames.Server.csproj",
-      "tests\\TransitGames.Sync.Tests\\TransitGames.Sync.Tests.csproj"
+      "tests\\TransitGames.Sync.Tests\\TransitGames.Sync.Tests.csproj",
+      "tools\\HideAndSeekSim\\HideAndSeekSim.csproj"
     ]
   }
 }

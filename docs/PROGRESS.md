@@ -290,11 +290,32 @@ Zapisane gry zamyka migracja `hide-and-seek.v2-rules`. Protokół 5 (pliki na se
 
 **Symulacja balansu** (`tools/HideAndSeekSim`, wartości domyślne, ukrywający zbiera na kilka kostek):
 
-@@SIM@@
+| Zestaw | Zbiera na | Średnie ukrycie | 10%–90% | Pytań | Monet | Kostek | Suma 17+ | Suma 21+ |
+|---|---|---|---|---|---|---|---|---|
+| Miasto | 2 kostki | 1:18 | 0:49–1:51 | 13,0 | 291 | 5,3 | 1% | 0% |
+| Miasto | 4 kostki | 1:14 | 0:42–1:46 | 14,3 | 321 | 5,8 | 51% | 18% |
+| Miasto | 6 kostek | 1:12 | 0:40–1:49 | 14,7 | 332 | 5,5 | 51% | 25% |
+| Wyprawa | 2 kostki | 2:56 | 1:39–4:36 | 12,2 | 249 | 4,5 | 2% | 0% |
+| Wyprawa | 4 kostki | 2:51 | 1:35–4:17 | 12,4 | 252 | 4,5 | 29% | 5% |
+| Wyprawa | 6 kostek | 2:53 | 1:37–4:19 | 12,4 | 253 | 4,3 | 29% | 6% |
 
-@@EMU@@
+3600 rund. Zbieranie na większy rzut nie wydłuża ukrycia ani go nie skraca, więc oba style gry są równorzędne. Cen i czasów z
+planu nie trzeba było zmieniać. Po pięciu pytaniach zostaje około 13% stacji w mieście i 2% w wyprawie.
 
-- Testy: @@TESTS@@
+**Zweryfikowano na emulatorze** (Android 16, serwer uruchomiony z kodu, dwa boty na bibliotece gry): dwie gry od dołączenia
+kodem; jako szukający: menu, radar z zaciemnieniem, zdjęcie, kostki, blokada po nieudanym zadaniu, awaria tablic, zmiana
+kryjówki, skreślenie stacji, notatnik; jako ukrywający: strefa ręczna i automatyczna, podpowiedź z GPS, zdjęcie z aparatu (na
+serwerze bez EXIF), nagranie 30 s, tekst, trasa z symulowanego spaceru, rzut kostką, końcówka, potwierdzenie znalezienia; zamiana
+ról, znalezienie wymuszone przez hosta, wyniki, koniec gry, historia, wznowienie po restarcie, kreator ze stacjami z
+OpenStreetMap. Prawdziwe granice i miejsca z Warszawy sprawdzone osobno (najwięcej 46 KB na wiadomość).
+
+**Znalezione i poprawione przy testach:** przycisk kończący grę wszystkim w trakcie rundy; stacje wykluczane o dwa promienie
+strefy za słabo; kryjówka przy skrajnej stacji, poza obszarem gry, wykluczana błędnie.
+
+**Niesprawdzone na urządzeniu:** przerwa nocna w tej grze, własna tabela zakłóceń, migracja prawdziwej starej bazy, telefony
+fizyczne, iOS (kompilacja w CI), gra w skali całego kraju (sama mapa liczy się wtedy kilka sekund, w tle).
+
+- Testy: 305/305 (Core 47, Geo 62, Tracking 29, Sync 29, HideAndSeek 43, Tag 95); build Androida bez ostrzeżeń.
 
 **Do zrobienia przy wdrożeniu:** przebudować kontener serwera (`docker compose up -d --build`, protokół 5) i zaktualizować
 aplikację na wszystkich telefonach.

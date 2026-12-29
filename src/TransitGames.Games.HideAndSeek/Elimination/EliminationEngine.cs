@@ -32,15 +32,20 @@ public sealed class EliminationResult
 /// Computes the possible hiding area from the answers: a pure function of the question list.
 /// <para>
 /// An answer is about the moment it was given, and the hider may walk around the zone afterwards. The zone has a
-/// radius r and contains a station, so the hider is never further than 2r from where they answered, nor from that
-/// station. Every answer therefore rules out only what is more than 2r away from its region. The exception is a radar
-/// no wider than that: it is asked inside the zone, where the hider may not move any more, so it counts exactly.
+/// radius r and contains a station, so every place the hider ever answers from is at most 2r from that station and
+/// at most 2r from any other such place. An answer therefore rules out the stations and places more than 2r away from
+/// its region. The exception is a radar no wider than that: it is asked inside the zone, where the hider may not move
+/// any more, so it counts exactly for where the hider is now.
 /// </para>
+/// <para>The zone of a station at the edge reaches beyond the game area, so the hider can be there too.</para>
 /// </summary>
 public static class EliminationEngine
 {
-    /// <summary>Station circles are only drawn: fewer corners keep a whole country fast.</summary>
-    private const int StationSegments = 8;
+    /// <summary>Few corners keep a whole country fast...</summary>
+    private const int CircleSegments = 8;
+
+    /// <summary>...but a circle with corners is a little too small; this makes up for it, so nothing is ruled out wrongly.</summary>
+    private const double CornerSlack = 1.01;
 
     public static EliminationResult Compute(
         GameArea area,
@@ -51,7 +56,11 @@ public static class EliminationEngine
     {
         var geometry = new QuestionGeometry(area, stations);
         var reach = 2 * zoneRadiusMeters;
-        var possible = area.LocalGeometry;
+        Geometry Widen(Geometry g) => g.Buffer(reach * CornerSlack, CircleSegments);
+
+        var domain = Widen(area.LocalGeometry);
+        var stationArea = domain; // where the station of the zone can be
+        var hiderArea = domain; // where the hider can be now
         foreach (var (question, asked) in questions)
         {
             if (asked.Answer?.IsYes is not { } yes || geometry.YesRegion(question, asked.Spec) is not { } region)
@@ -59,30 +68,33 @@ public static class EliminationEngine
                 continue;
             }
 
-            var exact = yes ? GeoOps.Intersection(area.LocalGeometry, region) : GeoOps.Difference(area.LocalGeometry, region);
+            var answered = yes ? GeoOps.Intersection(domain, region) : GeoOps.Difference(domain, region);
+            var widened = Widen(answered);
+            stationArea = GeoOps.Intersection(stationArea, widened);
             var isExact = question.Kind == QuestionKind.Radar && asked.Spec.RadiusMeters <= reach;
-            possible = GeoOps.Intersection(possible, isExact ? exact : exact.Buffer(reach, StationSegments));
-            if (possible.IsEmpty)
+            hiderArea = GeoOps.Intersection(hiderArea, isExact ? answered : widened);
+            if (hiderArea.IsEmpty)
             {
                 break;
             }
         }
 
-        var prepared = PreparedGeometryFactory.Prepare(possible);
+        stationArea = GeoOps.Intersection(stationArea, Widen(hiderArea));
+        var prepared = PreparedGeometryFactory.Prepare(stationArea);
         var statuses = new List<StationStatus>(stations.Count);
         var zones = new List<Geometry>();
         foreach (var station in stations)
         {
-            var zone = GeoOps.Factory.CreatePoint(area.Projection.Project(station.Location)).Buffer(reach, StationSegments);
-            var isPossible = struckStations?.Contains(station.Id) != true && !possible.IsEmpty && prepared.Intersects(zone);
+            var point = GeoOps.Factory.CreatePoint(area.Projection.Project(station.Location));
+            var isPossible = struckStations?.Contains(station.Id) != true && prepared.Intersects(point);
             statuses.Add(new StationStatus(station, isPossible));
             if (isPossible)
             {
-                zones.Add(zone);
+                zones.Add(Widen(point));
             }
         }
 
-        var candidate = GeoOps.Intersection(possible, GeoOps.Union(zones));
+        var candidate = GeoOps.Intersection(hiderArea, GeoOps.Union(zones));
         return new EliminationResult
         {
             PossibleLocal = candidate,

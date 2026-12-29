@@ -43,8 +43,8 @@ public class HideAndSeekModuleTests
         table.StartGame();
         var seeker = table.Seeker;
         Assert.True(_module.IsLocationShared(seeker, Now.AddMinutes(1)));
-        Assert.False(_module.IsLocationShared(seeker, Now.Date.AddHours(20)));
-        Assert.True(_module.IsLocationShared(seeker, Now.Date.AddHours(32)));
+        Assert.False(_module.IsLocationShared(seeker, Now.AddHours(12)));
+        Assert.True(_module.IsLocationShared(seeker, Now.AddHours(24)));
         Assert.False(_module.IsLocationShared(seeker, Now.AddDays(5)));
         Assert.False(_module.IsLocationShared(table.Hider, Now.AddMinutes(1)));
     }

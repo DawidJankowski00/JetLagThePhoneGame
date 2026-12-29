@@ -77,6 +77,17 @@ public class QuestionTests
     }
 
     [Fact]
+    public void The_question_with_the_nearest_deadline_is_urgent()
+    {
+        var table = new HideTable().StartGame();
+        var photo = table.Ask("photo-tree", table.SeekingStart); // 10 minutes
+        var compare = table.Ask("cmp-latitude", table.SeekingStart.AddMinutes(1)); // 5 minutes
+        Assert.Equal(compare.Id, table.Hider.MostUrgentQuestion?.Id);
+        table.Answer(compare, table.SeekingStart.AddMinutes(2));
+        Assert.Equal(photo.Id, table.Hider.MostUrgentQuestion?.Id);
+    }
+
+    [Fact]
     public void Coins_come_from_questions_pay_for_dice_and_end_with_the_round()
     {
         var table = new HideTable().StartGame();
@@ -259,15 +270,29 @@ public class QuestionTests
             World.Area, World.Stations, 400, [(menu.Find(id)!, new AskedQuestion { Id = Guid.NewGuid(), Round = 0, Spec = spec, AskedAt = HideTable.Start, Answer = answer })], struck);
 
         var north = After("cmp-latitude", new QuestionSpec("cmp-latitude", World.At(0, 0)), HiderAnswer.Yes);
-        Assert.Equal(28, north.RemainingStations); // rows at 0, 1500, 3000 and 4500; the row at 0 is within reach
+        Assert.Equal(28, north.RemainingStations); // rows at 0, 1500, 3000 and 4500; those at -1500 are more than 800 m away
         Assert.Equal(27, After("cmp-latitude", new QuestionSpec("cmp-latitude", World.At(0, 0)), HiderAnswer.Yes, World.Stations[^1].Id).RemainingStations);
 
         var near = After("radar-5", new QuestionSpec("radar-5", World.At(0, 0), RadiusMeters: 1000), HiderAnswer.Yes);
-        Assert.Equal(9, near.RemainingStations);
+        Assert.Equal(5, near.RemainingStations); // within 1000 + 800 m
         Assert.Equal(49, near.TotalStations);
         Assert.Equal(49, After("cmp-latitude", new QuestionSpec("cmp-latitude", World.At(0, 0)), HiderAnswer.CannotDo).RemainingStations);
         Assert.Equal(49, After("cmp-latitude", new QuestionSpec("cmp-latitude"), HiderAnswer.Yes).RemainingStations); // the seekers had no GPS
         Assert.Null(geometry.YesRegion(menu.Find("cmp-altitude")!, new QuestionSpec("cmp-altitude", World.At(0, 0), 120)));
+    }
+
+    [Fact]
+    public void A_small_radar_counts_exactly_for_the_hider_but_not_for_the_station()
+    {
+        var radar = new HideAndSeekSettings().Menu.Find("radar-3")!; // 250 m, asked in the zone
+        var asked = new AskedQuestion
+        {
+            Id = Guid.NewGuid(), Round = 0, AskedAt = HideTable.Start, Answer = HiderAnswer.Yes, Spec = new QuestionSpec(radar.Id, World.At(300, 0), RadiusMeters: 250),
+        };
+        var result = EliminationEngine.Compute(World.Area, World.Stations, 400, [(radar, asked)]);
+        Assert.Equal(World.At(0, 0), Assert.Single(result.Stations, s => s.IsPossible).Station.Location);
+        Assert.True(World.Contains(result.PossibleLocal, World.At(400, 0)));
+        Assert.False(World.Contains(result.PossibleLocal, World.At(0, 0)));
     }
 
     [Fact]

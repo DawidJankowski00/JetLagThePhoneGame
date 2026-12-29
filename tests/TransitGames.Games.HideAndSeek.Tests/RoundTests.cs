@@ -143,7 +143,7 @@ public class RoundTests
     {
         var table = new HideTable(players: 2, change: s => s.GameDuration = TimeSpan.FromHours(4)).StartGame();
         var foundAt = table.SeekingStart.AddMinutes(100);
-        Assert.Null(table.Host.DecidedWinner(foundAt));
+        Assert.Null(table.Host.DecidedWinner(table.SeekingStart.AddMinutes(50))); // P2 could still hide for 100 minutes
         table.Find(foundAt); // P1: 100 min; 95 min are left and P2 needs 45 of them to hide
 
         Assert.Equal("P1", table.Host.DecidedWinner(foundAt.AddMinutes(1))?.Name);

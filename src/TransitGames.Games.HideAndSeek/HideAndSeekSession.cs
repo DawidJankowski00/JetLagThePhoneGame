@@ -241,6 +241,9 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
     public DateTimeOffset AnswerDeadline(AskedQuestion asked) =>
         Settings.Clock.Add(asked.AskedAt, MenuOf(asked) is { } question ? Settings.TimeToAnswer(question) : Settings.AnswerTime);
 
+    /// <summary>The open question whose time runs out first.</summary>
+    public AskedQuestion? MostUrgentQuestion => Questions.Where(q => !q.IsAnswered).MinBy(AnswerDeadline);
+
     public AskStatus CanAsk(MenuQuestion question, DateTimeOffset now)
     {
         if (!IsSeeker)

@@ -14,7 +14,7 @@ using TransitGames.Geo.Places;
 var rounds = args.Length > 0 ? int.Parse(args[0]) : 1000;
 Console.WriteLine($"{"preset",-11} {"hider",-9} {"hidden",9} {"p10",6} {"p90",6} {"questions",10} {"coins",6} {"rolls",6} {"dice",5} {"17+",6} {"21+",6} {"after 5 q.",11}");
 var jobs = from preset in Enum.GetValues<HideAndSeekPreset>() from save in new[] { 2, 4, 6 } select (preset, save);
-var lines = jobs.AsParallel().AsOrdered().Select(j => Simulation.Run(j.preset, j.save, j.preset == HideAndSeekPreset.City ? rounds : rounds / 2)).ToList();
+var lines = jobs.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Max(1, Environment.ProcessorCount / 2)).Select(j => Simulation.Run(j.preset, j.save, j.preset == HideAndSeekPreset.City ? rounds : rounds / 2)).ToList();
 lines.ForEach(Console.WriteLine);
 
 internal static class Simulation
@@ -48,6 +48,17 @@ internal sealed class World
         Area = GameArea.FromVertices("Sim", [At(-HalfSize, -HalfSize), At(HalfSize, -HalfSize), At(HalfSize, HalfSize), At(-HalfSize, HalfSize)]);
         Stations = [.. Enumerable.Range(0, city ? 180 : 900).Select(i => new Station { Id = "s" + i, Name = RandomName(random), Location = Spread(1.4) })];
         Geometry = new QuestionGeometry(Area, Stations);
+        var reach = 2 * Settings.ZoneRadiusMeters;
+        foreach (var station in Stations)
+        {
+            // Everywhere the hider may have answered from when this is the station of the zone (as in the app).
+            Around[station.Id] =
+            [
+                station.Location,
+                .. Enumerable.Range(0, 8).Select(i => Moved(station.Location, reach * Math.Cos(i * Math.PI / 4), reach * Math.Sin(i * Math.PI / 4))),
+            ];
+        }
+
         foreach (var (category, count) in new[] { ("airport", 12), ("university", 14), ("city", 35), ("hospital", 18), ("museum", city ? 25 : 200), ("park", 60) })
         {
             Places[category] = [.. Enumerable.Range(0, count).Select(i => new Place(category + i, category + i, Spread(1)))];
@@ -59,11 +70,15 @@ internal sealed class World
     public QuestionGeometry Geometry { get; }
     public IReadOnlyList<Station> Stations { get; }
     public Dictionary<string, IReadOnlyList<Place>> Places { get; } = [];
+    public Dictionary<string, IReadOnlyList<GeoPoint>> Around { get; } = [];
     public double HalfSize { get; }
     public double SpeedPerMinute { get; }
 
     /// <summary>Average search on foot in the zone, before precise questions shorten it.</summary>
     public double SearchMinutes { get; }
+
+    public static GeoPoint Moved(GeoPoint from, double east, double north) =>
+        new(from.Latitude + north / 111_320, from.Longitude + east / (111_320 * Math.Cos(from.Latitude * Math.PI / 180)));
 
     private static string RandomName(Random random) => new([.. Enumerable.Range(0, random.Next(4, 18)).Select(_ => (char)('a' + random.Next(26)))]);
 }
@@ -208,10 +223,12 @@ internal sealed class Round(World world, int saveForDice, Random random)
     private void Ask((MenuQuestion Question, QuestionSpec Spec) asked)
     {
         Pay(asked.Question);
-        var truth = world.Geometry.Suggest(asked.Question, asked.Spec, _hider.Location, null)?.IsYes;
+        var (angle, distance) = (random.NextDouble() * 2 * Math.PI, random.NextDouble() * _settings.ZoneRadiusMeters);
+        var hider = World.Moved(_hider.Location, distance * Math.Cos(angle), distance * Math.Sin(angle));
+        var truth = world.Geometry.Suggest(asked.Question, asked.Spec, hider, null)?.IsYes;
         _possible = truth is null
             ? [.. _possible.Where(s => s.Id == _hider.Id || random.NextDouble() > CompareInsight)]
-            : [.. _possible.Where(s => world.Geometry.Suggest(asked.Question, asked.Spec, s.Location, null)?.IsYes == truth)];
+            : [.. _possible.Where(s => s.Id == _hider.Id || world.Around[s.Id].Any(p => world.Geometry.Suggest(asked.Question, asked.Spec, p, null)?.IsYes == truth))];
     }
 
     private void Pay(MenuQuestion question)

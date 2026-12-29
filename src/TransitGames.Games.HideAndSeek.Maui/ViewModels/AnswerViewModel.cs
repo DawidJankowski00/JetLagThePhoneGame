@@ -20,7 +20,7 @@ public sealed record AnswerOption(int Index, string Text, bool IsSuggested)
 }
 
 /// <summary>
-/// The hider answers the oldest open question: with a choice, a text, a photo, a recording or a recorded walk. Photos
+/// The hider answers the most urgent open question: with a choice, a text, a photo, a recording or a recorded walk. Photos
 /// and sounds are sent only after a look at (or listen to) them; the time that counts is when they were made.
 /// </summary>
 public sealed partial class AnswerViewModel : ObservableObject
@@ -165,7 +165,9 @@ public sealed partial class AnswerViewModel : ObservableObject
                 return;
             }
 
-            if (session.Questions.FirstOrDefault(session.CanAnswer) is not { } asked || session.MenuOf(asked) is not { } question)
+            // The screen stays with the question it shows (a photo may already be taken), then goes on with the most urgent.
+            var current = session.Questions.FirstOrDefault(q => q.Id == _asked?.Id && session.CanAnswer(q));
+            if ((current ?? session.MostUrgentQuestion) is not { } asked || !session.CanAnswer(asked) || session.MenuOf(asked) is not { } question)
             {
                 if (_asked is not null)
                 {

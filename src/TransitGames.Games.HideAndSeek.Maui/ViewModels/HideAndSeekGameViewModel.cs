@@ -220,6 +220,12 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
             await _game.WatchHiderAsync();
             if (_isVisible && Session is { } session)
             {
+                if (session.IsSeeker)
+                {
+                    // For a whole country this takes a few seconds: it runs while the answer is being shown.
+                    _ = _game.ComputeAsync();
+                }
+
                 var pulses = await AnnounceAsync(session);
                 await UpdateMapAsync(session, pulses);
             }
@@ -333,7 +339,7 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
             case HideAndSeekPhase.Relocating when session.RelocationEndsAt(now) is { } moved:
                 shown = (HideAndSeekStrings.CountdownMoving, moved, settings.RelocationTime);
                 break;
-            case HideAndSeekPhase.Seeking when session.Questions.FirstOrDefault(q => !q.IsAnswered) is { } open:
+            case HideAndSeekPhase.Seeking when session.MostUrgentQuestion is { } open:
                 var deadline = session.AnswerDeadline(open);
                 shown = deadline > now ? (HideAndSeekStrings.CountdownAnswer, deadline, deadline - open.AskedAt) : null;
                 if (shown is null)
