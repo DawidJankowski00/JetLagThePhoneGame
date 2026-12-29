@@ -30,6 +30,19 @@
                     <Label Text="{x:Static res:UiStrings.SettingsNotificationsHint}" Style="{StaticResource Caption}" />
                 </VerticalStackLayout>
             </Border>
+            <Border Style="{StaticResource Card}" IsVisible="{Binding Updates.IsSupported}">
+                <VerticalStackLayout Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{x:Static res:UiStrings.SettingsUpdates}" FontAttributes="Bold" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding AutoUpdate}" />
+                    </Grid>
+                    <Label Text="{x:Static res:UiStrings.SettingsUpdatesHint}" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding Updates.InstalledText}" />
+                    <Label Text="{Binding Updates.BannerText}" IsVisible="{Binding Updates.HasUpdate}" FontAttributes="Bold" />
+                    <Button Text="{x:Static res:UiStrings.SettingsUpdatesCheck}" Command="{Binding CheckForUpdateCommand}"
+                            Style="{StaticResource ToolButton}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="6">
                     <Label Text="{x:Static res:UiStrings.SettingsOnline}" FontAttributes="Bold" />

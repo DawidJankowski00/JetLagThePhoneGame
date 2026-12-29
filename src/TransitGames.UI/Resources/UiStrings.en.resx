@@ -18,8 +18,8 @@
   <data name="AreaImport" xml:space="preserve"><value>📄 GeoJSON</value></data>
   <data name="AreaInvalid" xml:space="preserve"><value>These points do not form an area.</value></data>
   <data name="AreaNamePrompt" xml:space="preserve"><value>Area name</value></data>
-  <data name="AreaNone" xml:space="preserve"><value>No area selected. Draw one, pick a city from OSM or import a GeoJSON file.</value></data>
   <data name="AreaNoSaved" xml:space="preserve"><value>No saved areas yet.</value></data>
+  <data name="AreaNone" xml:space="preserve"><value>No area selected. Draw one, pick a city from OSM or import a GeoJSON file.</value></data>
   <data name="AreaSaved" xml:space="preserve"><value>🕘 Saved</value></data>
   <data name="AreaStepTitle" xml:space="preserve"><value>Game area</value></data>
   <data name="AreaSummaryFormat" xml:space="preserve"><value>{0} · {1:0.#} km²</value></data>
@@ -145,6 +145,9 @@ The other team taps “Join an online game” on the start screen and enters thi
   <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
   <data name="SettingsTracking" xml:space="preserve"><value>GPS track recording</value></data>
   <data name="SettingsTrackingHint" xml:space="preserve"><value>Changes apply to the next recording.</value></data>
+  <data name="SettingsUpdates" xml:space="preserve"><value>Automatic updates</value></data>
+  <data name="SettingsUpdatesCheck" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="SettingsUpdatesHint" xml:space="preserve"><value>The app looks for a new version by itself and downloads it over Wi-Fi. You confirm the installation with one tap.</value></data>
   <data name="StartGame" xml:space="preserve"><value>Start game</value></data>
   <data name="StartJoinOnline" xml:space="preserve"><value>🔗 Join an online game</value></data>
   <data name="StartSubtitle" xml:space="preserve"><value>Real-world transit games</value></data>
@@ -179,12 +182,6 @@ The other team taps “Join an online game” on the start screen and enters thi
   <data name="TrackDelete" xml:space="preserve"><value>🗑️ Delete</value></data>
   <data name="TrackDeleteConfirm" xml:space="preserve"><value>Delete track “{0}”? This cannot be undone.</value></data>
   <data name="TrackDeleteRecording" xml:space="preserve"><value>The track is being recorded. Stop recording before deleting it.</value></data>
-  <data name="TrackingFailedTitle" xml:space="preserve"><value>Track recording</value></data>
-  <data name="TrackingNotificationChannel" xml:space="preserve"><value>Track recording</value></data>
-  <data name="TrackingNotificationText" xml:space="preserve"><value>Transit Games is recording your track, also with the screen off.</value></data>
-  <data name="TrackingNotificationTitle" xml:space="preserve"><value>Recording GPS track</value></data>
-  <data name="TrackingPermissionDenied" xml:space="preserve"><value>Without location access the track will not be recorded. Allow location for the app in the system settings.</value></data>
-  <data name="TrackingUnavailable" xml:space="preserve"><value>Could not start GPS: {0}</value></data>
   <data name="TrackNextEvent" xml:space="preserve"><value>Event ▶</value></data>
   <data name="TrackNoEventYet" xml:space="preserve"><value>Before the first event</value></data>
   <data name="TrackNoPoints" xml:space="preserve"><value>The track has no points yet.</value></data>
@@ -192,14 +189,36 @@ The other team taps “Join an online game” on the start screen and enters thi
   <data name="TrackPreview" xml:space="preserve"><value>🗺️ Preview</value></data>
   <data name="TrackPreviewTitle" xml:space="preserve"><value>Track preview</value></data>
   <data name="TrackPreviousEvent" xml:space="preserve"><value>◀ Event</value></data>
-  <data name="TracksEmpty" xml:space="preserve"><value>No recorded tracks.</value></data>
   <data name="TrackShareGeoJson" xml:space="preserve"><value>📤 Share GeoJSON</value></data>
   <data name="TrackShareGpx" xml:space="preserve"><value>📤 Share GPX</value></data>
+  <data name="TrackStatsFormat" xml:space="preserve"><value>{0} · {1} · avg {2:0.0} km/h</value></data>
+  <data name="TrackingFailedTitle" xml:space="preserve"><value>Track recording</value></data>
+  <data name="TrackingNotificationChannel" xml:space="preserve"><value>Track recording</value></data>
+  <data name="TrackingNotificationText" xml:space="preserve"><value>Transit Games is recording your track, also with the screen off.</value></data>
+  <data name="TrackingNotificationTitle" xml:space="preserve"><value>Recording GPS track</value></data>
+  <data name="TrackingPermissionDenied" xml:space="preserve"><value>Without location access the track will not be recorded. Allow location for the app in the system settings.</value></data>
+  <data name="TrackingUnavailable" xml:space="preserve"><value>Could not start GPS: {0}</value></data>
+  <data name="TracksEmpty" xml:space="preserve"><value>No recorded tracks.</value></data>
   <data name="TracksManualName" xml:space="preserve"><value>Own track</value></data>
   <data name="TracksRecordingFormat" xml:space="preserve"><value>● Recording: {0}</value></data>
   <data name="TracksStartManual" xml:space="preserve"><value>▶ Record a track</value></data>
   <data name="TracksStop" xml:space="preserve"><value>■ Stop</value></data>
-  <data name="TrackStatsFormat" xml:space="preserve"><value>{0} · {1} · avg {2:0.0} km/h</value></data>
   <data name="TracksTitle" xml:space="preserve"><value>GPS tracks</value></data>
+  <data name="UpdateAvailableFormat" xml:space="preserve"><value>New version {0}</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Could not check for updates. Check your internet connection.</value></data>
+  <data name="UpdateDoneBody" xml:space="preserve"><value>Tap to open.</value></data>
+  <data name="UpdateDoneFormat" xml:space="preserve"><value>Updated to version {0}</value></data>
+  <data name="UpdateDownloadFailed" xml:space="preserve"><value>The update could not be downloaded. Try again.</value></data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve"><value>Downloading version {0}: {1:P0}</value></data>
+  <data name="UpdateDuringGame" xml:space="preserve"><value>A game is on. Recording the track and sending positions stop during the installation. It is best when all players have the same version.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Update</value></data>
+  <data name="UpdateInstallFailedFormat" xml:space="preserve"><value>The update could not be installed: {0}</value></data>
+  <data name="UpdateInstalledFormat" xml:space="preserve"><value>Installed version: {0}</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Later</value></data>
+  <data name="UpdateNone" xml:space="preserve"><value>You have the latest version.</value></data>
+  <data name="UpdateOpenSettings" xml:space="preserve"><value>Open settings</value></data>
+  <data name="UpdatePermission" xml:space="preserve"><value>Android needs your permission once. Turn on “Allow from this source” for Transit Games, come back and tap the new version button on the start screen.</value></data>
+  <data name="UpdateSizeFormat" xml:space="preserve"><value>Download: {0:0} MB.</value></data>
+  <data name="UpdateWillClose" xml:space="preserve"><value>The app closes for a moment; then a notification lets you open it.</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
 </root>

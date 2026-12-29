@@ -9,6 +9,7 @@ the existing ones. The UI is Polish by default with English translations (`*.en.
 - **Hide and Seek**: one player hides near a station, the others buy information from a menu of 76 questions; the coins buy the hider dice that disrupt the search. Answers shade the map; the longest single hiding run wins
 - **Tag**: one runner heads for a goal while chasers follow them live; coins pay for every minute of travel, cards bring challenges and disruptions, a kiosk sells extras
 - Photos and sounds as answers, sent through the game server without their location metadata
+- The Android app updates itself from the GitHub releases (signed, one tap)
 - Online mode: game server (ASP.NET Core + SignalR + SQLite) in Docker, with an offline message queue on the client
 - GPS track recording with GPX / GeoJSON export
 - Pluggable game modules (`GameModule` / `GameUiModule`)
@@ -166,4 +167,5 @@ przy buildzie (`Directory.Build.targets`), bez plików Designer. Język można w
 - [docs/PROGRESS.md](docs/PROGRESS.md) — stan prac po każdym etapie
 - [docs/DECISIONS.md](docs/DECISIONS.md) — decyzje i uproszczenia
 - [docs/ADDING_A_GAME.md](docs/ADDING_A_GAME.md) — dodawanie gier
+- [docs/RELEASING.md](docs/RELEASING.md) — wydawanie wersji i automatyczne aktualizacje
 - [docs/SERVER.md](docs/SERVER.md) — serwer gry online (Docker, VPN, protokół)

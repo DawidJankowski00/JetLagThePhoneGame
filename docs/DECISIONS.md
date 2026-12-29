@@ -369,6 +369,19 @@ usunięte; zapisane gry zamyka migracja `hide-and-seek.v2-rules`.
 - **Balans** sprawdza `tools/HideAndSeekSim` na prawdziwym menu, cenach i tabeli zakłóceń. To model, nie ludzie: czytaj go jako
   „co się zmieni, gdy zmienię liczbę”. Wynik dla wartości domyślnych jest w PROGRESS.md.
 
+## Automatyczne aktualizacje (2026-12-29)
+
+- **Źródłem są wydania na GitHubie**, bo repozytorium jest publiczne: aplikacja nie potrzebuje konta ani tokenu. Repozytorium
+  wskazuje jego numer, więc zmiana nazwy niczego nie psuje, a stara nazwa nie trafia do aplikacji.
+- **Wydanie powstaje z tagu, nie z każdej zmiany** (decyzja użytkownika). Zmiana protokołu wymaga najpierw przebudowania serwera,
+  a automat rozesłałby niezgodną wersję w trakcie gry.
+- **Klucz podpisu** jest w sekretach GitHuba, a kopia u właściciela (decyzja użytkownika). Autentyczność sprawdza Android: odrzuca
+  pakiet z innym podpisem. Suma kontrolna w aplikacji wykrywa tylko uszkodzone pobranie. Workflow wydania porównuje odcisk
+  certyfikatu, więc pomyłka w kluczu wyjdzie przed publikacją.
+- **Jedno dotknięcie zamiast zera.** Od Androida 12 dałoby się instalować bez pytania, ale instalacja zamyka aplikację. W trakcie gry
+  przerwałaby nagrywanie i wysyłanie pozycji, więc zawsze decyduje gracz, a podczas gry aplikacja sama o to nie pyta.
+- **iOS** nie pozwala aplikacjom aktualizować się samym, więc opcji tam nie ma.
+
 ## Build
 
 - **TFM-y MAUI** ustawiane centralnie (`MauiTargetFrameworks` w `Directory.Build.props`): Android zawsze,

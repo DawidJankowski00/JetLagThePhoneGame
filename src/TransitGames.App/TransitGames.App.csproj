@@ -14,13 +14,21 @@
 		<!-- App Identifier -->
 		<ApplicationId>com.dawidjankowski.transitgames</ApplicationId>
 
-		<!-- Versions -->
-		<ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<!-- Versions. A release passes its own AppVersion (see docs/RELEASING.md); Android compares the number made of it. -->
+		<AppVersion Condition="'$(AppVersion)' == ''">0.2.0</AppVersion>
+		<ApplicationDisplayVersion>$(AppVersion)</ApplicationDisplayVersion>
+		<ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(AppVersion)').Major), 1000000)), $([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(AppVersion)').Minor), 1000)), $([System.Version]::Parse('$(AppVersion)').Build)))))</ApplicationVersion>
+
+		<!-- Where the app looks for updates. The repository goes by its id, so renaming it does not matter. -->
+		<UpdateFeedUrl Condition="'$(UpdateFeedUrl)' == ''">https://api.github.com/repositories/1394625982/releases/latest</UpdateFeedUrl>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<AssemblyMetadata Include="UpdateFeed" Value="$(UpdateFeedUrl)" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<!-- App Icon -->

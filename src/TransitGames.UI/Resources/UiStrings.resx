@@ -18,8 +18,8 @@
   <data name="AreaImport" xml:space="preserve"><value>📄 GeoJSON</value></data>
   <data name="AreaInvalid" xml:space="preserve"><value>Z tych punktów nie da się utworzyć obszaru.</value></data>
   <data name="AreaNamePrompt" xml:space="preserve"><value>Nazwa obszaru</value></data>
-  <data name="AreaNone" xml:space="preserve"><value>Nie wybrano obszaru. Narysuj go, wybierz miasto z OSM albo wczytaj plik GeoJSON.</value></data>
   <data name="AreaNoSaved" xml:space="preserve"><value>Brak zapisanych obszarów.</value></data>
+  <data name="AreaNone" xml:space="preserve"><value>Nie wybrano obszaru. Narysuj go, wybierz miasto z OSM albo wczytaj plik GeoJSON.</value></data>
   <data name="AreaSaved" xml:space="preserve"><value>🕘 Zapisane</value></data>
   <data name="AreaStepTitle" xml:space="preserve"><value>Obszar gry</value></data>
   <data name="AreaSummaryFormat" xml:space="preserve"><value>{0} · {1:0.#} km²</value></data>
@@ -145,6 +145,9 @@ Druga drużyna wybiera na ekranie startowym „Dołącz do gry online” i wpisu
   <data name="SettingsTitle" xml:space="preserve"><value>Ustawienia</value></data>
   <data name="SettingsTracking" xml:space="preserve"><value>Nagrywanie trasy GPS</value></data>
   <data name="SettingsTrackingHint" xml:space="preserve"><value>Zmiany obowiązują od następnego nagrania.</value></data>
+  <data name="SettingsUpdates" xml:space="preserve"><value>Automatyczne aktualizacje</value></data>
+  <data name="SettingsUpdatesCheck" xml:space="preserve"><value>Sprawdź aktualizacje</value></data>
+  <data name="SettingsUpdatesHint" xml:space="preserve"><value>Aplikacja sama szuka nowej wersji i pobiera ją przez Wi-Fi. Instalację potwierdzasz jednym dotknięciem.</value></data>
   <data name="StartGame" xml:space="preserve"><value>Rozpocznij grę</value></data>
   <data name="StartJoinOnline" xml:space="preserve"><value>🔗 Dołącz do gry online</value></data>
   <data name="StartSubtitle" xml:space="preserve"><value>Terenowe gry komunikacyjne</value></data>
@@ -179,12 +182,6 @@ Druga drużyna wybiera na ekranie startowym „Dołącz do gry online” i wpisu
   <data name="TrackDelete" xml:space="preserve"><value>🗑️ Usuń</value></data>
   <data name="TrackDeleteConfirm" xml:space="preserve"><value>Usunąć trasę „{0}”? Tej operacji nie można cofnąć.</value></data>
   <data name="TrackDeleteRecording" xml:space="preserve"><value>Nie można usunąć nagrywanej trasy. Najpierw zatrzymaj nagrywanie.</value></data>
-  <data name="TrackingFailedTitle" xml:space="preserve"><value>Nagrywanie trasy</value></data>
-  <data name="TrackingNotificationChannel" xml:space="preserve"><value>Nagrywanie trasy</value></data>
-  <data name="TrackingNotificationText" xml:space="preserve"><value>Transit Games zapisuje Twoją trasę, także przy wygaszonym ekranie.</value></data>
-  <data name="TrackingNotificationTitle" xml:space="preserve"><value>Nagrywanie trasy GPS</value></data>
-  <data name="TrackingPermissionDenied" xml:space="preserve"><value>Bez dostępu do lokalizacji trasa nie będzie nagrywana. Zezwól aplikacji na lokalizację w ustawieniach systemu.</value></data>
-  <data name="TrackingUnavailable" xml:space="preserve"><value>Nie udało się uruchomić GPS: {0}</value></data>
   <data name="TrackNextEvent" xml:space="preserve"><value>Zdarzenie ▶</value></data>
   <data name="TrackNoEventYet" xml:space="preserve"><value>Przed pierwszym zdarzeniem</value></data>
   <data name="TrackNoPoints" xml:space="preserve"><value>Trasa nie ma jeszcze punktów.</value></data>
@@ -192,14 +189,36 @@ Druga drużyna wybiera na ekranie startowym „Dołącz do gry online” i wpisu
   <data name="TrackPreview" xml:space="preserve"><value>🗺️ Podgląd</value></data>
   <data name="TrackPreviewTitle" xml:space="preserve"><value>Podgląd trasy</value></data>
   <data name="TrackPreviousEvent" xml:space="preserve"><value>◀ Zdarzenie</value></data>
-  <data name="TracksEmpty" xml:space="preserve"><value>Brak nagranych tras.</value></data>
   <data name="TrackShareGeoJson" xml:space="preserve"><value>📤 Udostępnij GeoJSON</value></data>
   <data name="TrackShareGpx" xml:space="preserve"><value>📤 Udostępnij GPX</value></data>
+  <data name="TrackStatsFormat" xml:space="preserve"><value>{0} · {1} · śr. {2:0.0} km/h</value></data>
+  <data name="TrackingFailedTitle" xml:space="preserve"><value>Nagrywanie trasy</value></data>
+  <data name="TrackingNotificationChannel" xml:space="preserve"><value>Nagrywanie trasy</value></data>
+  <data name="TrackingNotificationText" xml:space="preserve"><value>Transit Games zapisuje Twoją trasę, także przy wygaszonym ekranie.</value></data>
+  <data name="TrackingNotificationTitle" xml:space="preserve"><value>Nagrywanie trasy GPS</value></data>
+  <data name="TrackingPermissionDenied" xml:space="preserve"><value>Bez dostępu do lokalizacji trasa nie będzie nagrywana. Zezwól aplikacji na lokalizację w ustawieniach systemu.</value></data>
+  <data name="TrackingUnavailable" xml:space="preserve"><value>Nie udało się uruchomić GPS: {0}</value></data>
+  <data name="TracksEmpty" xml:space="preserve"><value>Brak nagranych tras.</value></data>
   <data name="TracksManualName" xml:space="preserve"><value>Własna trasa</value></data>
   <data name="TracksRecordingFormat" xml:space="preserve"><value>● Nagrywanie: {0}</value></data>
   <data name="TracksStartManual" xml:space="preserve"><value>▶ Nagrywaj trasę</value></data>
   <data name="TracksStop" xml:space="preserve"><value>■ Zatrzymaj</value></data>
-  <data name="TrackStatsFormat" xml:space="preserve"><value>{0} · {1} · śr. {2:0.0} km/h</value></data>
   <data name="TracksTitle" xml:space="preserve"><value>Trasy GPS</value></data>
+  <data name="UpdateAvailableFormat" xml:space="preserve"><value>Nowa wersja {0}</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Nie udało się sprawdzić aktualizacji. Sprawdź połączenie z internetem.</value></data>
+  <data name="UpdateDoneBody" xml:space="preserve"><value>Dotknij, aby otworzyć.</value></data>
+  <data name="UpdateDoneFormat" xml:space="preserve"><value>Zaktualizowano do wersji {0}</value></data>
+  <data name="UpdateDownloadFailed" xml:space="preserve"><value>Nie udało się pobrać aktualizacji. Spróbuj ponownie.</value></data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve"><value>Pobieranie wersji {0}: {1:P0}</value></data>
+  <data name="UpdateDuringGame" xml:space="preserve"><value>Trwa gra. Na czas instalacji nagrywanie trasy i wysyłanie pozycji się zatrzyma. Najlepiej, żeby wszyscy gracze mieli tę samą wersję.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Aktualizuj</value></data>
+  <data name="UpdateInstallFailedFormat" xml:space="preserve"><value>Nie udało się zainstalować aktualizacji: {0}</value></data>
+  <data name="UpdateInstalledFormat" xml:space="preserve"><value>Zainstalowana wersja: {0}</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Później</value></data>
+  <data name="UpdateNone" xml:space="preserve"><value>Masz najnowszą wersję.</value></data>
+  <data name="UpdateOpenSettings" xml:space="preserve"><value>Otwórz ustawienia</value></data>
+  <data name="UpdatePermission" xml:space="preserve"><value>Android wymaga jednorazowej zgody. Włącz „Zezwalaj z tego źródła” dla Transit Games, wróć i dotknij przycisku nowej wersji na ekranie startowym.</value></data>
+  <data name="UpdateSizeFormat" xml:space="preserve"><value>Do pobrania: {0:0} MB.</value></data>
+  <data name="UpdateWillClose" xml:space="preserve"><value>Aplikacja zamknie się na chwilę, a potem powiadomienie pozwoli ją otworzyć.</value></data>
   <data name="Yes" xml:space="preserve"><value>Tak</value></data>
 </root>

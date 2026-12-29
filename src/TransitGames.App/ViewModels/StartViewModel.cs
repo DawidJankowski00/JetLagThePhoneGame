@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TransitGames.App.Updates;
 using TransitGames.Core.Games;
 using TransitGames.Core.Sessions;
 using TransitGames.UI.Games;
@@ -25,13 +26,18 @@ public sealed partial class StartViewModel : ObservableObject
     private readonly GameUiRegistry _uiRegistry;
     private readonly GameSessionManager _sessions;
     private readonly INavigationService _navigation;
+    private readonly UpdatePrompt _updatePrompt;
 
     public StartViewModel(
         GameRegistry registry,
         GameUiRegistry uiRegistry,
         GameSessionManager sessions,
-        INavigationService navigation)
+        INavigationService navigation,
+        UpdateService updates,
+        UpdatePrompt updatePrompt)
     {
+        Updates = updates;
+        _updatePrompt = updatePrompt;
         _registry = registry;
         _uiRegistry = uiRegistry;
         _sessions = sessions;
@@ -40,6 +46,8 @@ public sealed partial class StartViewModel : ObservableObject
     }
 
     public ObservableCollection<GameCard> Games { get; }
+
+    public UpdateService Updates { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasResumableSession))]
@@ -62,7 +70,15 @@ public sealed partial class StartViewModel : ObservableObject
         }
 
         s_autoResumeDone = true;
+        await Updates.CheckAutomaticallyAsync();
+        if (ResumeText is null) // never in the middle of a game
+        {
+            await _updatePrompt.OfferOnceAsync();
+        }
     }
+
+    [RelayCommand]
+    private Task UpdateAsync() => _updatePrompt.AskAndInstallAsync();
 
     [RelayCommand]
     private Task JoinOnlineAsync() => _navigation.GoToAsync(Routes.JoinGame);

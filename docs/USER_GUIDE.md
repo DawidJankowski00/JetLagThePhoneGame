@@ -31,6 +31,12 @@ pytań, celów i wyników — zasady fair play zostają po stronie graczy.
 Gra zapisuje się na bieżąco. Jeśli telefon zamknie aplikację, po jej otwarciu wrócisz do gry. „Wyjdź” zostawia grę
 otwartą (trwa dalej w świecie), „Zakończ” kończy ją — w grze online na wszystkich telefonach.
 
+## Aktualizacje
+
+Na Androidzie aplikacja sama znajduje nową wersję i pobiera ją przez Wi-Fi. Wystarczy dotknąć „Aktualizuj”; aplikacja zamknie się na
+chwilę, a powiadomienie pozwoli ją otworzyć. Gry i ustawienia zostają. Za pierwszym razem Android prosi o zgodę „Zezwalaj z tego
+źródła”. Wyłącznik i „Sprawdź aktualizacje” są w Ustawieniach. Wszyscy gracze powinni mieć tę samą wersję.
+
 ## Chowany (Hide and Seek)
 
 Tylko online — każdy gracz potrzebuje telefonu z aplikacją. Jedna osoba się ukrywa, reszta szuka razem. Znaleziony wraca

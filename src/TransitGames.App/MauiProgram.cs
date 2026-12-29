@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using SkiaSharp.Views.Maui.Controls.Hosting;
 using TransitGames.App.Pages;
 using TransitGames.App.Services;
+using TransitGames.App.Updates;
 using TransitGames.App.ViewModels;
 using TransitGames.Core;
 using TransitGames.Core.Location;
@@ -45,10 +46,17 @@ public static class MauiProgram
 #if ANDROID
         services.AddSingleton<ILocationTracker, TransitGames.App.Tracking.AndroidLocationTracker>();
         services.AddSingleton<TransitGames.UI.Notifications.INotificationScheduler, TransitGames.App.Notifications.AndroidNotificationScheduler>();
+        services.AddSingleton<IUpdateInstaller, AndroidUpdateInstaller>();
 #elif IOS
+        services.AddSingleton<IUpdateInstaller, NoUpdateInstaller>();
         services.AddSingleton<ILocationTracker, TransitGames.App.Tracking.IosLocationTracker>();
         services.AddSingleton<TransitGames.UI.Notifications.INotificationScheduler, TransitGames.App.Notifications.IosNotificationScheduler>();
 #endif
+
+        services.AddSingleton(Connectivity.Current);
+        services.AddSingleton(AppInfo.Current);
+        services.AddSingleton(UpdateService.CreateFeed());
+        services.AddSingleton<UpdateService>().AddSingleton<UpdatePrompt>();
 
         // Games: one line per game.
         services.AddGame<HideAndSeekUiModule>();

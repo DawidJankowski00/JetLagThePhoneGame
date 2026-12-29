@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TransitGames.App.Updates;
 using TransitGames.Sync;
 using TransitGames.UI.Notifications;
 using TransitGames.UI.Resources;
@@ -21,6 +22,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly OnlinePreferences _online;
     private readonly OnlineServerClient _server;
     private readonly GameNotificationCoordinator _notifications;
+    private readonly UpdatePrompt _updatePrompt;
     private bool _initialized;
 
     public SettingsViewModel(
@@ -29,8 +31,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         TrackingPreferences tracking,
         OnlinePreferences online,
         OnlineServerClient server,
-        GameNotificationCoordinator notifications)
+        GameNotificationCoordinator notifications,
+        UpdateService updates,
+        UpdatePrompt updatePrompt)
     {
+        Updates = updates;
+        _updatePrompt = updatePrompt;
+        AutoUpdate = updates.IsAutomatic;
         _preferences = preferences;
         _dialogs = dialogs;
         _tracking = tracking;
@@ -77,6 +84,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     public IReadOnlyList<Option<int>> MinDistances { get; }
 
     public IReadOnlyList<Option<int>> MaxAccuracies { get; }
+
+    public UpdateService Updates { get; }
+
+    [ObservableProperty]
+    public partial bool AutoUpdate { get; set; }
 
     [ObservableProperty]
     public partial Option<string> SelectedLanguage { get; set; }
@@ -151,6 +163,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         _preferences.NotificationsEnabled = value;
         _notifications.OnPreferenceChanged();
     });
+
+    partial void OnAutoUpdateChanged(bool value) => Save(() => Updates.IsAutomatic = value);
+
+    /// <summary>Looks for a new version now; when there is one, offers to install it.</summary>
+    [RelayCommand]
+    private Task CheckForUpdateAsync() => _updatePrompt.CheckNowAsync();
 
     partial void OnBatterySaverChanged(bool value) => Save(() => _tracking.BatterySaver = value);
 

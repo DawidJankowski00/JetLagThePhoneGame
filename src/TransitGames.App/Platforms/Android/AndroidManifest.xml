@@ -18,6 +18,9 @@
 	     Android 12. Without either, reminders fall back to inexact alarms (see docs/DECISIONS.md). -->
 	<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 	<uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+	<!-- Updates from the project's releases: the app installs new versions of itself, from Android 12 without a question. -->
+	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+	<uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 	<!-- Hide and Seek: photos and recordings as answers. The app works without a camera or a microphone. -->
 	<uses-permission android:name="android.permission.CAMERA" />
 	<uses-permission android:name="android.permission.RECORD_AUDIO" />
