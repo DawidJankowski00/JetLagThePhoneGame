@@ -214,6 +214,7 @@ Druga drużyna wybiera na ekranie startowym „Dołącz do gry online” i wpisu
   <data name="UpdateInstall" xml:space="preserve"><value>Aktualizuj</value></data>
   <data name="UpdateInstallFailedFormat" xml:space="preserve"><value>Nie udało się zainstalować aktualizacji: {0}</value></data>
   <data name="UpdateInstalledFormat" xml:space="preserve"><value>Zainstalowana wersja: {0}</value></data>
+  <data name="UpdateInstallingFormat" xml:space="preserve"><value>Instalowanie wersji {0}…</value></data>
   <data name="UpdateLater" xml:space="preserve"><value>Później</value></data>
   <data name="UpdateNone" xml:space="preserve"><value>Masz najnowszą wersję.</value></data>
   <data name="UpdateOpenSettings" xml:space="preserve"><value>Otwórz ustawienia</value></data>

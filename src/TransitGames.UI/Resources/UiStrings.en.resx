@@ -214,6 +214,7 @@ The other team taps “Join an online game” on the start screen and enters thi
   <data name="UpdateInstall" xml:space="preserve"><value>Update</value></data>
   <data name="UpdateInstallFailedFormat" xml:space="preserve"><value>The update could not be installed: {0}</value></data>
   <data name="UpdateInstalledFormat" xml:space="preserve"><value>Installed version: {0}</value></data>
+  <data name="UpdateInstallingFormat" xml:space="preserve"><value>Installing version {0}…</value></data>
   <data name="UpdateLater" xml:space="preserve"><value>Later</value></data>
   <data name="UpdateNone" xml:space="preserve"><value>You have the latest version.</value></data>
   <data name="UpdateOpenSettings" xml:space="preserve"><value>Open settings</value></data>

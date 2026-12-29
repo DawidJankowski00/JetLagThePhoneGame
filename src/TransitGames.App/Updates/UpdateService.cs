@@ -58,9 +58,15 @@ public sealed partial class UpdateService : ObservableObject
     [NotifyPropertyChangedFor(nameof(BannerText))]
     public partial double? Progress { get; private set; }
 
+    /// <summary>The system is replacing the app, which takes a while on slow phones.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BannerText))]
+    public partial bool IsInstalling { get; private set; }
+
     public bool HasUpdate => Available is not null;
 
     public string? BannerText => Available is not { } release ? null
+        : IsInstalling ? string.Format(UiStrings.UpdateInstallingFormat, release.Version)
         : Progress is { } progress ? string.Format(UiStrings.UpdateDownloadingFormat, release.Version, progress)
         : string.Format(UiStrings.UpdateAvailableFormat, release.Version);
 
@@ -118,7 +124,15 @@ public sealed partial class UpdateService : ObservableObject
     public async Task<string?> InstallAsync(AppRelease release)
     {
         await DownloadAsync(release);
-        return await _installer.InstallAsync(PathOf(release));
+        IsInstalling = true;
+        try
+        {
+            return await _installer.InstallAsync(PathOf(release));
+        }
+        finally
+        {
+            IsInstalling = false;
+        }
     }
 
     private static string PathOf(AppRelease release) => Path.Combine(Folder, $"{release.Version}.apk");

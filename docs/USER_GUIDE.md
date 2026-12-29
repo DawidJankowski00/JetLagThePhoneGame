@@ -35,7 +35,7 @@ otwartą (trwa dalej w świecie), „Zakończ” kończy ją — w grze online n
 
 Na Androidzie aplikacja sama znajduje nową wersję i pobiera ją przez Wi-Fi. Wystarczy dotknąć „Aktualizuj”; aplikacja zamknie się na
 chwilę, a powiadomienie pozwoli ją otworzyć. Gry i ustawienia zostają. Za pierwszym razem Android prosi o zgodę „Zezwalaj z tego
-źródła”. Wyłącznik i „Sprawdź aktualizacje” są w Ustawieniach. Wszyscy gracze powinni mieć tę samą wersję.
+źródła”, a Google Play Protect może zapytać o skan aplikacji; na oba pytania się zgódź. Wyłącznik i „Sprawdź aktualizacje” są w Ustawieniach. Wszyscy gracze powinni mieć tę samą wersję.
 
 ## Chowany (Hide and Seek)
 

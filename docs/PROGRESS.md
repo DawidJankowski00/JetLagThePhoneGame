@@ -319,3 +319,19 @@ fizyczne, iOS (kompilacja w CI), gra w skali całego kraju (sama mapa liczy się
 
 **Do zrobienia przy wdrożeniu:** przebudować kontener serwera (`docker compose up -d --build`, protokół 5) i zaktualizować
 aplikację na wszystkich telefonach.
+
+## ✅ Automatyczne aktualizacje (2026-12-29)
+
+Zlecenie użytkownika. Opis: [RELEASING.md](RELEASING.md), uzasadnienia: [DECISIONS.md](DECISIONS.md), sekcja „Automatyczne aktualizacje”.
+
+**Działa:** aplikacja na Androida znajduje wydania na GitHubie, pobiera je przez Wi-Fi i instaluje po jednym dotknięciu; przycisk na
+ekranie startowym, wyłącznik i ręczne sprawdzanie w Ustawieniach; powiadomienie po aktualizacji. Tag `vX.Y.Z` uruchamia
+`release.yml`: testy, budowa, podpis, kontrola certyfikatu, wydanie.
+
+**Zweryfikowano na emulatorze** (wersje wydaniowe, lokalny serwer zamiast GitHuba): aktualizacja 0.1.1 → 0.2.1 z pytaniem, zgodą
+systemu, pytaniem Play Protect, instalacją bez okna systemu i powiadomieniem; prawdziwy GitHub bez wydań → „Masz najnowszą wersję”.
+Wersja 0.2.0 z docelowym podpisem działa na Samsungu z Androidem 13.
+
+**Niesprawdzone:** aktualizacja na fizycznym telefonie, Android starszy niż 12, aktualizacja w trakcie gry.
+
+- Testy modułu Core: 57/57 (10 nowych).

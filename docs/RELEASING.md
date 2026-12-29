@@ -29,6 +29,7 @@ w zakładce Actions to próba: buduje i podpisuje aplikację, ale niczego nie pu
   nie pyta.
 - Pyta raz na wersję; potem na ekranie startowym zostaje przycisk „Nowa wersja”. Ustawienia mają wyłącznik i „Sprawdź aktualizacje”.
 - Za pierwszym razem Android prosi o zgodę „Zezwalaj z tego źródła”.
+- Google Play Protect może zapytać o przeskanowanie nieznanej aplikacji; trzeba się zgodzić, inaczej instalacja nie ruszy.
 - Od Androida 12 instalacja idzie bez dalszych pytań, wcześniej pojawia się okno systemu. Aplikacja się zamyka, a powiadomienie
   pozwala otworzyć nową wersję. Gry i ustawienia zostają.
 - **iPhone:** aplikacje nie mogą tam aktualizować się same (wymaga to App Store albo TestFlight), więc opcji nie widać.

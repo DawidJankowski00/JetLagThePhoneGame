@@ -48,7 +48,7 @@ public sealed class UpdateFeed(HttpClient http, Uri latestRelease)
     {
         var part = path + ".part";
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        long received = 0;
+        long received = 0, reported = 0;
         using (var request = Request(release.Package))
         using (var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false))
         {
@@ -62,9 +62,11 @@ public sealed class UpdateFeed(HttpClient http, Uri latestRelease)
                 hash.AppendData(buffer, 0, read);
                 await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
                 received += read;
-                if (release.Size > 0)
+                if (release.Size > 0 && Math.Min(100, received * 100 / release.Size) is var percent && percent > reported)
                 {
-                    progress?.Report(Math.Min(1, (double)received / release.Size));
+                    // Not after every read: the network gives small pieces and the screen would be busy only with this.
+                    reported = percent;
+                    progress?.Report(percent / 100.0);
                 }
             }
         }
