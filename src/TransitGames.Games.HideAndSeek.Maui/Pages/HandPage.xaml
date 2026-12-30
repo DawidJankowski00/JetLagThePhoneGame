@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.HideAndSeek.Maui.ViewModels"
+             xmlns:views="clr-namespace:TransitGames.Games.HideAndSeek.Maui.Views"
+             xmlns:res="clr-namespace:TransitGames.Games.HideAndSeek.Resources;assembly=TransitGames.Games.HideAndSeek"
+             x:Class="TransitGames.Games.HideAndSeek.Maui.Pages.HandPage"
+             x:DataType="vm:HandViewModel"
+             Title="{x:Static res:HideAndSeekStrings.HandTitle}"
+             Style="{StaticResource PageBackground}">
+    <CollectionView ItemsSource="{Binding Deck}" SelectionMode="None">
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="12" Spacing="8">
+                <VerticalStackLayout IsVisible="{Binding IsHider}" Spacing="8">
+                    <Label Text="{Binding TaskText}" IsVisible="{Binding HasTask}" Style="{StaticResource HintBanner}" Margin="-12,0" />
+                    <FlexLayout IsVisible="{Binding IsChoosing}" Wrap="Wrap" BindableLayout.ItemsSource="{Binding Drawn}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CardTile">
+                                <views:CardTagView FlexLayout.Basis="33.3%">
+                                    <views:CardTagView.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ToggleDrawnCommand, Source={RelativeSource AncestorType={x:Type vm:HandViewModel}}, x:DataType=vm:HandViewModel}" CommandParameter="{Binding}" />
+                                    </views:CardTagView.GestureRecognizers>
+                                </views:CardTagView>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                    <Label Text="{Binding DetailText}" IsVisible="{Binding HasDetail}" Style="{StaticResource Caption}" />
+                    <Button Text="{Binding ConfirmText}" IsVisible="{Binding HasTask}" IsEnabled="{Binding CanConfirm}" Command="{Binding ConfirmCommand}" Style="{StaticResource BigButton}" />
+                    <Button Text="{x:Static res:HideAndSeekStrings.Cancel}" IsVisible="{Binding IsPaying}" Command="{Binding CancelPayingCommand}" Style="{StaticResource BigSecondaryButton}" />
+                    <Label Text="{Binding HandText}" FontSize="18" FontAttributes="Bold" />
+                    <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Hand}">
+                        <BindableLayout.EmptyViewTemplate>
+                            <DataTemplate>
+                                <Label Text="{x:Static res:HideAndSeekStrings.HandEmpty}" Style="{StaticResource Caption}" />
+                            </DataTemplate>
+                        </BindableLayout.EmptyViewTemplate>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CardTile">
+                                <views:CardTagView FlexLayout.Basis="33.3%">
+                                    <views:CardTagView.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding TapHandCommand, Source={RelativeSource AncestorType={x:Type vm:HandViewModel}}, x:DataType=vm:HandViewModel}" CommandParameter="{Binding}" />
+                                    </views:CardTagView.GestureRecognizers>
+                                </views:CardTagView>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+                <Label Text="{Binding DeckText}" FontSize="18" FontAttributes="Bold" Margin="0,8,0,0" />
+            </VerticalStackLayout>
+        </CollectionView.Header>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:DeckRow">
+                <Grid ColumnDefinitions="6,34,*" ColumnSpacing="8" Padding="12,8">
+                    <BoxView Color="{Binding Color}" CornerRadius="3" />
+                    <Label Grid.Column="1" Text="{Binding Count}" FontSize="16" FontAttributes="Bold" />
+                    <VerticalStackLayout Grid.Column="2">
+                        <Label Text="{Binding Title}" FontAttributes="Bold" />
+                        <Label Text="{Binding Text}" Style="{StaticResource Caption}" FontSize="13" />
+                    </VerticalStackLayout>
+                </Grid>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

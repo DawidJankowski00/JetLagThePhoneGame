@@ -15,7 +15,7 @@
 		<ApplicationId>com.dawidjankowski.transitgames</ApplicationId>
 
 		<!-- Versions. A release passes its own AppVersion (see docs/RELEASING.md); Android compares the number made of it. -->
-		<AppVersion Condition="'$(AppVersion)' == ''">0.2.1</AppVersion>
+		<AppVersion Condition="'$(AppVersion)' == ''">0.3.0</AppVersion>
 		<ApplicationDisplayVersion>$(AppVersion)</ApplicationDisplayVersion>
 		<ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(AppVersion)').Major), 1000000)), $([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(AppVersion)').Minor), 1000)), $([System.Version]::Parse('$(AppVersion)').Build)))))</ApplicationVersion>
 

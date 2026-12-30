@@ -7,7 +7,7 @@
              x:DataType="vm:QuestionMenuViewModel"
              Title="{x:Static res:HideAndSeekStrings.ActionAsk}"
              Style="{StaticResource PageBackground}">
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
         <!-- The lines of the timetable. -->
         <FlexLayout Padding="6" HeightRequest="78" BindableLayout.ItemsSource="{Binding Lines}">
             <BindableLayout.ItemTemplate>
@@ -25,7 +25,8 @@
             </BindableLayout.ItemTemplate>
         </FlexLayout>
         <Label Grid.Row="1" Text="{Binding BlockText}" IsVisible="{Binding HasBlock}" Style="{StaticResource HintBanner}" />
-        <CollectionView Grid.Row="2" ItemsSource="{Binding Departures}" SelectionMode="None">
+        <Label Grid.Row="2" Text="{Binding RewardText}" IsVisible="{Binding HasReward}" Style="{StaticResource Caption}" Margin="12,2" />
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Departures}" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:DepartureRow">
                     <Grid ColumnDefinitions="6,*,Auto" ColumnSpacing="10" Padding="12,8" Opacity="{Binding Opacity}">
@@ -42,6 +43,6 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" VerticalOptions="Center" />
+        <ActivityIndicator Grid.RowSpan="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" VerticalOptions="Center" />
     </Grid>
 </ContentPage>

@@ -14,6 +14,7 @@
                     <Label Text="{Binding CategoryText}" Style="{StaticResource Caption}" />
                     <Label Text="{Binding QuestionText}" FontSize="20" FontAttributes="Bold" />
                     <Label Text="{Binding RuleText}" IsVisible="{Binding HasRule}" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding SpotText}" IsVisible="{Binding HasSpot}" FontAttributes="Bold" />
                     <Label Text="{Binding TimeText}" FontAttributes="Bold" TextColor="{StaticResource Warning}" />
                 </VerticalStackLayout>
             </Border>
@@ -56,6 +57,8 @@
                 </Button.Triggers>
             </Button>
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Button Text="{x:Static res:HideAndSeekStrings.UseRefusal}" Style="{StaticResource BigSecondaryButton}" Command="{Binding UseRefusalCommand}" IsVisible="{Binding CanUseRefusal}" IsEnabled="{Binding IsIdle}" />
+            <Button Text="{x:Static res:HideAndSeekStrings.UseSwap}" Style="{StaticResource BigSecondaryButton}" Command="{Binding UseSwapCommand}" IsVisible="{Binding CanUseSwap}" IsEnabled="{Binding IsIdle}" />
             <Button Text="{x:Static res:HideAndSeekStrings.AnswerRefuse}" Style="{StaticResource BigSecondaryButton}" Command="{Binding RefuseCommand}" IsVisible="{Binding CanRefuse}" IsEnabled="{Binding IsIdle}" />
         </VerticalStackLayout>
     </ScrollView>

@@ -46,6 +46,14 @@ public static class PlaceCategories
         new("zoo", PlaceShape.Point, ["nwr[\"tourism\"=\"zoo\"]"]),
         new("airport", PlaceShape.Point, ["nwr[\"aeroway\"=\"aerodrome\"][\"iata\"]", "nwr[\"aeroway\"=\"aerodrome\"][\"icao\"]"]),
         new("city", PlaceShape.Point, ["node[\"place\"=\"city\"]"]),
+        new("castle", PlaceShape.Point, ["nwr[\"historic\"=\"castle\"][\"name\"]"]),
+        new("golf", PlaceShape.Point, ["nwr[\"leisure\"=\"golf_course\"]"]),
+        new("courthouse", PlaceShape.Point, ["nwr[\"amenity\"=\"courthouse\"]"]),
+        new("stadium", PlaceShape.Point, ["nwr[\"leisure\"=\"stadium\"][\"name\"]"]),
+        new("mall", PlaceShape.Point, ["nwr[\"shop\"=\"mall\"]"]),
+        new("swimming", PlaceShape.Point, ["nwr[\"leisure\"=\"water_park\"]", "nwr[\"leisure\"=\"sports_centre\"][\"sport\"=\"swimming\"]"]),
+        new("police", PlaceShape.Point, ["nwr[\"amenity\"=\"police\"]"]),
+        new("fire", PlaceShape.Point, ["nwr[\"amenity\"=\"fire_station\"]"]),
         new(DistrictId, PlaceShape.Area, []),
     ];
 

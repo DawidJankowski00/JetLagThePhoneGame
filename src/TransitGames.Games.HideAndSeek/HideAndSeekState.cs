@@ -1,5 +1,6 @@
 using TransitGames.Core.Games;
 using TransitGames.Core.Geography;
+using TransitGames.Games.HideAndSeek.Cards;
 using TransitGames.Games.HideAndSeek.Curses;
 using TransitGames.Games.HideAndSeek.Questions;
 
@@ -38,9 +39,29 @@ public sealed class HidingRound
 
     /// <summary>The host confirmed the find because the hider's phone did not.</summary>
     public bool Forced { get; set; }
+
+    // The rest is for the expert mode.
+
+    /// <summary>The hider's cards. The seekers' screens only show how many there are.</summary>
+    public List<HandCard> Hand { get; set; } = [];
+
+    /// <summary>Cards the hider still has to choose from, the oldest first.</summary>
+    public List<CardDraw> Draws { get; set; } = [];
+
+    /// <summary>Ids of the cards out of the game until the deck is shuffled.</summary>
+    public List<string> Discarded { get; set; } = [];
+
+    /// <summary>Places in the hand on top of <see cref="HideAndSeekSettings.HandLimit"/>.</summary>
+    public int ExtraRoom { get; set; }
+
+    /// <summary>The seekers are travelling with this one.</summary>
+    public ThermometerRun? Thermometer { get; set; }
 }
 
-/// <summary>Dice the hider bought and the curse they gave.</summary>
+/// <summary>A thermometer the seekers started: they ask when they are far enough from <paramref name="From"/>.</summary>
+public sealed record ThermometerRun(string QuestionId, GeoPoint From, DateTimeOffset At);
+
+/// <summary>Dice the hider bought and the curse they gave, or a curse played as a card (without dice).</summary>
 public sealed class CurseRoll
 {
     public Guid Id { get; set; }
@@ -48,6 +69,9 @@ public sealed class CurseRoll
     public DateTimeOffset At { get; set; }
     public List<int> Dice { get; set; } = [];
     public string CurseId { get; set; } = string.Empty;
+
+    /// <summary>The number the hider named, see <see cref="CurseDefinition.MaxNumber"/>.</summary>
+    public int? Number { get; set; }
 
     /// <summary>Tasks: when the seekers reported them as done.</summary>
     public DateTimeOffset? DoneAt { get; set; }
@@ -100,4 +124,6 @@ public sealed class LocalNotes
 public sealed record ActiveCurse(CurseRoll Roll, CurseDefinition Curse, DateTimeOffset? Until);
 
 /// <summary>One hiding run in the standings.</summary>
-public sealed record HidingRun(GamePlayer Hider, int Round, TimeSpan Time, bool IsRunning);
+/// <param name="Time">With the bonus.</param>
+/// <param name="Bonus">Minutes from cards; only known once the round is over.</param>
+public sealed record HidingRun(GamePlayer Hider, int Round, TimeSpan Time, bool IsRunning, TimeSpan Bonus = default);

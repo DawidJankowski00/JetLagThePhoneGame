@@ -108,6 +108,22 @@ public sealed partial class HideAndSeekSettingsViewModel : ObservableObject
         set => Set(value, v => _settings.DiePrice = v);
     }
 
+    public bool ExpertMode
+    {
+        get => _settings.ExpertMode;
+        set
+        {
+            if (value != _settings.ExpertMode)
+            {
+                _settings.ApplyExpertMode(value);
+                OnPropertyChanged(string.Empty);
+            }
+        }
+    }
+
+    /// <summary>Coins, dice and their table exist only without the expert mode.</summary>
+    public bool HasDice => !_settings.ExpertMode;
+
     public bool NightBreakEnabled
     {
         get => _settings.NightBreakEnabled;

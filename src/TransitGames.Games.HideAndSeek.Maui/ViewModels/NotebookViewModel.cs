@@ -94,8 +94,8 @@ public sealed partial class NotebookViewModel : ObservableObject
         Heading = string.Join(" · ",
             string.Format(HideAndSeekStrings.RoundRowFormat, asked.Round + 1, session.NameOf(session.Rounds[asked.Round].HiderId)),
             HideAndSeekTexts.Category(question.Category),
-            asked.AskedAt.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture),
-            HideAndSeekTexts.Coins(session.PriceOf(asked))),
+            asked.AskedAt.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture))
+            + (session.IsExpert ? string.Empty : " · " + HideAndSeekTexts.Coins(session.PriceOf(asked))),
         Question = HideAndSeekTexts.Question(question, asked.Spec),
         Answer = HideAndSeekTexts.Answer(question, asked.Answer),
         Media = asked.Answer?.Media,

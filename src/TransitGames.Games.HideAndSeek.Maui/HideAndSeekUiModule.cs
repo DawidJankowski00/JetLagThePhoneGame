@@ -19,6 +19,7 @@ public sealed class HideAndSeekUiModule : GameUiModule<HideAndSeekModule>
     public const string MenuRoute = "hideandseek-menu";
     public const string AnswerRoute = "hideandseek-answer";
     public const string DiceRoute = "hideandseek-dice";
+    public const string HandRoute = "hideandseek-hand";
     public const string NotebookRoute = "hideandseek-notebook";
     public const string ResultsRoute = "hideandseek-results";
 
@@ -30,6 +31,7 @@ public sealed class HideAndSeekUiModule : GameUiModule<HideAndSeekModule>
         new(MenuRoute, typeof(QuestionMenuPage)),
         new(AnswerRoute, typeof(AnswerPage)),
         new(DiceRoute, typeof(DicePage)),
+        new(HandRoute, typeof(HandPage)),
         new(NotebookRoute, typeof(NotebookPage)),
         new(ResultsRoute, typeof(ResultsPage)),
     ];
@@ -42,6 +44,8 @@ public sealed class HideAndSeekUiModule : GameUiModule<HideAndSeekModule>
         HideAndSeekEvents.RoundStarted => "🔄",
         HideAndSeekEvents.CurseRolled => "🎲",
         HideAndSeekEvents.TaskReported => "✅",
+        HideAndSeekEvents.ThermometerStarted => "🌡️",
+        HideAndSeekEvents.CardPlayed => "🧳",
         HideAndSeekEvents.FindReported => "✋",
         HideAndSeekEvents.EndgameStarted => "🔦",
         HideAndSeekEvents.GameEnded => "🏆",
@@ -69,6 +73,7 @@ public sealed class HideAndSeekUiModule : GameUiModule<HideAndSeekModule>
         services.AddTransient<QuestionMenuViewModel>();
         services.AddTransient<AnswerViewModel>();
         services.AddTransient<DiceViewModel>();
+        services.AddTransient<HandViewModel>();
         services.AddTransient<NotebookViewModel>();
         services.AddTransient<ResultsViewModel>();
     }

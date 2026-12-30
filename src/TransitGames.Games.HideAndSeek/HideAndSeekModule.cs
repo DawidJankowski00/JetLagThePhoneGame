@@ -34,7 +34,7 @@ public sealed class HideAndSeekModule : GameModule<HideAndSeekSettings, HideAndS
     /// <summary>Everybody joins as a seeker; the start draws who hides first.</summary>
     public override string? InitialRoleId => HideAndSeekRoles.Seeker;
 
-    public override IReadOnlyList<GameRole> Roles { get; } =
+    public override IReadOnlyList<GameRole> Roles =>
     [
         new(HideAndSeekRoles.Hider, HideAndSeekStrings.RoleHider, HideAndSeekStrings.RoleHiderDescription),
         new(HideAndSeekRoles.Seeker, HideAndSeekStrings.RoleSeeker, HideAndSeekStrings.RoleSeekerDescription),
@@ -115,6 +115,7 @@ public sealed class HideAndSeekModule : GameModule<HideAndSeekSettings, HideAndS
             HideAndSeekEvents.QuestionAnswered when !hider => new("a." + gameEvent.Id, HideAndSeekStrings.NotifyAnswerTitle, $"{gameEvent.Title} {details}"),
             HideAndSeekEvents.CurseRolled when !hider => new("curse." + gameEvent.Id, gameEvent.Title, details),
             HideAndSeekEvents.FindReported when hider => new("find." + gameEvent.Id, HideAndSeekStrings.NotifyFindTitle, gameEvent.Title),
+            HideAndSeekEvents.ThermometerStarted when hider => new("thermo." + gameEvent.Id, gameEvent.Title, details),
             HideAndSeekEvents.EndgameStarted when hider => new("endgame", gameEvent.Title, HideAndSeekStrings.NotifyEndgameBody),
             HideAndSeekEvents.RoundStarted => new("round", HideAndSeekStrings.NotifyRoundTitle, gameEvent.Title),
             HideAndSeekEvents.GameEnded => new("end", HideAndSeekStrings.NotifyGameEndedTitle, gameEvent.Title),
@@ -141,7 +142,7 @@ public sealed class HideAndSeekModule : GameModule<HideAndSeekSettings, HideAndS
             string.Format(HideAndSeekStrings.RoundRowFormat, r.Index + 1, session.NameOf(r.HiderId)),
             string.Format(
                 HideAndSeekStrings.RoundRowDetailsFormat,
-                HideAndSeekTexts.Duration(session.HiddenFor(r, now)),
+                HideAndSeekTexts.Duration(session.ScoreOf(r, now)),
                 session.QuestionsOf(r.Index).Count.ToString(CultureInfo.CurrentCulture),
                 session.Rolls.Count(x => x.Round == r.Index).ToString(CultureInfo.CurrentCulture))));
         return new GameResult(HideAndSeekTexts.Headline(session, now), [.. standings, .. rounds]);

@@ -10,9 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Question menu and curse table (own texts). -->
+    <!-- Question menu, curse table and deck of the expert mode (own texts). -->
     <EmbeddedResource Include="Questions\menu.json" LogicalName="menu.json" />
     <EmbeddedResource Include="Curses\curses.json" LogicalName="curses.json" />
+    <EmbeddedResource Include="Cards\deck.json" LogicalName="deck.json" />
   </ItemGroup>
 
   <ItemGroup>

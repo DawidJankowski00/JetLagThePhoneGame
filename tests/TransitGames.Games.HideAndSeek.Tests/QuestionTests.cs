@@ -6,6 +6,7 @@ using TransitGames.Games.HideAndSeek.Questions;
 using TransitGames.Games.HideAndSeek.Sync;
 using TransitGames.Geo.Areas;
 using TransitGames.Geo.Places;
+using TransitGames.Geo.Weather;
 
 namespace TransitGames.Games.HideAndSeek.Tests;
 
@@ -20,8 +21,8 @@ public class QuestionTests
         settings.ApplyPreset(preset);
         var menu = settings.Menu;
         Assert.Equal(76, menu.Questions.Count);
-        Assert.Equal([16, 10, 14, 12, 24], Enum.GetValues<QuestionCategory>().Select(c => menu.In(c).Count()));
-        Assert.Equal([40, 30, 15, 10, 10], Enum.GetValues<QuestionCategory>().Select(c => menu.Prices[c]));
+        Assert.Equal([16, 10, 14, 12, 24], menu.Categories.Order().Select(c => menu.In(c).Count()));
+        Assert.Equal([40, 30, 15, 10, 10], menu.Categories.Order().Select(c => menu.Prices[c]));
         Assert.Equal(1, menu.In(QuestionCategory.Radar).Count(q => settings.RadarRadius(q) is null));
         foreach (var question in menu.Questions)
         {
@@ -221,11 +222,14 @@ public class QuestionTests
     /// map, even when they walk to another end of the zone afterwards.
     /// </summary>
     [Theory]
-    [InlineData(HideAndSeekPreset.City)]
-    [InlineData(HideAndSeekPreset.Expedition)]
-    public void Honest_answers_never_rule_out_the_hider(HideAndSeekPreset preset)
+    [InlineData(HideAndSeekPreset.City, false)]
+    [InlineData(HideAndSeekPreset.Expedition, false)]
+    [InlineData(HideAndSeekPreset.City, true)]
+    [InlineData(HideAndSeekPreset.Expedition, true)]
+    public void Honest_answers_never_rule_out_the_hider(HideAndSeekPreset preset, bool expert)
     {
         var settings = new HideAndSeekSettings();
+        settings.ApplyExpertMode(expert);
         settings.ApplyPreset(preset);
         var geometry = new QuestionGeometry(World.Area, World.Stations);
         var random = new Random(5);
@@ -245,7 +249,9 @@ public class QuestionTests
                     RadiusMeters: question.Kind == QuestionKind.Radar ? settings.RadarRadius(question) ?? 3000 : null,
                     Places: question.Kind == QuestionKind.SameRegion ? QuestionPlaces.Region(World.Area, 10)
                         : [.. Enumerable.Range(0, 8).Select(i => World.PlaceAt("p" + i, random.Next(-5000, 5000), random.Next(-5000, 5000)))],
-                    StationName: geometry.NearestStation(seekers)!.Name);
+                    StationName: geometry.NearestStation(seekers)!.Name,
+                    From: World.At(random.Next(-5000, 5000), random.Next(-5000, 5000)),
+                    Weather: RandomWeather(random));
 
                 // Small radars are asked in the end game, where the hider does not move; the others while they walk around.
                 var isEndgame = question.Kind == QuestionKind.Radar && spec.RadiusMeters <= 2 * settings.ZoneRadiusMeters;
@@ -259,6 +265,37 @@ public class QuestionTests
             var result = EliminationEngine.Compute(World.Area, World.Stations, settings.ZoneRadiusMeters, answers);
             Assert.True(result.Stations.Single(s => s.Station.Id == station.Id).IsPossible, $"game {game}: the station is gone");
         }
+    }
+
+    private static WeatherGrid RandomWeather(Random random)
+    {
+        var (southWest, northEast) = World.Area.Bounds;
+        return new(southWest.Latitude, southWest.Longitude, northEast.Latitude, northEast.Longitude, 5, 6, [.. Enumerable.Range(0, 30).Select(_ => Math.Round(random.NextDouble() * 9, 1))]);
+    }
+
+    [Fact]
+    public void Weather_regions_are_exactly_where_the_value_is_higher()
+    {
+        var random = new Random(8);
+        var geometry = new QuestionGeometry(World.Area, World.Stations);
+        var settings = new HideAndSeekSettings();
+        settings.ApplyExpertMode(true);
+        var question = settings.Menu.Find("weather-temperature")!;
+        for (var i = 0; i < 10; i++)
+        {
+            var spec = new QuestionSpec(question.Id, World.At(random.Next(-5000, 5000), random.Next(-5000, 5000)), Weather: RandomWeather(random));
+            var region = geometry.YesRegion(question, spec)!;
+            for (var n = 0; n < 100; n++)
+            {
+                var place = World.At(random.Next(-7000, 7000), random.Next(-7000, 7000)); // also beyond the grid
+                if (region.IsEmpty || region.Boundary.Distance(TransitGames.Geo.Projection.GeometryFactories.Local.CreatePoint(World.Projection.Project(place))) > 5)
+                {
+                    Assert.Equal(geometry.Suggest(question, spec, place, null)!.IsYes, World.Contains(region, place));
+                }
+            }
+        }
+
+        Assert.True(geometry.YesRegion(question, new QuestionSpec(question.Id, World.At(0, 0), Weather: new(52, 20.9, 52.4, 21.1, 2, 2, [5, 5, 5, 5])))!.IsEmpty);
     }
 
     [Fact]

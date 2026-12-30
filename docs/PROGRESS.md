@@ -335,3 +335,29 @@ Wersja 0.2.0 z docelowym podpisem działa na Samsungu z Androidem 13.
 **Niesprawdzone:** aktualizacja na fizycznym telefonie, Android starszy niż 12, aktualizacja w trakcie gry.
 
 - Testy modułu Core: 57/57 (10 nowych).
+
+## ✅ Tryb ekspert w Chowanym i angielski jednym dotknięciem (2026-12-30, wersja 0.3.0)
+
+Zlecenie użytkownika na podstawie dwóch nowych odcinków (165 minut; zapis mowy zrobiony lokalnie, plansze z menu i kartami odczytane
+z obrazu). Zasady: [USER_GUIDE.md](USER_GUIDE.md), sekcja „Tryb ekspert”; uzasadnienia: [DECISIONS.md](DECISIONS.md).
+
+**Działa:** przełącznik w ustawieniach gry; menu 53 pytań w obu zestawach; pudło daje dwa razy więcej kart; termometr; pogoda z
+Open-Meteo, która sama zaciemnia mapę; zdjęcie z wylosowanego miejsca; talia 73 kart (36 premii, 19 kart specjalnych, 18 zakłóceń);
+ręka na 6 kart z płaceniem kartami; premie doliczane na koniec rundy; animacja taśmy bagażowej. Zwykły tryb bez zmian.
+
+**Język:** polski i angielski przełącza się od razu, także z ekranu startowego. Telefon w innym języku niż polski dostaje angielski.
+Przejrzane wszystkie teksty: bez braków w żadnym z języków.
+
+**Balans** (`tools/HideAndSeekSim … expert`, 450 rund, model a nie prognoza):
+
+| Zestaw | Ukrycie | Premie | Wynik | 10–90% | Pytań | „Nie” | Kart |
+|---|---|---|---|---|---|---|---|
+| Miasto | 1:15 | 0:37 | 1:52 | 1:18–2:27 | 11,2 | 53% | 27,5 |
+| Wyprawa | 2:51 | 2:52 | 5:43 | 3:29–7:56 | 8,2 | 45% | 20,1 |
+
+Samo ukrycie trwa tyle, co w zwykłym trybie; dłuższy wynik biorą premie. W pierwowzorze premie dały około 3 godzin, tak jak tutaj.
+
+**Znalezione i poprawione przy testach:** karta i zakłócenie z tabeli kostek o tym samym identyfikatorze zmieniały zwykły tryb;
+brak GPS był pokazywany jako brak pogody; mapa ukrywającego robiła się za niska.
+
+**Do zrobienia przy wdrożeniu:** przebudować kontener serwera (protokół 6) i zaktualizować aplikację na wszystkich telefonach.

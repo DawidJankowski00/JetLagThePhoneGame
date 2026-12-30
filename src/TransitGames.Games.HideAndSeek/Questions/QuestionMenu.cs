@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using TransitGames.Core.Games;
+using TransitGames.Geo.Weather;
 
 namespace TransitGames.Games.HideAndSeek.Questions;
 
@@ -13,6 +14,10 @@ public enum QuestionCategory
     Photo,
     Task,
     Precise,
+
+    /// <summary>Expert mode only, like <see cref="Weather"/>.</summary>
+    Thermometer,
+    Weather,
 }
 
 /// <summary>What a question means, i.e. how its answer is worked out and what it rules out on the map.</summary>
@@ -53,6 +58,21 @@ public enum QuestionKind
 
     /// <summary>Walking time to the nearest station (a hint from the straight line).</summary>
     WalkToStation,
+
+    /// <summary>The same nearest parallel, counted in steps of <see cref="MenuQuestion.StepDegrees"/>.</summary>
+    SameParallel,
+
+    /// <summary>The same nearest meridian.</summary>
+    SameMeridian,
+
+    /// <summary>The names of the nearest stations begin with the same letter.</summary>
+    SameInitial,
+
+    /// <summary>Closer to the seekers now than when they set off (<see cref="QuestionSpec.From"/>).</summary>
+    CameCloser,
+
+    /// <summary>More of a <see cref="MenuQuestion.Weather"/> value than where the seekers are.</summary>
+    MoreWeather,
 }
 
 /// <summary>How the hider answers.</summary>
@@ -68,7 +88,16 @@ public enum AnswerInput
     Trace,
 }
 
-/// <summary>One of the 76 questions. Texts are per language.</summary>
+/// <summary>Whether a question belongs to the menu of the expert mode.</summary>
+public enum ExpertUse
+{
+    /// <summary>Only without the expert mode.</summary>
+    No,
+    Also,
+    Only,
+}
+
+/// <summary>A question of the menu. Texts are per language.</summary>
 public sealed record MenuQuestion
 {
     public required string Id { get; init; }
@@ -90,6 +119,8 @@ public sealed record MenuQuestion
     /// <summary>Only in this preset (the menu then has another question in its place in the other one).</summary>
     public HideAndSeekPreset? Preset { get; init; }
 
+    public ExpertUse Expert { get; init; }
+
     /// <summary>Place category of <see cref="QuestionKind.SameNearest"/> and <see cref="QuestionKind.CloserToPlace"/>.</summary>
     public string? Place { get; init; }
 
@@ -98,6 +129,20 @@ public sealed record MenuQuestion
 
     /// <summary>Position among the radar questions (index into the radii of the settings).</summary>
     public int? RadarIndex { get; init; }
+
+    /// <summary>Position among the thermometers (index into the distances of the settings).</summary>
+    public int? ThermometerIndex { get; init; }
+
+    /// <summary>Distance between the lines of <see cref="QuestionKind.SameParallel"/> and <see cref="QuestionKind.SameMeridian"/>.</summary>
+    public double StepDegrees { get; init; } = 1;
+
+    public WeatherValue Weather { get; init; }
+
+    /// <summary>The app draws where in the zone the photo is taken and which way the camera looks.</summary>
+    public bool IsRandomSpot { get; init; }
+
+    /// <summary>A photo the hider can take without moving, so also once the seekers are in the zone.</summary>
+    public bool IsInPlace { get; init; }
 
     [JsonIgnore]
     public string LocalizedText => Localize(Text) ?? Id;
@@ -111,7 +156,7 @@ public sealed record MenuQuestion
 
     /// <summary>It takes leaving the hiding place, so it is impossible once the seekers are in the zone.</summary>
     [JsonIgnore]
-    public bool NeedsMoving => Category is QuestionCategory.Photo or QuestionCategory.Task;
+    public bool NeedsMoving => Category is QuestionCategory.Photo or QuestionCategory.Task && !IsInPlace;
 
     internal static T? Localize<T>(IReadOnlyDictionary<string, T> texts)
         where T : class =>
@@ -138,8 +183,11 @@ public sealed class QuestionMenu
     /// <summary>In the order of the menu.</summary>
     public IReadOnlyList<MenuQuestion> Questions { get; }
 
-    public static QuestionMenu For(HideAndSeekPreset preset) =>
-        new(File.Value.Prices, File.Value.Questions.Where(q => q.Preset is null || q.Preset == preset));
+    public static QuestionMenu For(HideAndSeekPreset preset, bool expert = false) =>
+        new(File.Value.Prices, File.Value.Questions.Where(q => (q.Preset is null || q.Preset == preset) && q.Expert != (expert ? ExpertUse.No : ExpertUse.Only)));
+
+    /// <summary>In the order of the menu.</summary>
+    public IEnumerable<QuestionCategory> Categories => Questions.Select(q => q.Category).Distinct();
 
     public MenuQuestion? Find(string id) => _questions.GetValueOrDefault(id);
 

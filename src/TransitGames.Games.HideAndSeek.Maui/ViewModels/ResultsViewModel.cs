@@ -58,7 +58,8 @@ public sealed partial class ResultsViewModel : ObservableObject
 
         var rounds = session.Rounds.Reverse().Select(r => new RoundRow(
             string.Format(HideAndSeekStrings.RoundRowFormat, r.Index + 1, session.NameOf(r.HiderId)),
-            string.Format(HideAndSeekStrings.RoundRowDetailsFormat, HideAndSeekTexts.Duration(session.HiddenFor(r, now)), session.QuestionsOf(r.Index).Count, session.Rolls.Count(x => x.Round == r.Index))
+            string.Format(HideAndSeekStrings.RoundRowDetailsFormat, HideAndSeekTexts.Duration(session.ScoreOf(r, now)), session.QuestionsOf(r.Index).Count, session.Rolls.Count(x => x.Round == r.Index))
+                + (session.IsExpert && r.FoundAt is not null ? " · " + string.Format(HideAndSeekStrings.ResultsBonusFormat, HideAndSeekTexts.Minutes(session.BonusOf(r))) : string.Empty)
                 + (r.Forced ? " · " + HideAndSeekStrings.EventFoundForced : string.Empty))).ToList();
         if (!rounds.SequenceEqual(Rounds))
         {

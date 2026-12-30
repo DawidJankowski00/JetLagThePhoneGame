@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using TransitGames.Core.Games;
 using TransitGames.Core.Timing;
+using TransitGames.Games.HideAndSeek.Cards;
 using TransitGames.Games.HideAndSeek.Curses;
 using TransitGames.Games.HideAndSeek.Questions;
 
@@ -39,6 +40,12 @@ public sealed class HideAndSeekSettings : GameSettings
 
     public HideAndSeekPreset Preset { get; set; }
 
+    /// <summary>
+    /// Instead of coins and dice the hider collects cards, a wrong guess of the seekers brings twice as many, and the
+    /// menu has other questions. Change it with <see cref="ApplyExpertMode"/>.
+    /// </summary>
+    public bool ExpertMode { get; set; }
+
     /// <summary>Time from the start to the end of the game, nights included.</summary>
     public TimeSpan GameDuration { get; set; }
 
@@ -68,6 +75,15 @@ public sealed class HideAndSeekSettings : GameSettings
     /// <summary>Radii of the radar questions, in the order of the menu (the last radar question is free to choose).</summary>
     public List<double> RadarRadiiMeters { get; set; } = [];
 
+    /// <summary>How far the seekers travel with a thermometer (expert mode), in the order of the menu.</summary>
+    public List<double> ThermometerMeters { get; set; } = [];
+
+    /// <summary>Length of the bonuses on cards in percent of the deck, which is written for <see cref="HideAndSeekPreset.Expedition"/>.</summary>
+    public int BonusTimePercent { get; set; } = 100;
+
+    /// <summary>How many cards the hider can hold.</summary>
+    public int HandLimit { get; set; } = 6;
+
     public bool NightBreakEnabled { get; set; }
 
     public TimeSpan NightBreakStart { get; set; } = new(17, 30, 0);
@@ -85,10 +101,13 @@ public sealed class HideAndSeekSettings : GameSettings
     public NightBreak Clock => _clock ??= new NightBreak(NightBreakEnabled, NightBreakStart, NightBreakEnd, NightBreak.FindTimeZone(TimeZoneId));
 
     [JsonIgnore]
-    public QuestionMenu Menu => _menu ??= QuestionMenu.For(Preset);
+    public QuestionMenu Menu => _menu ??= QuestionMenu.For(Preset, ExpertMode);
 
     [JsonIgnore]
     public CurseTable Curses => _curses ??= CursesJson is { Length: > 0 } json ? CurseTable.Parse(json) : CurseTable.BuiltIn;
+
+    [JsonIgnore]
+    public CardDeck Deck => CardDeck.BuiltIn;
 
     public TimeSpan TimeToAnswer(MenuQuestion question) =>
         question.Category is QuestionCategory.Photo or QuestionCategory.Task ? PhotoTime : AnswerTime;
@@ -101,10 +120,33 @@ public sealed class HideAndSeekSettings : GameSettings
     public double? RadarRadius(MenuQuestion question) =>
         question.RadarIndex is { } index && index < RadarRadiiMeters.Count ? RadarRadiiMeters[index] : null;
 
+    public double? ThermometerDistance(MenuQuestion question) =>
+        question.ThermometerIndex is { } index && index < ThermometerMeters.Count ? ThermometerMeters[index] : null;
+
+    /// <summary>What a bonus card is worth here.</summary>
+    public int BonusMinutes(int minutes) => (int)Math.Max(1, Math.Round(minutes * BonusTimePercent / 100.0));
+
+    public void ApplyExpertMode(bool isOn)
+    {
+        ExpertMode = isOn;
+        _menu = null;
+        var expedition = Preset == HideAndSeekPreset.Expedition;
+
+        // Fewer radars in the expert mode: neither the smallest, nor the largest, nor one to choose.
+        RadarRadiiMeters = (expedition, isOn) switch
+        {
+            (true, true) => [400, 8000, 16_000, 40_000, 80_000],
+            (true, false) => [30, 150, 800, 1500, 5000, 8000, 16_000, 40_000, 80_000],
+            (false, true) => [250, 1000, 2000, 3000, 5000],
+            (false, false) => [30, 100, 250, 500, 1000, 2000, 3000, 5000, 10_000],
+        };
+        ThermometerMeters = expedition ? [40_000, 80_000] : [2000, 4000];
+        BonusTimePercent = expedition ? 100 : 20;
+    }
+
     public void ApplyPreset(HideAndSeekPreset preset)
     {
         Preset = preset;
-        _menu = null;
         var expedition = preset == HideAndSeekPreset.Expedition;
         GameDuration = expedition ? TimeSpan.FromDays(4) : TimeSpan.FromHours(6);
         HidingTime = TimeSpan.FromMinutes(expedition ? 150 : 45);
@@ -115,8 +157,6 @@ public sealed class HideAndSeekSettings : GameSettings
         RelocationTime = TimeSpan.FromMinutes(expedition ? 45 : 15);
         CurseTimePercent = expedition ? 100 : 33;
         NightBreakEnabled = expedition;
-        RadarRadiiMeters = expedition
-            ? [30, 150, 800, 1500, 5000, 8000, 16_000, 40_000, 80_000]
-            : [30, 100, 250, 500, 1000, 2000, 3000, 5000, 10_000];
+        ApplyExpertMode(ExpertMode);
     }
 }

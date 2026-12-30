@@ -4,12 +4,14 @@ using TransitGames.Core.Location;
 using TransitGames.Core.Sessions;
 using TransitGames.Core.Sync;
 using TransitGames.Core.Timing;
+using TransitGames.Games.HideAndSeek.Cards;
 using TransitGames.Games.HideAndSeek.Elimination;
 using TransitGames.Games.HideAndSeek.Questions;
 using TransitGames.Games.HideAndSeek.Sync;
 using TransitGames.Geo.Areas;
 using TransitGames.Geo.Overpass;
 using TransitGames.Geo.Places;
+using TransitGames.Geo.Weather;
 using TransitGames.Tracking;
 using TransitGames.Tracking.Storage;
 using TransitGames.UI.Services;
@@ -35,6 +37,7 @@ public sealed class HideAndSeekController
     private readonly ITrackStore _tracks;
     private readonly PlaceCatalog _places;
     private readonly BoundaryService _boundaries;
+    private readonly WeatherService _weather;
     private readonly IClock _clock;
     private readonly ILogger<HideAndSeekController> _logger;
     private readonly SemaphoreSlim _computeLock = new(1, 1);
@@ -52,6 +55,7 @@ public sealed class HideAndSeekController
         ITrackStore tracks,
         PlaceCatalog places,
         BoundaryService boundaries,
+        WeatherService weather,
         IClock clock,
         ILogger<HideAndSeekController> logger)
     {
@@ -64,6 +68,7 @@ public sealed class HideAndSeekController
         _tracks = tracks;
         _places = places;
         _boundaries = boundaries;
+        _weather = weather;
         _clock = clock;
         _logger = logger;
         _location.LocationChanged += (_, sample) => Watch(sample.Point);
@@ -203,27 +208,75 @@ public sealed class HideAndSeekController
         }
 
         var here = await CurrentLocationAsync();
-        var needsPlaces = question.Kind is QuestionKind.SameRegion or QuestionKind.SameNearest or QuestionKind.CloserToPlace;
-        var places = needsPlaces && here is not null ? await PlacesAsync(session, area, question, here.Point) : null;
-        var spec = new QuestionSpec(
-            question.Id,
-            here?.Point,
-            question.Kind == QuestionKind.Altitude ? here?.AltitudeMeters : null,
-            question.Kind == QuestionKind.Radar ? session.Settings.RadarRadius(question) ?? radiusMeters : null,
-            places,
-            question.Kind is QuestionKind.LongerStationName or QuestionKind.EarlierStationName && here is not null
-                ? new QuestionGeometry(area, session.Settings.Stations).NearestStation(here.Point)?.Name
-                : null);
+        var spec = await SpecAsync(session, area, question, here?.Point, here?.AltitudeMeters, radiusMeters, session.Thermometer?.From);
         if (session.CanAsk(question, Now).IsAllowed) // loading may have taken a while
         {
             await Publish(s => HideAndSeekMessages.AskQuestion(s, s.CreateQuestion(spec, Now)));
         }
 
-        return !needsPlaces || places is not null;
+        return IsComplete(question, spec);
     }
 
-    public Task ReportTaskAsync(CurseRoll roll, bool done) =>
-        Session is { IsSeeker: true } ? Publish(s => HideAndSeekMessages.ReportTask(s, new TaskPayload(roll.Id, done, Now))) : Task.CompletedTask;
+    /// <summary>Everything the answer is computed from, for seekers at <paramref name="here"/>.</summary>
+    private async Task<QuestionSpec> SpecAsync(
+        HideAndSeekSession session, GameArea area, MenuQuestion question, GeoPoint? here, double? altitude, double? radiusMeters, GeoPoint? from) => new(
+        question.Id,
+        here,
+        question.Kind == QuestionKind.Altitude ? altitude : null,
+        HideAndSeekTexts.DistanceOf(question, session.Settings) ?? (question.Kind == QuestionKind.Radar ? radiusMeters : null),
+        NeedsPlaces(question) && here is { } place ? await PlacesAsync(session, area, question, place) : null,
+        question.Kind is QuestionKind.LongerStationName or QuestionKind.EarlierStationName or QuestionKind.SameInitial && here is { } spot
+            ? new QuestionGeometry(area, session.Settings.Stations).NearestStation(spot)?.Name
+            : null,
+        question.Kind == QuestionKind.CameCloser ? from : null,
+        question.Kind == QuestionKind.MoreWeather ? await WeatherAsync(area, question) : null);
+
+    private static bool NeedsPlaces(MenuQuestion question) => question.Kind is QuestionKind.SameRegion or QuestionKind.SameNearest or QuestionKind.CloserToPlace;
+
+    private static bool IsComplete(MenuQuestion question, QuestionSpec spec) =>
+        (!NeedsPlaces(question) || spec.Places is not null) && (question.Kind != QuestionKind.MoreWeather || spec.Weather is not null);
+
+    private async Task<WeatherGrid?> WeatherAsync(GameArea area, MenuQuestion question)
+    {
+        try
+        {
+            return await _weather.GetAsync(area, question.Weather);
+        }
+        catch (WeatherException ex)
+        {
+            _logger.LogInformation(ex, "No weather for the question {Question}", question.Id);
+            return null;
+        }
+    }
+
+    /// <summary>What the seekers can know before they ask about the weather: the value here, and the lowest and highest in the area.</summary>
+    public async Task<(double Here, double Lowest, double Highest)?> PreviewWeatherAsync(MenuQuestion question) =>
+        Area is { } area && await CurrentLocationAsync() is { } here && await WeatherAsync(area, question) is { } grid
+            ? (grid.ValueAt(here.Point), grid.Values.Min(), grid.Values.Max())
+            : null;
+
+    /// <summary>The seekers set off with a thermometer.</summary>
+    /// <returns>False without a position.</returns>
+    public async Task<bool> StartThermometerAsync(MenuQuestion question)
+    {
+        if (await CurrentLocationAsync() is not { } here)
+        {
+            return false;
+        }
+
+        if (Session is { } session && session.CanAsk(question, Now).IsAllowed)
+        {
+            await Publish(s => HideAndSeekMessages.StartThermometer(s, s.CreateThermometer(question, here.Point, Now)));
+        }
+
+        return true;
+    }
+
+    /// <param name="stops">Expert mode: how many cards the hider gets for it.</param>
+    public Task ReportTaskAsync(CurseRoll roll, bool done, int stops = 0) =>
+        Session is { IsSeeker: true }
+            ? Publish(s => HideAndSeekMessages.ReportTask(s, new TaskPayload(roll.Id, done, Now, s.CreateDraw(stops, stops, Random.Shared))))
+            : Task.CompletedTask;
 
     /// <summary>Loads the places of the questions before anybody needs them, once per game and in the background.</summary>
     public async Task PrefetchAsync()
@@ -287,13 +340,43 @@ public sealed class HideAndSeekController
     /// <param name="at">When the hider was ready, e.g. took the photo; sending may take longer.</param>
     public Task AnswerAsync(AskedQuestion asked, HiderAnswer answer, DateTimeOffset at) =>
         Session is { } session && session.Questions.FirstOrDefault(q => q.Id == asked.Id) is { } open && session.CanAnswer(open)
-            ? Publish(s => HideAndSeekMessages.AnswerQuestion(s, new AnswerPayload(asked.Id, answer, at)))
+            ? Publish(s => HideAndSeekMessages.AnswerQuestion(s, s.CreateAnswer(open, answer, at, Random.Shared)))
             : Task.CompletedTask;
 
     public Task RollAsync(int dice) =>
         Session is { } session && session.CanRoll(dice, Now) == RollBlock.None
             ? Publish(s => HideAndSeekMessages.RollDice(s, s.CreateRoll(dice, Now, Random.Shared)))
             : Task.CompletedTask;
+
+    public Task KeepAsync(IReadOnlyList<Guid> kept, IReadOnlyList<Guid> discarded) =>
+        Session is { } session && session.CanKeep(kept, discarded)
+            ? Publish(s => HideAndSeekMessages.KeepCards(s, s.CreateKeep(kept, discarded, Now)))
+            : Task.CompletedTask;
+
+    /// <summary>Plays a card. A swapped question is drawn here and asks about the place where the seekers asked the first one.</summary>
+    /// <returns>False when it can no longer be played.</returns>
+    public async Task<bool> PlayAsync(HandCard held, IReadOnlyList<Guid> discarded, HandCard? target, int? number)
+    {
+        if (Session is not { } session || Area is not { } area || session.CanPlay(held, Now) != PlayBlock.None)
+        {
+            return false;
+        }
+
+        QuestionSpec? swapped = null;
+        if (session.Settings.Deck.Find(held.CardId)?.Kind == CardKind.Swap && session.MostUrgentQuestion is { } open)
+        {
+            var options = session.SwapOptions(open);
+            var spec = open.Spec;
+            swapped = await SpecAsync(session, area, options[Random.Shared.Next(options.Count)], spec.Seekers, spec.AltitudeMeters, null, spec.From);
+            if (session.MostUrgentQuestion?.Id != open.Id || session.CanPlay(held, Now) != PlayBlock.None)
+            {
+                return false;
+            }
+        }
+
+        await Publish(s => HideAndSeekMessages.PlayCard(s, s.CreatePlay(held, Now, Random.Shared, discarded, target, swapped, number)));
+        return true;
+    }
 
     /// <summary>Fixes the zone here before the hiding time is over.</summary>
     /// <returns>False without a position.</returns>

@@ -46,12 +46,31 @@ public static class HideAndSeekTexts
         HideAndSeekStrings.ResourceManager.GetString("Category_" + category, HideAndSeekStrings.Culture) ?? category.ToString();
 
     /// <summary>The question as the seekers ask it; a radar with its radius.</summary>
-    public static string Question(MenuQuestion question, double? radiusMeters) =>
-        question.Kind == QuestionKind.Radar
-            ? string.Format(HideAndSeekStrings.RadarFormat, radiusMeters is { } radius ? Distance(radius) : HideAndSeekStrings.RadarAny)
-            : question.LocalizedText;
+    public static string Question(MenuQuestion question, double? radiusMeters) => question.Kind switch
+    {
+        QuestionKind.Radar => string.Format(HideAndSeekStrings.RadarFormat, radiusMeters is { } radius ? Distance(radius) : HideAndSeekStrings.RadarAny),
+        QuestionKind.CameCloser => string.Format(HideAndSeekStrings.ThermometerFormat, Distance(radiusMeters ?? 0)),
+        _ => question.LocalizedText,
+    };
+
+    /// <summary>The question before it is asked.</summary>
+    public static string Question(MenuQuestion question, HideAndSeekSettings settings) => Question(question, DistanceOf(question, settings));
 
     public static string Question(MenuQuestion question, QuestionSpec spec) => Question(question, spec.RadiusMeters);
+
+    /// <summary>The distance a question is about: radius of a radar, length of a thermometer.</summary>
+    public static double? DistanceOf(MenuQuestion question, HideAndSeekSettings settings) => settings.RadarRadius(question) ?? settings.ThermometerDistance(question);
+
+    /// <summary>"north-east" for an index into the eight directions.</summary>
+    public static string Direction(int index) => HideAndSeekStrings.Directions.Split('|')[index];
+
+    /// <summary>"yes: 1 of 2, no: 2 of 4": how many cards a question brings the hider.</summary>
+    public static string Reward(QuestionCategory category) => category switch
+    {
+        QuestionCategory.Photo => string.Format(HideAndSeekStrings.RewardFormat, 1, 1),
+        QuestionCategory.Weather => string.Format(HideAndSeekStrings.RewardFormat, 1, 2),
+        _ => string.Format(HideAndSeekStrings.RewardGuessFormat, string.Format(HideAndSeekStrings.RewardFormat, 1, 2), string.Format(HideAndSeekStrings.RewardFormat, 2, 4)),
+    };
 
     public static IReadOnlyList<string> Options(MenuQuestion question) =>
         question.LocalizedOptions ?? [HideAndSeekStrings.AnswerYes, HideAndSeekStrings.AnswerNo];
@@ -60,6 +79,8 @@ public static class HideAndSeekTexts
     {
         null => HideAndSeekStrings.AnswerPending,
         { Impossible: true } => HideAndSeekStrings.AnswerImpossible,
+        { Refused: true } => HideAndSeekStrings.AnswerRefused,
+        { Replaced: true } => HideAndSeekStrings.AnswerReplaced,
         { Option: { } option } => Options(question).ElementAtOrDefault(option) ?? option.ToString(CultureInfo.CurrentCulture),
         { Text: { Length: > 0 } text } => text,
         { Media: not null } => question.Input == AnswerInput.Sound ? HideAndSeekStrings.AnswerSound : HideAndSeekStrings.AnswerPhoto,

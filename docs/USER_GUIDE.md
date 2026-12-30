@@ -70,6 +70,36 @@ do szukających, a następna osoba rusza się ukryć z tego miejsca. **Wygrywa n
 7. **Koniec rundy.** Szukający naciskają „Znaleźliśmy!”, a ukrywający potwierdza „Znaleźli mnie”. Gdy jego telefon nie działa,
    potwierdza host.
 
+### Tryb ekspert
+
+Włącza go host w ustawieniach gry. Pasuje do „Miasta” i do „Wyprawy”. Szukającym jest trudniej, a ukrywający zamiast monet
+i kostek zbiera **karty**.
+
+- **Inne menu:** 53 pytania.
+
+  | Linia | Pytań | Karty dla ukrywającego |
+  |---|---|---|
+  | Porównanie (wszystkie typu „to samo?”) | 21 | tak: 1 z 2, **nie: 2 z 4** |
+  | Radar | 5 | tak: 1 z 2, **nie: 2 z 4** |
+  | Termometr | 2 | tak: 1 z 2, **nie: 2 z 4** |
+  | Pogoda | 5 | 1 z 2 |
+  | Zdjęcie | 20 | 1 z 1 |
+
+  Pudło daje ukrywającemu dwa razy więcej, więc najpierw zbierzcie poszlaki zdjęciami i pogodą.
+- **Termometr:** „Ruszamy” zapamiętuje miejsce. Gdy odjedziecie dość daleko (miasto 2 i 4 km, wyprawa 40 i 80 km w linii
+  prostej), „Odczytaj termometr” pyta, czy jesteście bliżej niż na początku.
+- **Pogoda:** aplikacja porównuje aktualne dane i sama zaciemnia mapę. Przed pytaniem widzicie wartość u siebie i zakres w całym
+  obszarze. Dane: [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- **Zdjęcie z wylosowanego miejsca:** aplikacja losuje ukrywającemu punkt w strefie i stronę, w którą patrzy aparat.
+- **Karty ukrywającego** („Karty”): po odpowiedzi wybierasz, co zatrzymać. Mieścisz 6 kart.
+  - *Opóźnienia* dodają minuty do wyniku, jeśli masz je na koniec rundy. Długość „nieznanego” poznasz dopiero wtedy.
+  - *Okienko zamknięte*: nie odpowiadasz na pytanie. *Zmiana peronu*: pytanie zamienia się w losowe inne z tej samej linii.
+    W obu przypadkach szukający mogą później zadać to pierwsze jeszcze raz.
+  - *Duplikat* kopiuje inną kartę; niezagrany podwaja na koniec najlepsze opóźnienie. *Wymiana* i *Dodatkowa półka* dają nowe karty.
+  - *Zakłócenia* utrudniają życie szukającym. Większość kosztuje oddanie innych kart.
+- **W końcówce** możesz robić tylko zdjęcia, które nie wymagają ruszania się.
+- Całą talię widzi każdy pod przyciskiem „Talia”. Szukający wiedzą, ile masz kart, ale nie jakie.
+
 **Prywatność:** ukrywający widzi szukających na żywo. Pozycja ukrywającego i jego strefa nie są nikomu wysyłane, dopóki go nie
 znajdą. Ze zdjęć aplikacja usuwa współrzędne i inne dane. Nie fotografujcie obcych osób, zwłaszcza dzieci.
 
@@ -122,7 +152,8 @@ Każda gra nagrywa trasę telefonu; można też nagrać trasę ręcznie („Nagr
 
 ## Ustawienia
 
-- **Język:** systemowy, polski lub angielski (zmiana działa po ponownym uruchomieniu aplikacji).
+- **Język:** systemowy, polski lub angielski. Zmiana działa od razu. To samo robi przycisk „English” / „Polski” w rogu ekranu
+  startowego. Ustawienie „systemowy” daje polski na polskim telefonie, a na każdym innym angielski.
 - **Motyw:** systemowy, jasny lub ciemny.
 - **Powiadomienia z gry**, **Gra online**, **Nagrywanie trasy GPS** — opisane wyżej.
 

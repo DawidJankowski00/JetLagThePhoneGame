@@ -23,6 +23,7 @@ public sealed partial class UpdateService : ObservableObject
     private readonly ILogger<UpdateService> _logger;
     private readonly SemaphoreSlim _downloadLock = new(1, 1);
     private readonly Version _installed;
+    private readonly string _installedText;
 
     public UpdateService(
         UpdateFeed feed, IUpdateInstaller installer, IPreferences preferences, IConnectivity connectivity, IAppInfo app, ILogger<UpdateService> logger)
@@ -33,7 +34,7 @@ public sealed partial class UpdateService : ObservableObject
         _connectivity = connectivity;
         _logger = logger;
         _installed = app.Version;
-        InstalledText = string.Format(UiStrings.UpdateInstalledFormat, app.VersionString);
+        _installedText = app.VersionString;
     }
 
     private static string Folder => Path.Combine(FileSystem.CacheDirectory, "updates");
@@ -46,7 +47,7 @@ public sealed partial class UpdateService : ObservableObject
         set => _preferences.Set(AutomaticKey, value);
     }
 
-    public string InstalledText { get; }
+    public string InstalledText => string.Format(UiStrings.UpdateInstalledFormat, _installedText);
 
     /// <summary>The new version, when there is one.</summary>
     [ObservableProperty]

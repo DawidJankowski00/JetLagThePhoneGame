@@ -3,6 +3,7 @@ using TransitGames.Core.Games;
 using TransitGames.Core.Geography;
 using TransitGames.Core.Sessions;
 using TransitGames.Core.Sync;
+using TransitGames.Games.HideAndSeek.Cards;
 using TransitGames.Games.HideAndSeek.Questions;
 
 namespace TransitGames.Games.HideAndSeek.Sync;
@@ -13,12 +14,32 @@ public sealed record StartPayload(DateTimeOffset At, IReadOnlyList<GamePlayer> P
 public sealed record AskPayload(int Round, Guid Id, QuestionSpec Spec, DateTimeOffset At);
 
 /// <param name="At">When the hider answered — for a photo when it was taken, not when it got through.</param>
-public sealed record AnswerPayload(Guid QuestionId, HiderAnswer Answer, DateTimeOffset At);
+/// <param name="Draw">Expert mode: the cards it brings.</param>
+public sealed record AnswerPayload(Guid QuestionId, HiderAnswer Answer, DateTimeOffset At, CardDraw? Draw = null);
 
 public sealed record RollPayload(int Round, Guid Id, IReadOnlyList<int> Dice, string CurseId, DateTimeOffset At);
 
 /// <summary>The seekers did (or failed) the task of a curse.</summary>
-public sealed record TaskPayload(Guid RollId, bool Done, DateTimeOffset At);
+/// <param name="Draw">Expert mode: the cards of <see cref="Curses.CurseEffect.CardPerStop"/>.</param>
+public sealed record TaskPayload(Guid RollId, bool Done, DateTimeOffset At, CardDraw? Draw = null);
+
+/// <summary>Expert mode: what the hider keeps of a draw, and what they throw away for it.</summary>
+public sealed record KeepPayload(int Round, Guid DrawId, IReadOnlyList<Guid> Kept, IReadOnlyList<Guid> Discarded, DateTimeOffset At);
+
+/// <summary>Expert mode: the hider plays a card. Everything random is already decided, so all phones agree.</summary>
+public sealed record PlayPayload(
+    int Round,
+    Guid Id,
+    Guid CardId,
+    IReadOnlyList<Guid> Discarded,
+    DateTimeOffset At,
+    Guid? QuestionId = null,
+    QuestionSpec? Swapped = null,
+    HandCard? Copy = null,
+    CardDraw? Draw = null,
+    int? Number = null);
+
+public sealed record ThermometerPayload(int Round, string QuestionId, GeoPoint From, DateTimeOffset At);
 
 /// <summary>The hider (or, <paramref name="Forced"/>, the host) confirms the find. The next player hides from <paramref name="Point"/>.</summary>
 public sealed record FoundPayload(int Round, DateTimeOffset At, GeoPoint? Point, bool Forced);
@@ -36,6 +57,9 @@ public static class HideAndSeekMessages
     public const string Answer = "hs.reply";
     public const string Roll = "hs.roll";
     public const string Task = "hs.task";
+    public const string Keep = "hs.card.keep";
+    public const string Play = "hs.card.play";
+    public const string Thermometer = "hs.thermometer";
     public const string FindReport = "hs.find.report";
     public const string Found = "hs.round.found";
     public const string End = "hs.end";
@@ -53,6 +77,12 @@ public static class HideAndSeekMessages
     public static SyncMessage RollDice(IGameSession session, RollPayload payload) => Create(session, Roll, payload, payload.At);
 
     public static SyncMessage ReportTask(IGameSession session, TaskPayload payload) => Create(session, Task, payload, payload.At);
+
+    public static SyncMessage KeepCards(IGameSession session, KeepPayload payload) => Create(session, Keep, payload, payload.At);
+
+    public static SyncMessage PlayCard(IGameSession session, PlayPayload payload) => Create(session, Play, payload, payload.At);
+
+    public static SyncMessage StartThermometer(IGameSession session, ThermometerPayload payload) => Create(session, Thermometer, payload, payload.At);
 
     public static SyncMessage ReportFind(IGameSession session, FindReport payload) => Create(session, FindReport, payload, payload.At);
 
@@ -117,6 +147,15 @@ public sealed class HideAndSeekMessageHandler : IGameMessageHandler
                 break;
             case HideAndSeekMessages.Task:
                 game.ApplyTask(HideAndSeekMessages.Read<TaskPayload>(message));
+                break;
+            case HideAndSeekMessages.Keep:
+                game.ApplyKeep(HideAndSeekMessages.Read<KeepPayload>(message), message.SenderDeviceId);
+                break;
+            case HideAndSeekMessages.Play:
+                game.ApplyPlay(HideAndSeekMessages.Read<PlayPayload>(message), message.SenderDeviceId);
+                break;
+            case HideAndSeekMessages.Thermometer:
+                game.ApplyThermometer(HideAndSeekMessages.Read<ThermometerPayload>(message), message.SenderDeviceId);
                 break;
             case HideAndSeekMessages.FindReport:
                 game.ApplyFindReport(HideAndSeekMessages.Read<FindReport>(message));

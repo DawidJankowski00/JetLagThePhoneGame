@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Plugin.Maui.Audio;
 using TransitGames.Core.Sync;
+using TransitGames.Games.HideAndSeek.Cards;
 using TransitGames.Games.HideAndSeek.Maui.Effects;
 using TransitGames.Games.HideAndSeek.Maui.Media;
 using TransitGames.Games.HideAndSeek.Maui.Services;
@@ -69,6 +70,20 @@ public sealed partial class AnswerViewModel : ObservableObject
     public partial string? RuleText { get; set; }
 
     public bool HasRule => RuleText is not null;
+
+    /// <summary>Expert mode: where a photo from a random place is taken.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSpot))]
+    public partial string? SpotText { get; set; }
+
+    public bool HasSpot => SpotText is not null;
+
+    /// <summary>Expert mode: cards of the hand that can be played instead of an answer.</summary>
+    [ObservableProperty]
+    public partial bool CanUseRefusal { get; set; }
+
+    [ObservableProperty]
+    public partial bool CanUseSwap { get; set; }
 
     [ObservableProperty]
     public partial string TimeText { get; set; } = string.Empty;
@@ -182,7 +197,8 @@ public sealed partial class AnswerViewModel : ObservableObject
             {
                 _asked = asked;
                 Reset();
-                CategoryText = $"{HideAndSeekTexts.Category(question.Category)} · {HideAndSeekTexts.Coins(session.PriceOf(asked))}";
+                CategoryText = $"{HideAndSeekTexts.Category(question.Category)} · "
+                    + (session.IsExpert ? string.Format(HideAndSeekStrings.AnswerRewardFormat, HideAndSeekTexts.Reward(question.Category)) : HideAndSeekTexts.Coins(session.PriceOf(asked)));
                 QuestionText = HideAndSeekTexts.Question(question, asked.Spec);
                 RuleText = question.LocalizedRule;
                 ShowOptions(question, null);
@@ -192,6 +208,8 @@ public sealed partial class AnswerViewModel : ObservableObject
             var mustRefuse = session.MustRefuse(question);
             Input = mustRefuse ? null : question.Input;
             CanRefuse = question.NeedsMoving || question.Input != AnswerInput.Choice;
+            CanUseRefusal = Playable(session, CardKind.Refusal) is not null;
+            CanUseSwap = Playable(session, CardKind.Swap) is not null;
             if (mustRefuse)
             {
                 HintText = HideAndSeekStrings.AnswerEndgame;
@@ -228,6 +246,7 @@ public sealed partial class AnswerViewModel : ObservableObject
         }
 
         var left = session.AnswerDeadline(asked) - _game.Now;
+        SpotText = session.MenuOf(asked) is { IsRandomSpot: true } && !session.MustRefuse(session.MenuOf(asked)!) ? DescribeSpot(session, asked) : null;
         TimeText = left > TimeSpan.Zero ? string.Format(HideAndSeekStrings.AnswerTimeFormat, HideAndSeekTexts.Countdown(left)) : HideAndSeekStrings.AnswerLateHider;
         if (_recordingSince is { } since)
         {
@@ -245,6 +264,52 @@ public sealed partial class AnswerViewModel : ObservableObject
         }
     }
 
+    /// <summary>The place, and the way there from where the hider is now.</summary>
+    private string DescribeSpot(HideAndSeekSession session, AskedQuestion asked)
+    {
+        var spot = RandomSpot.For(asked.Id, session.Settings.ZoneRadiusMeters);
+        var text = string.Format(HideAndSeekStrings.SpotFormat, HideAndSeekTexts.Distance(spot.DistanceMeters), HideAndSeekTexts.Direction(spot.Direction), HideAndSeekTexts.Direction(spot.Facing));
+        if (session.Local.ZoneCenter is not { } center || _game.LastLocation is not { } here)
+        {
+            return text;
+        }
+
+        var goal = spot.From(center);
+        return $"{text}\n{string.Format(HideAndSeekStrings.SpotLeftFormat, HideAndSeekTexts.Distance(here.DistanceTo(goal)), HideAndSeekTexts.Direction(RandomSpot.DirectionTo(here, goal)))}";
+    }
+
+    private HandCard? Playable(HideAndSeekSession session, CardKind kind) =>
+        session.IsExpert && session.MostUrgentQuestion?.Id == _asked?.Id
+            ? session.Hand.FirstOrDefault(c => session.Settings.Deck.Find(c.CardId)?.Kind == kind && session.CanPlay(c, _game.Now) == PlayBlock.None)
+            : null;
+
+    [RelayCommand]
+    private Task UseRefusalAsync() => UseCardAsync(CardKind.Refusal);
+
+    [RelayCommand]
+    private Task UseSwapAsync() => UseCardAsync(CardKind.Swap);
+
+    private async Task UseCardAsync(CardKind kind)
+    {
+        if (_game.Session is not { } session || Playable(session, kind) is not { } held || session.Settings.Deck.Find(held.CardId) is not { } card
+            || !await _dialogs.ConfirmAsync(card.LocalizedTitle, card.LocalizedText, HideAndSeekStrings.CardPlay, HideAndSeekStrings.Cancel))
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            await _game.PlayAsync(held, [], null, null);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        await LoadAsync();
+    }
+
     // ---- Choice, text ----------------------------------------------------------------------------------------
 
     [RelayCommand]
@@ -259,7 +324,7 @@ public sealed partial class AnswerViewModel : ObservableObject
     [RelayCommand]
     private async Task RefuseAsync()
     {
-        if (await _dialogs.ConfirmAsync(QuestionText, HideAndSeekStrings.AnswerImpossibleConfirm))
+        if (await _dialogs.ConfirmAsync(QuestionText, _game.Session?.IsExpert == true ? HideAndSeekStrings.AnswerImpossibleConfirmCards : HideAndSeekStrings.AnswerImpossibleConfirm))
         {
             await SendAsync(HiderAnswer.CannotDo, _game.Now);
         }

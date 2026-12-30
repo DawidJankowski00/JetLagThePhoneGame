@@ -2,11 +2,12 @@
 
 A mobile app (.NET MAUI, Android + iOS) for real-world games played on public transport.
 Two game modes are included: **Hide and Seek** and **Tag**. Games are modules, so a new one can be added without touching
-the existing ones. The UI is Polish by default with English translations (`*.en.resx`). The detailed documentation below is in Polish.
+the existing ones. The UI is in Polish and English and can be switched at any time. The detailed documentation below is in Polish.
 
 ## Features
 - Map with game area and stations (OpenStreetMap data via Overpass)
 - **Hide and Seek**: one player hides near a station, the others buy information from a menu of 76 questions; the coins buy the hider dice that disrupt the search. Answers shade the map; the longest single hiding run wins
+- **Expert mode** of Hide and Seek: the hider collects cards instead of coins, a wrong guess brings twice as many, and the menu has 53 other questions, including the weather (data by [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and a thermometer
 - **Tag**: one runner heads for a goal while chasers follow them live; coins pay for every minute of travel, cards bring challenges and disruptions, a kiosk sells extras
 - Photos and sounds as answers, sent through the game server without their location metadata
 - The Android app updates itself from the GitHub releases (signed, one tap)
@@ -159,7 +160,7 @@ Skrót (szczegóły: [docs/ADDING_A_GAME.md](docs/ADDING_A_GAME.md)):
 ## Lokalizacja
 
 UI domyślnie po polsku (zasoby neutralne), angielski w plikach `*.en.resx`. Klasy zasobów są generowane
-przy buildzie (`Directory.Build.targets`), bez plików Designer. Język można wymusić w Ustawieniach.
+przy buildzie (`Directory.Build.targets`), bez plików Designer. Język zmienia się od razu na ekranie startowym lub w Ustawieniach.
 
 ## Dokumentacja
 

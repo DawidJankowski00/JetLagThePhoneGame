@@ -382,6 +382,23 @@ usunięte; zapisane gry zamyka migracja `hide-and-seek.v2-rules`.
   przerwałaby nagrywanie i wysyłanie pozycji, więc zawsze decyduje gracz, a podczas gry aplikacja sama o to nie pyta.
 - **iOS** nie pozwala aplikacjom aktualizować się samym, więc opcji tam nie ma.
 
+## Tryb ekspert w Chowanym
+
+- **Karty zamiast monet i kostek, tylko w tym trybie** (zlecenie użytkownika z 2026-12-30 na podstawie dwóch nowych odcinków).
+  Zwykły tryb się nie zmienia. Liczby pytań (21/5/2/5/20), nagrody (2→1, 4→2, 1→1), 6 kart w ręce i 4 karty odmowy są jak w
+  pierwowzorze, bo to rdzeń balansu. Nazwy, teksty, zakłócenia, wygląd kart i animacje są nasze.
+- **Wszystko losowe trafia do wiadomości** (dobrane karty, wylosowane pytanie, długość opóźnienia), więc stan jest identyczny na
+  każdym telefonie, a ponowne uruchomienie aplikacji nie daje drugiego losowania. Kartę widzi też baza na telefonach szukających,
+  ale ekran pokazuje im tylko liczbę kart. To zabawa ze znajomymi, a nie zabezpieczenie przed oszustwem.
+- **Losowe miejsce zdjęcia** wynika z identyfikatora pytania i nigdy nie opuszcza telefonu ukrywającego.
+- **Pogoda z Open-Meteo:** bez klucza, darmowa do użytku niekomercyjnego, CC BY 4.0. Zapytanie zawsze dotyczy tej samej siatki
+  10 × 10 punktów całego obszaru, nigdy pozycji gracza. Siatka jedzie w pytaniu, więc podpowiedź i zaciemnienie liczą się
+  z tych samych liczb.
+- **Zakłócenia z kart mają własne identyfikatory** i są szukane tylko w trybie ekspert. Własna tabela hosta może użyć dowolnych nazw.
+- **Brak wcześniejszego rozstrzygnięcia:** premie mogą zmienić wynik do końca, więc aplikacja nie ogłasza lidera przed czasem.
+- **Premie w „Mieście” to 20% wartości z „Wyprawy”** (2–12 min). Wynik symulacji: [PROGRESS.md](PROGRESS.md).
+- **Protokół 6**, choć serwer się nie zmienił: starsza aplikacja nie zrozumiałaby kart i pokazałaby inne menu.
+
 ## Build
 
 - **TFM-y MAUI** ustawiane centralnie (`MauiTargetFrameworks` w `Directory.Build.props`): Android zawsze,
@@ -397,6 +414,8 @@ usunięte; zapisane gry zamyka migracja `hide-and-seek.v2-rules`.
 
 ## UI
 
-- Język wybrany w Ustawieniach działa po restarcie aplikacji (zasoby czytane przez `x:Static` przy tworzeniu stron).
-  Zasoby neutralne = polski, więc urządzenie w innym języku niż angielski dostaje polski.
+- **Zmiana języka działa od razu.** Zasoby czyta `x:Static` przy tworzeniu stron, więc `LanguageSwitcher` buduje całą powłokę
+  od nowa. Ustawiane są tylko kultury domyślne wątków, nigdy kultura jednego wątku, bo inaczej część aplikacji zostałaby przy
+  starym języku. Teksty zapisane w historii gry zostają w języku z chwili zdarzenia.
+- Telefon w innym języku niż polski dostaje angielski, choć zasoby neutralne są polskie.
 - Trasy Shell gier bez ukośników (`hideandseek-game`), żeby uniknąć niejednoznaczności routingu kontekstowego.

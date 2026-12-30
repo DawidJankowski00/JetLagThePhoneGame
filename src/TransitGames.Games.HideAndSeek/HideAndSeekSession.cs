@@ -31,6 +31,9 @@ public enum AskBlock
 
     /// <summary>The category rests after its last question.</summary>
     Cooldown,
+
+    /// <summary>Only some categories until a radar hits (<see cref="CurseEffect.OnlyUntilHit"/>).</summary>
+    Search,
 }
 
 public sealed record AskStatus(AskBlock Block, DateTimeOffset? Until = null)
@@ -51,14 +54,14 @@ public enum RollBlock
 
 /// <summary>
 /// A game of Hide and Seek: one player hides, the others seek together by buying questions. The price goes to the
-/// hider, who buys dice that slow the seekers down. When the hider is found, the next player hides from there. The
+/// hider, who buys dice that slow the seekers down (in the expert mode the hider draws cards instead). When the hider is found, the next player hides from there. The
 /// longest single hiding run wins.
 /// <para>
 /// The state is the same on every device: it only changes through sync messages (own ones are echoed), applied
 /// idempotently. Where the hider is stays on the hider's phone (<see cref="LocalNotes"/>); only answers leave it.
 /// </para>
 /// </summary>
-public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, HideAndSeekState>
+public sealed partial class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, HideAndSeekState>
 {
     public HideAndSeekSession(Guid id, HideAndSeekSettings settings, string localRoleId)
         : base(id, HideAndSeekModule.GameId, settings, localRoleId)
@@ -172,8 +175,8 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
     /// <summary>All runs, the longest first.</summary>
     public IReadOnlyList<HidingRun> Runs(DateTimeOffset now) =>
         [.. State.Rounds
-            .Select(r => new HidingRun(FindPlayer(r.HiderId) ?? new GamePlayer(r.HiderId, HideAndSeekStrings.UnknownPlayer), r.Index, HiddenFor(r, now),
-                r.FoundAt is null && Phase(now) != HideAndSeekPhase.GameOver))
+            .Select(r => new HidingRun(FindPlayer(r.HiderId) ?? new GamePlayer(r.HiderId, HideAndSeekStrings.UnknownPlayer), r.Index, ScoreOf(r, now),
+                !IsOver(r, now), IsOver(r, now) ? BonusOf(r) : TimeSpan.Zero))
             .OrderByDescending(r => r.Time)
             .ThenBy(r => r.Round)];
 
@@ -188,7 +191,8 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
 
     /// <summary>
     /// The leader, once nobody can beat them any more: neither the player hiding now nor the next one (who first needs
-    /// the hiding time) has enough playing time left. Null while the game is open.
+    /// the hiding time) has enough playing time left. Null while the game is open. In the expert mode cards can always
+    /// change it, so only the end decides.
     /// </summary>
     public GamePlayer? DecidedWinner(DateTimeOffset now)
     {
@@ -200,6 +204,11 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
         if (now >= end)
         {
             return best.Hider;
+        }
+
+        if (IsExpert)
+        {
+            return null;
         }
 
         var left = Settings.Clock.Between(now, end);
@@ -229,12 +238,13 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
             return 0;
         }
 
-        // Every such curse covers the next few questions after it.
-        var doubled = State.Rolls
-            .Where(r => r.Round == asked.Round && r.At <= asked.AskedAt && CurseOf(r) is { Effect: CurseEffect.DoublePay })
-            .Any(r => QuestionsOf(asked.Round).Where(q => q.AskedAt >= r.At).Take(CurseOf(r).Count).Any(q => q.Id == asked.Id));
-        return Settings.Menu.Prices[question.Category] * (doubled ? 2 : 1);
+        return Settings.Menu.Prices.GetValueOrDefault(question.Category) * (IsDoubled(asked) ? 2 : 1);
     }
+
+    /// <summary>Every such curse covers the next few questions after it.</summary>
+    private bool IsDoubled(AskedQuestion asked) => State.Rolls
+        .Where(r => r.Round == asked.Round && r.At <= asked.AskedAt && CurseOf(r) is { Effect: CurseEffect.DoublePay })
+        .Any(r => QuestionsOf(asked.Round).Where(q => q.AskedAt >= r.At).Take(CurseOf(r).Count).Any(q => q.Id == asked.Id));
 
     // ---- Questions -------------------------------------------------------------------------------------------
 
@@ -256,12 +266,18 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
             return new(AskBlock.WrongPhase);
         }
 
-        if (Questions.Any(q => q.Spec.QuestionId == question.Id))
+        var curses = ActiveCurses(now);
+        var search = curses.FirstOrDefault(c => c.Curse.Effect == CurseEffect.OnlyUntilHit)?.Curse;
+        if (IsAsked(question) && (search is null || question.Category != QuestionCategory.Radar || Questions.Any(q => !q.IsAnswered && q.Spec.QuestionId == question.Id)))
         {
             return new(AskBlock.AlreadyAsked);
         }
 
-        var curses = ActiveCurses(now);
+        if (search?.Categories.Contains(question.Category) == false)
+        {
+            return new(AskBlock.Search);
+        }
+
         if (curses.FirstOrDefault(c => c.Curse.Effect == CurseEffect.TaskBeforeQuestion) is { } task)
         {
             return new(AskBlock.Task, RetryAt(task.Roll, now));
@@ -277,6 +293,9 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
 
         return CooldownEndsAt(question.Category, now) is { } until ? new(AskBlock.Cooldown, until) : new(AskBlock.None);
     }
+
+    /// <summary>Asked in this round and not taken away by a card.</summary>
+    public bool IsAsked(MenuQuestion question) => Questions.Any(q => q.Spec.QuestionId == question.Id && q.Answer is not { IsWithdrawn: true });
 
     public DateTimeOffset? CooldownEndsAt(QuestionCategory category, DateTimeOffset now)
     {
@@ -319,7 +338,7 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
     // ---- Curses ----------------------------------------------------------------------------------------------
 
     public CurseDefinition CurseOf(CurseRoll roll) =>
-        Settings.Curses.Curses.FirstOrDefault(c => c.Id == roll.CurseId) ?? Settings.Curses.ForSum(roll.Dice.Sum());
+        (IsExpert ? Settings.Deck.Find(roll.CurseId)?.Curse : null) ?? Settings.Curses.Curses.FirstOrDefault(c => c.Id == roll.CurseId) ?? Settings.Curses.ForSum(roll.Dice.Sum());
 
     public RollBlock CanRoll(int dice, DateTimeOffset now) =>
         !IsHider ? RollBlock.NotHider
@@ -355,6 +374,8 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
                 : curse.Minutes > 0 ? Settings.Clock.Add(roll.At, Settings.CurseTime(curse))
                 : null;
             var active = curse.IsTask ? roll.DoneAt is null
+                : curse.Effect == CurseEffect.OnlyUntilHit ? !IsHitBetween(roll.At, now)
+                : curse.Effect == CurseEffect.KeepMore ? true
                 : curse.Effect == CurseEffect.DoublePay ? Questions.Count(q => q.AskedAt >= roll.At) < curse.Count
                 : now < until;
             if (active)
@@ -466,7 +487,14 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
         }
 
         var asked = new AskedQuestion { Id = payload.Id, Round = payload.Round, Spec = payload.Spec, AskedAt = payload.At };
-        Mutate(s => s.Questions.Add(asked));
+        Mutate(s =>
+        {
+            s.Questions.Add(asked);
+            if (question.Kind == QuestionKind.CameCloser)
+            {
+                round.Thermometer = null;
+            }
+        });
         Raise(GameEvent.Create(
             Id,
             payload.At,
@@ -487,7 +515,14 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
             return;
         }
 
-        Mutate(s => s.Questions[index] = asked with { Answer = payload.Answer, AnsweredAt = payload.At });
+        Mutate(s =>
+        {
+            s.Questions[index] = asked with { Answer = payload.Answer, AnsweredAt = payload.At };
+            if (CurrentRound is { FoundAt: null } round && round.Index == asked.Round)
+            {
+                AddDraw(round, payload.Draw);
+            }
+        });
         Raise(GameEvent.Create(
             Id,
             payload.At,
@@ -508,6 +543,11 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
 
         var roll = new CurseRoll { Id = payload.Id, Round = payload.Round, At = payload.At, Dice = [.. payload.Dice], CurseId = payload.CurseId };
         var curse = CurseOf(roll);
+        AddRoll(roll, curse, string.Format(HideAndSeekStrings.EventCurseFormat, curse.LocalizedTitle, payload.Dice.Sum()));
+    }
+
+    private void AddRoll(CurseRoll roll, CurseDefinition curse, string title)
+    {
         Mutate(s =>
         {
             s.Rolls.Add(roll);
@@ -518,8 +558,8 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
             }
         });
         Raise(GameEvent.Create(
-            Id, payload.At, HideAndSeekEvents.CurseRolled, string.Format(HideAndSeekStrings.EventCurseFormat, curse.LocalizedTitle, payload.Dice.Sum()),
-            curse.LocalizedText(Settings), actorRoleId: HideAndSeekRoles.Hider));
+            Id, roll.At, HideAndSeekEvents.CurseRolled, title,
+            curse.LocalizedText(Settings, roll.Number), actorRoleId: HideAndSeekRoles.Hider));
     }
 
     public void ApplyTask(TaskPayload payload)
@@ -534,6 +574,10 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
             if (payload.Done)
             {
                 roll.DoneAt = payload.At;
+                if (CurrentRound is { FoundAt: null } round && round.Index == roll.Round)
+                {
+                    AddDraw(round, payload.Draw);
+                }
             }
             else
             {
@@ -571,7 +615,7 @@ public sealed class HideAndSeekSession : GameSessionBase<HideAndSeekSettings, Hi
             Id,
             payload.At,
             GameEventTypes.Caught,
-            string.Format(HideAndSeekStrings.EventFoundFormat, NameOf(round.HiderId), HideAndSeekTexts.Duration(HiddenFor(round, payload.At))),
+            string.Format(HideAndSeekStrings.EventFoundFormat, NameOf(round.HiderId), HideAndSeekTexts.Duration(ScoreOf(round, payload.At))),
             payload.Forced ? HideAndSeekStrings.EventFoundForced : null,
             payload.Point));
         StartRound(next, payload.At, payload.Point);
@@ -621,6 +665,10 @@ public static class HideAndSeekEvents
     public const string CurseRolled = "hs.curse";
     public const string TaskReported = "hs.task";
     public const string FindReported = "hs.find.reported";
+    public const string ThermometerStarted = "hs.thermometer.started";
+
+    /// <summary>A card without an effect on the seekers.</summary>
+    public const string CardPlayed = "hs.card.played";
 
     /// <summary>Only on the hider's phone: the seekers do not know that they are in the zone.</summary>
     public const string EndgameStarted = "hs.endgame";

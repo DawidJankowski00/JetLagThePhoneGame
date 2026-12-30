@@ -19,6 +19,16 @@
 
         <Border Style="{StaticResource Card}">
             <VerticalStackLayout Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{x:Static res:HideAndSeekStrings.SettingsExpert}" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding ExpertMode}" />
+                </Grid>
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsExpertHint}" Style="{StaticResource Caption}" FontSize="12" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
                 <Label Text="{x:Static res:HideAndSeekStrings.SettingsGameDuration}" FontAttributes="Bold" />
                 <Picker ItemsSource="{Binding GameDurations}" SelectedItem="{Binding SelectedGameDuration}" />
                 <Label Text="{x:Static res:HideAndSeekStrings.SettingsHidingTime}" FontAttributes="Bold" Margin="0,8,0,0" />
@@ -52,15 +62,15 @@
 
         <Border Style="{StaticResource Card}">
             <VerticalStackLayout Spacing="4">
-                <Label Text="{x:Static res:HideAndSeekStrings.SettingsDiePrice}" FontAttributes="Bold" />
-                <Picker ItemsSource="{Binding DiePrices}" SelectedItem="{Binding SelectedDiePrice}" />
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsDiePrice}" FontAttributes="Bold" IsVisible="{Binding HasDice}" />
+                <Picker ItemsSource="{Binding DiePrices}" SelectedItem="{Binding SelectedDiePrice}" IsVisible="{Binding HasDice}" />
                 <Label Text="{x:Static res:HideAndSeekStrings.SettingsCursePercent}" FontAttributes="Bold" Margin="0,8,0,0" />
                 <Picker ItemsSource="{Binding CursePercents}" SelectedItem="{Binding SelectedCursePercent}" />
                 <Label Text="{x:Static res:HideAndSeekStrings.SettingsRelocationTime}" FontAttributes="Bold" Margin="0,8,0,0" />
                 <Picker ItemsSource="{Binding RelocationTimes}" SelectedItem="{Binding SelectedRelocationTime}" />
-                <Label Text="{x:Static res:HideAndSeekStrings.SettingsCurses}" FontAttributes="Bold" Margin="0,8,0,0" />
-                <Label Text="{Binding CursesText}" Style="{StaticResource Caption}" />
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Label Text="{x:Static res:HideAndSeekStrings.SettingsCurses}" FontAttributes="Bold" Margin="0,8,0,0" IsVisible="{Binding HasDice}" />
+                <Label Text="{Binding CursesText}" Style="{StaticResource Caption}" IsVisible="{Binding HasDice}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding HasDice}">
                     <Button Text="{x:Static res:HideAndSeekStrings.SettingsCursesLoad}" Style="{StaticResource ToolButton}" Command="{Binding LoadCursesCommand}" />
                     <Button Grid.Column="1" Text="{x:Static res:HideAndSeekStrings.SettingsCursesReset}" Style="{StaticResource ToolButton}" Command="{Binding ResetCursesCommand}" />
                 </Grid>

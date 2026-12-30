@@ -46,7 +46,7 @@
             <Label Text="{Binding NoticeText}" IsVisible="{Binding HasNotice}" Style="{StaticResource HintBanner}" Margin="-16,0" />
 
             <!-- Zone, open questions, disruptions, players: capped so the map stays visible. -->
-            <ScrollView MaximumHeightRequest="150">
+            <ScrollView MaximumHeightRequest="124">
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Info}" Spacing="4">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="panel:InfoRow">
@@ -75,12 +75,6 @@
                 </BindableLayout.ItemTemplate>
             </FlexLayout>
 
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                <Button Text="{x:Static res:HideAndSeekStrings.ButtonLeave}" Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="2,0" MinimumHeightRequest="40" HeightRequest="40"
-                        Command="{Binding Header.LeaveCommand}" />
-                <Button Grid.Column="1" Text="{x:Static res:HideAndSeekStrings.ButtonFinish}" Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="2,0" MinimumHeightRequest="40" HeightRequest="40"
-                        Command="{Binding Header.FinishCommand}" IsVisible="{Binding CanFinish}" />
-            </Grid>
         </VerticalStackLayout>
 
         <Grid x:Name="EffectsHost" Grid.RowSpan="3" InputTransparent="True" CascadeInputTransparent="False" />

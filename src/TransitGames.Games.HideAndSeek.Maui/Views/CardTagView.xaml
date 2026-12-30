@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.HideAndSeek.Maui.ViewModels"
+             x:Class="TransitGames.Games.HideAndSeek.Maui.Views.CardTagView"
+             x:DataType="vm:CardTile">
+    <!-- A luggage tag: hole, sign, coloured foot with the name. Paper in both themes. -->
+    <Border StrokeThickness="3" Stroke="{Binding Outline}" StrokeShape="RoundRectangle 12" Padding="0" BackgroundColor="#FFFDF6E3"
+            TranslationY="{Binding Offset}" HeightRequest="132" Margin="4" SemanticProperties.Description="{Binding Title}">
+        <Grid RowDefinitions="20,*,46">
+            <Ellipse WidthRequest="14" HeightRequest="14" Fill="#66203030" HorizontalOptions="Center" VerticalOptions="End" />
+            <Label Grid.Row="1" Text="{Binding Sign}" FontSize="26" FontAttributes="Bold" TextColor="#FF20302F" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+            <BoxView Grid.Row="2" Color="{Binding Color}" />
+            <Label Grid.Row="2" Text="{Binding Title}" FontSize="12" FontAttributes="Bold" TextColor="#FF20302F" Padding="4,0"
+                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap" MaxLines="3" />
+        </Grid>
+    </Border>
+</ContentView>

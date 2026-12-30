@@ -89,13 +89,6 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
 
     public bool HasCoins => Coins is not null;
 
-    /// <summary>
-    /// "End game" closes the game on every phone. While it is played only the host may end it, and with a result
-    /// (<see cref="EndGameCommand"/>).
-    /// </summary>
-    [ObservableProperty]
-    public partial bool CanFinish { get; set; }
-
     [ObservableProperty]
     public partial string PhaseTitle { get; set; } = string.Empty;
 
@@ -265,8 +258,7 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
         var phase = session.Phase(now);
         var isPlaying = phase is HideAndSeekPhase.Hiding or HideAndSeekPhase.Seeking or HideAndSeekPhase.Relocating;
         (PhaseTitle, PhaseDetail) = PhaseTexts(session, phase, now);
-        Coins = isPlaying ? session.Coins(session.CurrentRound!.Index) : null;
-        CanFinish = phase == HideAndSeekPhase.GameOver || phase == HideAndSeekPhase.Setup && session.IsHost;
+        Coins = isPlaying && !session.IsExpert ? session.Coins(session.CurrentRound!.Index) : null;
         UpdateCountdown(session, phase, now);
         UpdateRecord(session, phase, now);
         MapHiddenText = session.IsSeeker && session.ActiveCurses(now).FirstOrDefault(c => c.Curse.Effect == CurseEffect.NoMap) is { } blackout
@@ -293,8 +285,16 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
             Info = info;
         }
 
-        // Buttons are rebuilt only when what they offer changes (not every second).
+        // Buttons are rebuilt only when what they offer changes (not every second). Leaving is in the same grid, so that
+        // the map keeps as much of the screen as possible.
         var actions = BuildActions(session, phase, now);
+        actions.Add(new(HideAndSeekStrings.ButtonLeave, Header.LeaveCommand));
+        if (phase == HideAndSeekPhase.GameOver || phase == HideAndSeekPhase.Setup && session.IsHost)
+        {
+            // "End game" closes the game on every phone. While it is played only the host may end it, and with a result.
+            actions.Add(new(HideAndSeekStrings.ButtonFinish, Header.FinishCommand));
+        }
+
         var key = string.Join('|', actions.Select(a => $"{a.Text}:{a.IsPrimary}:{a.IsEnabled}"));
         if (key != _actionsKey)
         {
@@ -369,7 +369,8 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
             return;
         }
 
-        var time = session.HiddenFor(session.CurrentRound!, now);
+        // The hider knows their bonuses, the seekers do not.
+        var time = session.HiddenFor(session.CurrentRound!, now) + (session.IsHider ? session.BonusOf(session.CurrentRound!) : TimeSpan.Zero);
         RecordProgress = Math.Min(1, time / best.Time);
         RecordText = time > best.Time
             ? string.Format(HideAndSeekStrings.RecordBeatenFormat, HideAndSeekTexts.Duration(time - best.Time))
@@ -390,7 +391,8 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
 
         if (session.IsHider && phase == HideAndSeekPhase.Seeking)
         {
-            return session.Local.EndgameAt is not null ? HideAndSeekStrings.NoticeEndgame
+            return session.OpenDraw is { } draw ? string.Format(HideAndSeekStrings.HandChooseFormat, draw.Keep, draw.Cards.Count)
+                : session.Local.EndgameAt is not null ? HideAndSeekStrings.NoticeEndgame
                 : session.Local.ZoneCenter is null ? HideAndSeekStrings.NoticeNoZone
                 : _game.LastLocation is { } here && !session.IsInZone(here) ? HideAndSeekStrings.NoticeOutsideZone
                 : null;
@@ -426,6 +428,24 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
                     : HideAndSeekStrings.InfoZoneNoStation));
         }
 
+        if (session.IsExpert)
+        {
+            rows.Add(session.IsHider
+                ? new InfoRow("🧳", string.Format(HideAndSeekStrings.HandFormat, session.Hand.Count, session.HandLimit, HandViewModel.BonusText(session)), string.Empty)
+                : new InfoRow("🧳", string.Format(HideAndSeekStrings.InfoHiderCardsFormat, session.Hand.Count), string.Empty));
+        }
+
+        if (session.Thermometer is { } run && session.Settings.Menu.Find(run.QuestionId) is { } thermometer)
+        {
+            var left = session.IsSeeker && _game.LastLocation is { } spot ? session.ThermometerLeft(run, spot) : (double?)null;
+            rows.Add(new InfoRow("🌡️", HideAndSeekTexts.Question(thermometer, session.Settings), left switch
+            {
+                null => HideAndSeekStrings.ThermometerRunning,
+                <= 0 => HideAndSeekStrings.ThermometerReady,
+                _ => string.Format(HideAndSeekStrings.ThermometerLeftFormat, HideAndSeekTexts.Distance(left.Value)),
+            }));
+        }
+
         foreach (var open in session.Questions.Where(q => !q.IsAnswered))
         {
             if (session.MenuOf(open) is { } question)
@@ -439,7 +459,7 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
             var until = active.Until is { } end && !active.Curse.IsTask ? $"\n{HideAndSeekTexts.Countdown(end - now)}"
                 : session.RetryAt(active.Roll, now) is { } retry ? $"\n{string.Format(HideAndSeekStrings.RetryInFormat, HideAndSeekTexts.Countdown(retry - now))}"
                 : string.Empty;
-            rows.Add(new InfoRow("⚠️", active.Curse.LocalizedTitle, active.Curse.LocalizedText(session.Settings) + until));
+            rows.Add(new InfoRow("⚠️", active.Curse.LocalizedTitle, active.Curse.LocalizedText(session.Settings, active.Roll.Number) + until));
         }
 
         rows.Add(new InfoRow("⏭️", string.Format(HideAndSeekStrings.InfoNextHiderFormat, session.NameOf(session.NextHiderId)), string.Empty));
@@ -457,7 +477,7 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
                 actions.Add(new(HideAndSeekStrings.ActionStart, StartGameCommand, IsPrimary: true, IsEnabled: _game.Peers.Count >= 2));
             }
 
-            actions.Add(new(HideAndSeekStrings.ActionTable, DiceCommand));
+            actions.Add(session.IsExpert ? new(HideAndSeekStrings.ActionDeck, HandCommand) : new(HideAndSeekStrings.ActionTable, DiceCommand));
             return actions;
         }
 
@@ -479,6 +499,11 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
         if (session.IsSeeker && phase == HideAndSeekPhase.Seeking)
         {
             actions.Add(new(HideAndSeekStrings.ActionAsk, MenuCommand, IsPrimary: true));
+            if (session.Thermometer is { } run && _game.LastLocation is { } here && session.ThermometerLeft(run, here) <= 0)
+            {
+                actions.Add(new(HideAndSeekStrings.ActionThermometer, EndThermometerCommand, IsPrimary: true));
+            }
+
             if (session.ActiveCurses(now).Any(c => c.Curse.IsTask))
             {
                 actions.Add(new(HideAndSeekStrings.ActionTask, ShowTaskCommand));
@@ -491,7 +516,9 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
             }
         }
 
-        actions.Add(new(session.IsHider ? HideAndSeekStrings.ActionDice : HideAndSeekStrings.ActionTable, DiceCommand));
+        actions.Add(session.IsExpert
+            ? new(session.IsHider ? string.Format(HideAndSeekStrings.ActionHandFormat, session.Hand.Count) : HideAndSeekStrings.ActionDeck, HandCommand, IsPrimary: session.IsHider && session.OpenDraw is not null)
+            : new(session.IsHider ? HideAndSeekStrings.ActionDice : HideAndSeekStrings.ActionTable, DiceCommand));
         actions.Add(new(HideAndSeekStrings.ActionNotebook, NotebookCommand));
         actions.Add(new(HideAndSeekStrings.ActionResults, ResultsCommand, IsPrimary: phase == HideAndSeekPhase.GameOver));
         if (session.IsHost && phase != HideAndSeekPhase.GameOver)
@@ -592,7 +619,7 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
         if (_seen?.SessionId != session.Id)
         {
             _seen = new Seen { SessionId = session.Id, Round = session.CurrentRound?.Index ?? -1, Endgame = session.Local.EndgameAt is not null, End = isOver };
-            _seen.Items.UnionWith(session.Questions.Where(q => q.IsAnswered).Select(q => q.Id).Concat(session.Rolls.Select(r => r.Id)));
+            _seen.Items.UnionWith(session.Questions.Where(q => q.IsAnswered).Select(q => q.Id).Concat(session.Rolls.Select(r => r.Id)).Concat(session.CurrentRound?.Draws.Select(d => d.Id) ?? []));
             return [];
         }
 
@@ -626,7 +653,7 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
             }
 
             pulses.AddRange(session.Questions
-                .Where(q => news.Any(n => n.Id == q.Id) && q.Spec is { Seekers: not null, RadiusMeters: not null })
+                .Where(q => news.Any(n => n.Id == q.Id) && q.Answer?.IsWithdrawn != true && q.Spec is { Seekers: not null, RadiusMeters: not null, From: null })
                 .Select(q => new RadarPulse(q.Spec.Seekers!.Value, q.Spec.RadiusMeters!.Value)));
         }
 
@@ -634,6 +661,20 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
         {
             seen.Endgame = true;
             await PlayAsync(new GameEffect(new LightsOutScene(), HideAndSeekStrings.EventEndgame, HideAndSeekStrings.NoticeEndgame, HideAndSeekStrings.EndgameDetail, StaysOpen: true, Length: 3200));
+        }
+
+        if (session.IsHider && !isOver && session.OpenDraw is { } draw && seen.Items.Add(draw.Id))
+        {
+            await PlayAsync(new GameEffect(
+                new LuggageScene([.. draw.Cards.Select(c => (Held: c, Card: session.Settings.Deck.Find(c.CardId))).Where(x => x.Card is not null)
+                    .Select(x => (CardLook.SignOf(x.Card!, x.Held), CardLook.ColorOf(x.Card!)))]),
+                HideAndSeekStrings.EffectNewCards,
+                Detail: string.Format(HideAndSeekStrings.HandChooseFormat, draw.Keep, draw.Cards.Count),
+                Length: 2400));
+            if (_isVisible)
+            {
+                await HandAsync();
+            }
         }
 
         if (isOver && !seen.End)
@@ -655,7 +696,8 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
     private GameEffect RoundEffect(HideAndSeekSession session, HidingRound round)
     {
         var found = round.Index > 0 && session.Rounds[round.Index - 1] is { } last
-            ? string.Format(HideAndSeekStrings.EventFoundFormat, session.NameOf(last.HiderId), HideAndSeekTexts.Duration(session.HiddenFor(last, _game.Now))) + "\n\n"
+            ? string.Format(HideAndSeekStrings.EventFoundFormat, session.NameOf(last.HiderId), HideAndSeekTexts.Duration(session.ScoreOf(last, _game.Now)))
+                + (session.IsExpert ? "\n" + string.Format(HideAndSeekStrings.ResultsBonusFormat, HideAndSeekTexts.Minutes(session.BonusOf(last))) : string.Empty) + "\n\n"
             : string.Empty;
         var hiding = HideAndSeekTexts.Minutes(session.Settings.HidingTime);
         return new GameEffect(
@@ -697,6 +739,20 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
     private async Task ShowRollAsync(HideAndSeekSession session, CurseRoll roll)
     {
         var curse = session.CurseOf(roll);
+        if (roll.Dice.Count == 0)
+        {
+            if (session.IsSeeker)
+            {
+                await ShowCurseAsync(session, roll);
+            }
+            else
+            {
+                await PlayAsync(new GameEffect(new PunchScene(EffectColors.Disruption), curse.LocalizedTitle, HideAndSeekStrings.EffectCardSent, Length: 1500));
+            }
+
+            return;
+        }
+
         await PlayAsync(new GameEffect(
             new DiceScene(roll.Dice, session.Settings.Curses.Curses[^1].Sum),
             string.Format(HideAndSeekStrings.EffectSumFormat, roll.Dice.Sum()),
@@ -727,9 +783,9 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
             IsDisruption: true,
             DoubledText: null,
             curse.LocalizedTitle,
-            curse.LocalizedText(session.Settings),
+            curse.LocalizedText(session.Settings, roll.Number),
             CurseTerms(curse),
-            retry is { } at ? string.Format(HideAndSeekStrings.RetryInFormat, HideAndSeekTexts.Countdown(at - _game.Now)) : string.Format(HideAndSeekStrings.EffectSumFormat, roll.Dice.Sum()),
+            retry is { } at ? string.Format(HideAndSeekStrings.RetryInFormat, HideAndSeekTexts.Countdown(at - _game.Now)) : roll.Dice.Count == 0 ? HideAndSeekStrings.CardFromHider : string.Format(HideAndSeekStrings.EffectSumFormat, roll.Dice.Sum()),
             isOpenTask ? HideAndSeekStrings.CardDone : HideAndSeekStrings.CardUnderstood,
             canFail ? HideAndSeekStrings.CardFailed : null,
             canFail ? string.Format(HideAndSeekStrings.CardFailedFormat, curse.RetryMinutes) : null,
@@ -742,14 +798,26 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
                 return;
             }
 
-            await _game.ReportTaskAsync(roll, decision == CardDecision.Done);
+            var stops = 0;
+            if (curse.Effect == CurseEffect.CardPerStop && decision == CardDecision.Done)
+            {
+                var counts = Enumerable.Range(0, curse.MaxNumber + 1).Select(n => n == curse.MaxNumber ? $"{n}+" : $"{n}").ToList();
+                if (await _dialogs.ChooseAsync(HideAndSeekStrings.StopsQuestion, counts) is not { } count)
+                {
+                    return;
+                }
+
+                stops = counts.IndexOf(count);
+            }
+
+            await _game.ReportTaskAsync(roll, decision == CardDecision.Done, stops);
         }
     }
 
     private static string CurseTerms(CurseDefinition curse) => curse.Effect switch
     {
         CurseEffect.TaskBeforeQuestion => HideAndSeekStrings.TermsTask,
-        CurseEffect.Duty or CurseEffect.HonourTime => HideAndSeekStrings.TermsHonour,
+        CurseEffect.Duty or CurseEffect.HonourTime or CurseEffect.CardPerStop => HideAndSeekStrings.TermsHonour,
         _ => HideAndSeekStrings.TermsApp,
     };
 
@@ -786,6 +854,20 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
 
     [RelayCommand]
     private Task DiceAsync() => _navigation.GoToAsync(HideAndSeekUiModule.DiceRoute);
+
+    [RelayCommand]
+    private Task HandAsync() => _navigation.GoToAsync(HideAndSeekUiModule.HandRoute);
+
+    /// <summary>The seekers have come far enough: now the question itself.</summary>
+    [RelayCommand]
+    private async Task EndThermometerAsync()
+    {
+        if (Session is { Thermometer: { } run } session && session.Settings.Menu.Find(run.QuestionId) is { } question
+            && await _dialogs.ConfirmAsync(HideAndSeekTexts.Question(question, session.Settings), string.Format(HideAndSeekStrings.AskConfirmCardsFormat, HideAndSeekTexts.Reward(question.Category), HideAndSeekTexts.Minutes(session.Settings.AnswerTime)), HideAndSeekStrings.ActionAsk, HideAndSeekStrings.Cancel))
+        {
+            await _game.AskAsync(question, null);
+        }
+    }
 
     [RelayCommand]
     private Task NotebookAsync() => _navigation.GoToAsync(HideAndSeekUiModule.NotebookRoute);

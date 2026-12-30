@@ -4,12 +4,13 @@ using TransitGames.Geo.Areas;
 using TransitGames.Geo.Overpass;
 using TransitGames.Geo.Places;
 using TransitGames.Geo.Stations;
+using TransitGames.Geo.Weather;
 
 namespace TransitGames.Geo;
 
 public static class GeoServiceCollectionExtensions
 {
-    /// <summary>Overpass client, station catalog, OSM boundaries and places (POI). Requires <c>AddTransitGamesCore</c>.</summary>
+    /// <summary>Overpass client, station catalog, OSM boundaries, places (POI) and weather. Requires <c>AddTransitGamesCore</c>.</summary>
     public static IServiceCollection AddTransitGamesGeo(this IServiceCollection services, OverpassOptions? options = null)
     {
         options ??= new OverpassOptions();
@@ -20,6 +21,7 @@ public static class GeoServiceCollectionExtensions
         services.TryAddTransient<StationCatalog>();
         services.TryAddTransient<BoundaryService>();
         services.TryAddTransient<PlaceCatalog>();
+        services.TryAddSingleton(_ => new WeatherService(new HttpClient { Timeout = TimeSpan.FromSeconds(20) }));
         return services;
     }
 }

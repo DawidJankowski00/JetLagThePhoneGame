@@ -61,7 +61,7 @@ Każda drużyna może mieć kilka telefonów (każdy dołącza kodem z tą samą
 - Wyjątek w Tagu: gdy uciekinier kupi „Lornetkę”, telefon każdego goniącego raz wysyła swoją pozycję zwykłą wiadomością
   gry (`tag.chaser.sighting`), widoczną dla uczestników tej gry.
 
-## Protokół (wersja 5)
+## Protokół (wersja 6)
 
 REST:
 - `GET /api/info` → `ServerInfo` (nazwa, wersja, wersja protokołu)
