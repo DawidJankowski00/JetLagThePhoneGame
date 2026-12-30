@@ -108,6 +108,10 @@ gry zmieniaj w jednym miejscu — w `IGameMessageHandler.Handle` (idempotentnie)
 sesji, która nie jest na ekranie. Przykład kompletnej gry: `TransitGames.Games.HideAndSeek` (`Sync/HideAndSeekMessages.cs`).
 Zdjęcia i dźwięki: `OnlineServerClient.UploadAsync` zwraca `MediaRef`, który wkładasz do ładunku wiadomości; zdjęcie
 przepuść najpierw przez `JpegMetadata.Strip` (przykład: `Media/GameMedia.cs` w Chowanym).
+Gdy obie strony grają równocześnie, nie zmieniaj stanu wiadomością. Zapisuj ruchy na osi czasu (`EventTimeline`), licz stan z całej listy,
+a czas bierz z `GameClock` (zegar serwera). Dzięki temu kolejność dotarcia nie ma znaczenia (przykład: `Board` i `Move` w `StationControl`).
+Przygotowania hosta tuż przed utworzeniem gry (np. pobranie danych z mapy do ustawień): `PrepareAsync` w module UI. Kolejność stacji na liniach:
+`TransitGames.Geo.Network`, miejsca w pobliżu stacji: `PlacesNearStations`.
 Pozycji nie wysyłaj samodzielnie: robi to aplikacja zgodnie z `LocationSharing` i `GetLocationShareInterval`,
 a pozycje innych graczy są w `Header.Players`.
 

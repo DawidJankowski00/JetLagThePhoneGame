@@ -131,6 +131,36 @@ Tylko online — każdy gracz potrzebuje telefonu z aplikacją. Zasady: [README]
 **Wyprawa na kilka dni:** kreator wymaga obszaru i co najmniej jednej stacji. Dla całego kraju narysuj obszar na mapie
 i dodaj jedną własną stację zamiast pobierać wszystkie — cele i tak wybiera się dowolnie na mapie.
 
+## Stacja po stacji (Station by Station)
+
+Dwie drużyny kładą żetony na stacjach. **Przejechać można tylko przez własne stacje**, a na koniec wygrywa ta drużyna, która trzyma ich
+więcej. Przy remisie liczą się żetony, potem wykonane zadania. Gra działa tylko online, a w drużynie może być kilka telefonów.
+
+> W tej grze **obie drużyny widzą się na mapie**. Tylko podczas przerwy nocnej pozycje nie są wysyłane.
+
+**Tworzenie gry.** Wybierz drużynę, obszar i stacje. Najlepiej gra się na 40–80 stacjach w mieście („Miasto”, 5 godzin) albo na 120–250
+stacjach kolejowych („Wyprawa”, 5 dni). Przed startem aplikacja pobiera z OpenStreetMap kolejność stacji na liniach i miejsca zadań, a stacje,
+na których nic się nie zatrzymuje, pomija. Druga drużyna dołącza kodem.
+
+1. **Żetony.** Na wolnej stacji kładziesz co najmniej 1. Stację rywali przejmujesz, kładąc więcej, niż mają. Największa przewaga to 3 żetony
+   w mieście i 5 na wyprawie. Położone żetony nie wracają, a własną stację możesz później wzmocnić.
+2. **Jazda.** Każda mijana stacja musi być wasza, także wtedy, gdy pociąg się na niej nie zatrzymuje. Włącznik **„Jedziemy”** sam kładzie 1 żeton
+   na każdej mijanej wolnej stacji, również z telefonem w kieszeni. O stacje rywali aplikacja zapyta. Pieszo i poza siecią poruszacie
+   się za darmo, wtedy wyłączcie włącznik.
+3. **Bez GPS** (metro). „Połóż żetony” pokazuje ostatnią stację i następne na linii. Rywale zobaczą w dzienniku dopisek „bez GPS”.
+4. **Trasa.** Dotknij stacji lub zadania na mapie. Aplikacja zaznaczy najtańszą drogę, poda jej cenę i powie, czy was na nią stać.
+5. **Zadania** dają żetony. Na mapie widać miejsce i znak: liczba (stała nagroda), „?” (sami deklarujecie wynik, od niego zależy nagroda),
+   „×” (dopłata w procentach waszych żetonów), „«»” (kradzież). Treść zobaczycie na miejscu. Każda drużyna ma jedną próbę. Po porażce nagroda
+   dla rywali rośnie o połowę. Na początku są trzy zadania, a za każde wykonane pojawiają się dwa nowe.
+6. **Bez żetonów** możecie jeździć po swoich stacjach albo „na minus” przez stacje rywali: za każdą dostają tyle żetonów, ile mają na niej przewagi.
+7. **Wyniki** pokazują tabelę, wykres całej gry i dziennik.
+
+**Gospodarz** może w „Więcej” poprawić żetony i wymienić zadanie, którego nie da się wykonać (za zgodą obu drużyn), a w karcie stacji dodać
+lub usunąć połączenie, gdy mapa linii jest błędna.
+
+Gdy obie drużyny zagrają na tej samej stacji, a jedna nie ma zasięgu, liczy się kolejność ruchów w czasie. Ruch, który przestał być możliwy,
+zostaje cofnięty, żetony wracają, a aplikacja o tym informuje.
+
 ## Historia gier
 
 Zakładka *Historia* pokazuje rozegrane gry z wynikiem. Po dotknięciu gry zobaczysz:

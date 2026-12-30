@@ -372,3 +372,44 @@ języka w trakcie gry, aktualizacja w trakcie gry i wznowienie; zwykły tryb z m
 - Testy: 338/338 (Core 57, Geo 66, Tracking 29, Sync 29, HideAndSeek 62, Tag 95).
 
 **Do zrobienia przy wdrożeniu:** przebudować kontener serwera (protokół 6) i zaktualizować aplikację na wszystkich telefonach.
+
+## ✅ Stacja po stacji (2026-12-30, wersja 0.4.0)
+
+Trzecia gra, według planu [PLAN_STACJA_PO_STACJI.md](PLAN_STACJA_PO_STACJI.md). Zasady dla graczy: [USER_GUIDE.md](USER_GUIDE.md), uzasadnienia i
+odstępstwa od planu: [DECISIONS.md](DECISIONS.md), sekcja „Stacja po stacji”.
+
+**Działa:** dwie drużyny widoczne dla siebie nawzajem; zajmowanie, wzmacnianie i przejmowanie stacji; jazda na minus; automatyczny żeton na każdej
+mijanej wolnej stacji; granie bez GPS; najtańsza trasa z ceną; 30 zadań w prawdziwych miejscach, 8 z nich z narzędziem w aplikacji; cztery rodzaje nagród;
+przerwa nocna; poprawki gospodarza; wykres gry i dziennik; animacje i dźwięki.
+
+**Wspólne dla następnych gier:** `EventTimeline` i `GameClock` (Core), `TransitGames.Geo.Network` (kolejność stacji na liniach, najtańsza droga),
+`PlacesNearStations`, `PrepareAsync` w module UI, kolory dwóch drużyn i znaki na mapie. Protokół 7 (serwer podaje czas).
+
+**Sieć na prawdziwych danych:** Warszawa (kolej i metro) 104 stacje i 107 połączeń, Kraków z tramwajami 349 i 391, Mazowsze (kolej) 649 i 624. Każde
+pobranie trwało 1–2 s. Krakowskie słupki („Cystersów 01”) scalają się teraz w jeden przystanek także w innych grach.
+
+**Symulacja balansu** (`tools/StationControlSim`, wartości domyślne; model, a nie prognoza):
+
+| Sieć | Stacji | Wolne na koniec | Różnica | Zmian prowadzenia | Prowadzący w połowie wygrywa | Rozstrzygają najwyżej 3 stacje | Drużyny bez ruchu |
+|---|---|---|---|---|---|---|---|
+| Miasto, centrum Warszawy | 61 | 59% | 7,1 | 4,3 | 54% | 34% | 7% |
+| Miasto, cała Warszawa | 104 | 72% | 6,9 | 4,0 | 61% | 32% | 5% |
+| Wyprawa, kolej wokół Warszawy | 235 | 36% | 33,8 | 9,2 | 79% | 8% | 3% |
+
+200, 200 i 24 gry. Kradzież nie rozstrzyga: drużyna z większą liczbą kradzieży wygrywa w 33–57% gier. Rozrzucanie żetonów i układanie ich w stosy
+dają w mieście podobny wynik (50–53%); w wyprawie częściej wygrywało rozrzucanie (62%, mała próba).
+
+**Zweryfikowano na telefonie** (Samsung, Android 13, bez dźwięku, symulowana pozycja, serwer z kodu, bot w drugiej drużynie, wydaniowa wersja testowa
+zainstalowana obok właściwej): kreator na mapie Warszawy, gospodarz i gość, jazda przez cztery stacje, wszystkie animacje, zadania z ośmioma narzędziami,
+kradzież z obu stron, cofnięcie ruchu przez spóźnioną wiadomość, przerwa nocna, koniec, wyniki, historia, wznowienie po ubiciu aplikacji.
+
+**Znalezione i poprawione przy testach:** zadania były widoczne przed startem; jednostka nagrody i dziennik zdradzały treść zadania przed
+dojazdem; ponowne otwarcie narzędzia dawało nowe próby; komunikat o cofniętym ruchu ginął pod innymi.
+
+**Niesprawdzone na urządzeniu:** poprawka żetonów, wymiana zadania i zmiana połączeń z ekranu (zasady połączeń pokrywają testy), dwa telefony w jednej
+drużynie, wczytanie własnej talii, sieć bez danych o liniach, wersja angielska tej gry, prawdziwe dźwięki, przejazd z telefonem w kieszeni, wielodniowa
+wyprawa, iPhone (kompilacja w CI), prawdziwa gra w terenie.
+
+- Testy: 390/390 (Core 59, Geo 73, Tracking 29, Sync 31, HideAndSeek 62, Tag 95, StationControl 41).
+
+**Do zrobienia przy wdrożeniu:** przebudować kontener serwera (protokół 7) i zaktualizować aplikację na wszystkich telefonach.

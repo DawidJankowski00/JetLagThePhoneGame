@@ -49,6 +49,9 @@ public sealed class StationControlState
 
     /// <summary>The last station the phone was at, or the player chose without GPS.</summary>
     public string? LastStationId { get; set; }
+
+    /// <summary>Challenge → how far its tool in the app has got (see <see cref="StationControlSession.ToolProgress"/>).</summary>
+    public Dictionary<int, string> Tools { get; set; } = [];
 }
 
 /// <summary>
@@ -173,6 +176,14 @@ public sealed class StationControlSession : GameSessionBase<StationControlSettin
             Mutate(s => s.IsRiding = isRiding);
         }
     }
+
+    /// <summary>
+    /// What was already tried in the tool of a challenge. It is kept, so leaving the screen or restarting the app gives no
+    /// second look and no new tries.
+    /// </summary>
+    public string? ToolProgress(int site) => State.Tools.GetValueOrDefault(site);
+
+    public void SaveToolProgress(int site, string progress) => Mutate(s => s.Tools[site] = progress);
 
     public void SetLastStation(string? stationId)
     {

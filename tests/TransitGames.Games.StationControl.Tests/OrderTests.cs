@@ -88,9 +88,11 @@ public class OrderTests
             table.Session.Apply(move);
         }
 
+        table.Session.SaveToolProgress(3, "0123");
         var module = new StationControlModule();
         var restored = (StationControlSession)module.RestoreSession(table.Session.CreateSnapshot(At(500)));
         Assert.Equal(Describe(table.Board), Describe(restored.Board));
+        Assert.Equal("0123", restored.ToolProgress(3));
 
         var other = table.Create(Teams.Second);
         var handler = new StationControlMessageHandler();
@@ -100,6 +102,22 @@ public class OrderTests
         }
 
         Assert.Equal(Describe(table.Board), Describe(other.Board));
+    }
+
+    [Fact]
+    public void The_log_does_not_give_away_a_challenge_the_team_has_not_read()
+    {
+        var table = new Table();
+        table.Play(Open(Teams.Second, 1, 1));
+        table.Play(Begin(Teams.Second, 2, 1, 7));
+        var title = table.Session.CardOf(1).LocalizedTitle;
+        Assert.All(Lines(), l => Assert.DoesNotContain(title, l));
+        Assert.DoesNotContain(table.Session.CardOf(1).LocalizedUnit, StationControlTexts.Reward(table.Session, 1, Teams.First));
+
+        table.Play(Open(Teams.First, 3, 1));
+        Assert.Contains(Lines(), l => l.Contains(title));
+
+        IEnumerable<string> Lines() => table.Board.Log.Select(o => StationControlTexts.Describe(table.Session, o)!.Value).Select(d => d.Title + d.Detail);
     }
 
     [Fact]

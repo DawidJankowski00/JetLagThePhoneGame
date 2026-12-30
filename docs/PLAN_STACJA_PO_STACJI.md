@@ -1,4 +1,4 @@
-# Plan: „Stacja po stacji” (do akceptacji)
+# Plan: „Stacja po stacji” (przyjęty 2026-12-30, wdrożony; odstępstwa w DECISIONS.md)
 
 Dwie drużyny jeżdżą koleją i kładą żetony na stacjach. Przejechać można tylko przez własne stacje, więc żetony są
 jednocześnie punktami, murem i paliwem. Wygrywa drużyna, która na koniec trzyma więcej stacji.

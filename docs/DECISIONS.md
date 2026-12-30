@@ -399,6 +399,28 @@ usunięte; zapisane gry zamyka migracja `hide-and-seek.v2-rules`.
 - **Premie w „Mieście” to 20% wartości z „Wyprawy”** (2–12 min). Wynik symulacji: [PROGRESS.md](PROGRESS.md).
 - **Protokół 6**, choć serwer się nie zmienił: starsza aplikacja nie zrozumiałaby kart i pokazałaby inne menu.
 
+## Stacja po stacji (2026-12-30)
+
+Plan przyjęty przez użytkownika: [PLAN_STACJA_PO_STACJI.md](PLAN_STACJA_PO_STACJI.md), ze wszystkimi propozycjami z jego ostatniej sekcji.
+
+- **Ta sama zasada co w innych grach:** odtworzone są mechaniki, a nazwy, teksty, grafika i animacje są nasze.
+- **Pozycje w obie strony** to wyjątek od jednostronnej widoczności, tylko dla tej gry i dwóch następnych (decyzja użytkownika).
+- **Stan liczy się z listy ruchów** ułożonej według czasu serwera, a przy równym czasie według identyfikatora. Wiadomość nigdy nie zmienia
+  stanu bezpośrednio. Ruch niemożliwy na swoim miejscu nic nie zmienia i niesie powód. Test: losowe gry w dowolnej kolejności dotarcia, z
+  powtórkami, dają na każdym telefonie to samo.
+- **Dwa telefony jednej drużyny w jednym pociągu.** Ruch niesie liczbę własnych żetonów, którą widział gracz. Gdy jest ich już więcej, kolega był
+  pierwszy i drugi ruch nic nie kosztuje. Przejazd na minus przez tę samą stację liczy się raz na 3 minuty.
+- **Kolejność zadań losuje host** i zapisuje w ustawieniach gry, zamiast losować ją z identyfikatora: każdy telefon i tak je dostaje.
+- **Uczciwość jazdy** nie jest wymuszana. GPS nie odróżni pociągu od spaceru wzdłuż torów, więc aplikacja podpowiada i zapisuje, a oceniają gracze.
+- **Skróty.** Pociąg pospieszny nie tworzy połączenia omijającego stacje, jeśli łączy je linia tego samego rodzaju o podobnej długości (do 15%
+  dłuższa). Metro nie mija przystanków tramwaju nad sobą, więc rodzaje są liczone osobno.
+- **Odstępstwo od planu: żetony i nagrody w „Mieście”.** Plan miał 1/5 liczby stacji i nagrody liczone od 243 stacji. Symulacja pokazała, że drużyny
+  tkwią wtedy bez ruchu przez 23% gry. Jest 1/3 i 150 stacji (7%). „Wyprawa” ma wartości z planu.
+- **Odstępstwo: talia rozkładana trzy razy** w różnych miejscach, bo w wyprawie kończyły się zadania.
+- **Format kart** jest na razie w module gry, nie w Core. Przeniesie go następna gra, gdy będzie wiadomo, co jest naprawdę wspólne.
+- **Dźwięki** to proste tony liczone w kodzie, bez plików. Wyłącznik jest w menu gry.
+- **Protokół 7:** serwer podaje swój czas, a starsza aplikacja nie zna tej gry.
+
 ## Build
 
 - **TFM-y MAUI** ustawiane centralnie (`MauiTargetFrameworks` w `Directory.Build.props`): Android zawsze,

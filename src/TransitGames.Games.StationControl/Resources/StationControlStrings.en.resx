@@ -4,21 +4,82 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ActionChallengeHere" xml:space="preserve"><value>📍 Challenge here</value></data>
+  <data name="ActionChallenges" xml:space="preserve"><value>📋 Challenges</value></data>
+  <data name="ActionLinks" xml:space="preserve"><value>🛤️ Links</value></data>
+  <data name="ActionMore" xml:space="preserve"><value>⋯ More</value></data>
+  <data name="ActionOpen" xml:space="preserve"><value>📍 We are there</value></data>
+  <data name="ActionPlace" xml:space="preserve"><value>🚉 Put chips</value></data>
+  <data name="ActionPutFormat" xml:space="preserve"><value>🚉 Put: {0}</value></data>
+  <data name="ActionPutNoGps" xml:space="preserve"><value>🚉 Put without GPS</value></data>
+  <data name="ActionResults" xml:space="preserve"><value>🏆 Results</value></data>
+  <data name="ActionShowCard" xml:space="preserve"><value>🎫 Show the challenge</value></data>
+  <data name="ActionStart" xml:space="preserve"><value>🚦 Start</value></data>
+  <data name="ActionStation" xml:space="preserve"><value>🚉 Station</value></data>
+  <data name="ActionTollFormat" xml:space="preserve"><value>💸 On credit (−{0})</value></data>
+  <data name="AdjustPrompt" xml:space="preserve"><value>How many chips to add (e.g. 5) or take away (e.g. -5)?</value></data>
+  <data name="AdjustReason" xml:space="preserve"><value>The reason, shown to everybody:</value></data>
+  <data name="CannotTitle" xml:space="preserve"><value>Not possible</value></data>
+  <data name="CardBegin" xml:space="preserve"><value>Begin</value></data>
+  <data name="CardDone" xml:space="preserve"><value>We did it</value></data>
+  <data name="CardFailed" xml:space="preserve"><value>We failed</value></data>
+  <data name="CardTool" xml:space="preserve"><value>Open</value></data>
+  <data name="ChallengeAtFormat" xml:space="preserve"><value>challenge: {0}</value></data>
+  <data name="CheckingPosition" xml:space="preserve"><value>Checking the position…</value></data>
   <data name="ChipsFormat" xml:space="preserve"><value>Chips: {0}</value></data>
+  <data name="CloseSheet" xml:space="preserve"><value>Close</value></data>
+  <data name="CodeBack" xml:space="preserve"><value>⌫ Remove a colour</value></data>
+  <data name="CodeCheck" xml:space="preserve"><value>Check the order</value></data>
+  <data name="CodeFailedFormat" xml:space="preserve"><value>No tries left. The order was: {0}</value></data>
+  <data name="CodeHint" xml:space="preserve"><value>● right colour in the right place, ○ right colour in a wrong place</value></data>
+  <data name="CodeLeftFormat" xml:space="preserve"><value>Tries left: {0}</value></data>
+  <data name="CodeSolved" xml:space="preserve"><value>You found the order!</value></data>
+  <data name="Colder" xml:space="preserve"><value>Colder ❄️</value></data>
+  <data name="DaysFormat" xml:space="preserve"><value>Days: {0}</value></data>
+  <data name="DoneQuestion" xml:space="preserve"><value>Did you do the challenge as written and in time?</value></data>
+  <data name="EffectCredit" xml:space="preserve"><value>On credit</value></data>
+  <data name="EffectDone" xml:space="preserve"><value>Challenge done</value></data>
+  <data name="EffectFailed" xml:space="preserve"><value>Not this time</value></data>
+  <data name="EffectMultiplied" xml:space="preserve"><value>Multiplied!</value></data>
+  <data name="EffectNewFormat" xml:space="preserve"><value>New challenges: {0}</value></data>
+  <data name="EffectNight" xml:space="preserve"><value>Night break</value></data>
+  <data name="EffectRivalRewardFormat" xml:space="preserve"><value>The rivals can get more now: {0}</value></data>
+  <data name="EffectRobbed" xml:space="preserve"><value>The rivals robbed you</value></data>
+  <data name="EffectStart" xml:space="preserve"><value>Departure!</value></data>
+  <data name="EffectStolen" xml:space="preserve"><value>You stole from the rivals</value></data>
+  <data name="EffectTaken" xml:space="preserve"><value>Station taken over</value></data>
+  <data name="EffectYourRewardUp" xml:space="preserve"><value>Your reward grows.</value></data>
   <data name="EventStarted" xml:space="preserve"><value>The game starts</value></data>
+  <data name="FailedQuestion" xml:space="preserve"><value>Give up the reward? There is no second try.</value></data>
   <data name="GameDescription" xml:space="preserve"><value>Two teams put chips on stations. You can only ride through your own, and whoever holds more at the end wins.</value></data>
   <data name="GameName" xml:space="preserve"><value>Station by Station</value></data>
+  <data name="GiveUp" xml:space="preserve"><value>We give up</value></data>
+  <data name="HeadClockFormat" xml:space="preserve"><value>Stop the clock after {0}</value></data>
+  <data name="HeadClockHint" xml:space="preserve"><value>The clock is already running. You can put the phone away. Do not look at any clock.</value></data>
+  <data name="HeadClockResultFormat" xml:space="preserve"><value>Measured time: {0}</value></data>
+  <data name="HeadClockStop" xml:space="preserve"><value>⏹ Now!</value></data>
   <data name="HeadlineDrawFormat" xml:space="preserve"><value>Draw {0} : {0}</value></data>
   <data name="HeadlineEvenFormat" xml:space="preserve"><value>Even, {0} : {0}</value></data>
   <data name="HeadlineLeadsFormat" xml:space="preserve"><value>{0} lead {1} : {2}</value></data>
   <data name="HeadlineWonFormat" xml:space="preserve"><value>{0} win {1} : {2}</value></data>
+  <data name="HereFormat" xml:space="preserve"><value>You are at {0}</value></data>
+  <data name="HoldFormat" xml:space="preserve"><value>{0}, lead {1}</value></data>
+  <data name="HoldFree" xml:space="preserve"><value>Free station</value></data>
   <data name="HoursFormat" xml:space="preserve"><value>{0} h</value></data>
   <data name="HoursMinutesFormat" xml:space="preserve"><value>{0} h {1} min</value></data>
   <data name="KindCall" xml:space="preserve"><value>Call your shot</value></data>
   <data name="KindFixed" xml:space="preserve"><value>Set reward</value></data>
   <data name="KindMultiplier" xml:space="preserve"><value>Multiplier</value></data>
   <data name="KindSteal" xml:space="preserve"><value>Steal</value></data>
+  <data name="LastStationFormat" xml:space="preserve"><value>Last station: {0}</value></data>
+  <data name="LeadFormat" xml:space="preserve"><value>A lead of {0} costs {1}</value></data>
   <data name="LevelFormat" xml:space="preserve"><value>Called: {0} {1}</value></data>
+  <data name="LeverCancel" xml:space="preserve"><value>Back</value></data>
+  <data name="LeverConfirm" xml:space="preserve"><value>We call it</value></data>
+  <data name="LeverRewardFormat" xml:space="preserve"><value>To win: {0}</value></data>
+  <data name="LinkAddFormat" xml:space="preserve"><value>Does anything run between {0} and {1} with no station in between?</value></data>
+  <data name="LinkRemoveFormat" xml:space="preserve"><value>Remove the link {0} – {1}?</value></data>
+  <data name="LinksTitle" xml:space="preserve"><value>Correct the map of lines</value></data>
   <data name="LogAdjustedFormat" xml:space="preserve"><value>Correction, {0}: {1}</value></data>
   <data name="LogBeganFormat" xml:space="preserve"><value>{0} begin: {1}</value></data>
   <data name="LogClaimedFormat" xml:space="preserve"><value>{0} claim {1}</value></data>
@@ -28,6 +89,7 @@
   <data name="LogNewFormat" xml:space="preserve"><value>new: {0}</value></data>
   <data name="LogOpenedFormat" xml:space="preserve"><value>{0} reach a challenge: {1}</value></data>
   <data name="LogRaisedFormat" xml:space="preserve"><value>{0} strengthen {1}</value></data>
+  <data name="LogRejected" xml:space="preserve"><value>Not valid.</value></data>
   <data name="LogRemoved" xml:space="preserve"><value>The challenge leaves the map</value></data>
   <data name="LogRewardUp" xml:space="preserve"><value>The reward for the rivals grows by half.</value></data>
   <data name="LogStolen" xml:space="preserve"><value>taken from the rivals</value></data>
@@ -36,8 +98,32 @@
   <data name="LogTollDetailFormat" xml:space="preserve"><value>The rivals get chips: {0}</value></data>
   <data name="LogTollFormat" xml:space="preserve"><value>{0} ride on credit: {1}</value></data>
   <data name="LogUnlinkedFormat" xml:space="preserve"><value>Link removed: {0} – {1}</value></data>
+  <data name="MeasureCheck" xml:space="preserve"><value>Check</value></data>
+  <data name="MeasureConfirmFormat" xml:space="preserve"><value>Is {0} m your final answer?</value></data>
+  <data name="MeasureFirst" xml:space="preserve"><value>📍 Point A is here</value></data>
+  <data name="MeasureMarkedFormat" xml:space="preserve"><value>Point {0} is marked.</value></data>
+  <data name="MeasurePlaceholder" xml:space="preserve"><value>Distance in metres</value></data>
+  <data name="MeasureReady" xml:space="preserve"><value>Both points are marked. Enter the distance.</value></data>
+  <data name="MeasureResultFormat" xml:space="preserve"><value>The real distance: {0} m</value></data>
+  <data name="MeasureSecond" xml:space="preserve"><value>📍 Point B is here</value></data>
+  <data name="MeasureStart" xml:space="preserve"><value>Stand at the first point.</value></data>
+  <data name="MeasureTooCloseFormat" xml:space="preserve"><value>Too close. The points must be at least {0} m apart.</value></data>
   <data name="MinutesFormat" xml:space="preserve"><value>{0} min</value></data>
+  <data name="MissingFormat" xml:space="preserve"><value>missing: {0}</value></data>
+  <data name="MoreAdjust" xml:space="preserve"><value>🔧 Correct chips</value></data>
+  <data name="MoreFinish" xml:space="preserve"><value>🏁 End the game for everybody</value></data>
+  <data name="MoreLeave" xml:space="preserve"><value>↩ Leave, the game goes on</value></data>
+  <data name="MoreRules" xml:space="preserve"><value>📖 Rules in short</value></data>
+  <data name="MoreSoundsOff" xml:space="preserve"><value>🔇 Turn sounds off</value></data>
+  <data name="MoreSoundsOn" xml:space="preserve"><value>🔊 Turn sounds on</value></data>
+  <data name="MoreSwap" xml:space="preserve"><value>♻️ Replace a challenge</value></data>
+  <data name="NearStationFormat" xml:space="preserve"><value>near {0}</value></data>
   <data name="NoGps" xml:space="preserve"><value>no GPS</value></data>
+  <data name="NoGpsQuestion" xml:space="preserve"><value>GPS does not confirm that you are here. The rivals will see “no GPS”. Put the chips?</value></data>
+  <data name="NoSignal" xml:space="preserve"><value>No GPS signal</value></data>
+  <data name="NoStation" xml:space="preserve"><value>You are not at a station</value></data>
+  <data name="NoStationHint" xml:space="preserve"><value>Tap a station or a challenge on the map.</value></data>
+  <data name="NoTimeLimit" xml:space="preserve"><value>No time limit</value></data>
   <data name="NotifyChallengeTime" xml:space="preserve"><value>2 minutes left for the challenge.</value></data>
   <data name="NotifyEndBody" xml:space="preserve"><value>See the results.</value></data>
   <data name="NotifyEndSoonBody" xml:space="preserve"><value>Only stations claimed before the end count.</value></data>
@@ -47,7 +133,25 @@
   <data name="NotifyNightSoonBody" xml:space="preserve"><value>In the morning you go on from the same place.</value></data>
   <data name="NotifyNightSoonTitle" xml:space="preserve"><value>Night break in 30 minutes</value></data>
   <data name="NotifyStartedBody" xml:space="preserve"><value>The challenges are on the map.</value></data>
+  <data name="Now" xml:space="preserve"><value>now</value></data>
+  <data name="OpenFarQuestion" xml:space="preserve"><value>GPS does not confirm that you are there. Are you sure?</value></data>
+  <data name="PassNoChipsFormat" xml:space="preserve"><value>{0}: you need {1} and do not have it</value></data>
+  <data name="PassRivalFormat" xml:space="preserve"><value>{0} belongs to the rivals. Passing costs {1}</value></data>
+  <data name="PhaseNightFormat" xml:space="preserve"><value>Break until {0}</value></data>
   <data name="PhaseOver" xml:space="preserve"><value>Game over</value></data>
+  <data name="PhaseSetup" xml:space="preserve"><value>Gathering</value></data>
+  <data name="PrepareBack" xml:space="preserve"><value>Back</value></data>
+  <data name="PrepareContinue" xml:space="preserve"><value>Play anyway</value></data>
+  <data name="PrepareCreate" xml:space="preserve"><value>Create the game</value></data>
+  <data name="PrepareNoChallenges" xml:space="preserve"><value>The challenges could not be laid out. Add more stations.</value></data>
+  <data name="PrepareNoLines" xml:space="preserve"><value>There is no data about the lines. The game will work on stations alone, without lines on the map and without route costs.</value></data>
+  <data name="PrepareNoPlaces" xml:space="preserve"><value>The places of the challenges could not be downloaded. Only challenges that can be done at stations are left.</value></data>
+  <data name="PrepareSkippedFormat" xml:space="preserve"><value>Stations left out because nothing stops there: {0}.</value></data>
+  <data name="PrepareSummaryFormat" xml:space="preserve"><value>Stations: {0}
+Links: {1}
+Chips at the start: {2}
+Biggest lead: {3}</value></data>
+  <data name="PrepareTitle" xml:space="preserve"><value>The network</value></data>
   <data name="PresetCity" xml:space="preserve"><value>City</value></data>
   <data name="PresetExpedition" xml:space="preserve"><value>Expedition</value></data>
   <data name="Problem_AnotherChallenge" xml:space="preserve"><value>Finish the challenge you are doing first.</value></data>
@@ -63,17 +167,89 @@
   <data name="Problem_TooFewForRival" xml:space="preserve"><value>The rivals have at least as many chips here.</value></data>
   <data name="Problem_UnknownStation" xml:space="preserve"><value>This station is not in the game.</value></data>
   <data name="QuizEast" xml:space="preserve"><value>Which station is farther east?</value></data>
+  <data name="QuizGoalFormat" xml:space="preserve"><value>Score needed: {0}</value></data>
+  <data name="QuizInterrupted" xml:space="preserve"><value>The quiz had already been started. There is no second go.</value></data>
   <data name="QuizNearerFormat" xml:space="preserve"><value>Which is nearer to {0}?</value></data>
   <data name="QuizNorth" xml:space="preserve"><value>Which station is farther north?</value></data>
+  <data name="QuizResultFormat" xml:space="preserve"><value>Right: {0}, wrong: {1}. Score {2}, needed {3}.</value></data>
+  <data name="QuizStart" xml:space="preserve"><value>Start, 60 seconds</value></data>
+  <data name="QuizStatusFormat" xml:space="preserve"><value>⏱ {0} s · score {1} of {2}</value></data>
   <data name="ResultLineFormat" xml:space="preserve"><value>Stations: {0} · chips: {1} · challenges: {2}</value></data>
   <data name="ResultNotStarted" xml:space="preserve"><value>The game did not start</value></data>
+  <data name="ResultsChart" xml:space="preserve"><value>The course of the game</value></data>
+  <data name="ResultsChartHint" xml:space="preserve"><value>Stations over time. A dot is a challenge done.</value></data>
+  <data name="ResultsLog" xml:space="preserve"><value>Log</value></data>
+  <data name="ResultsTeamFormat" xml:space="preserve"><value>Chips: {0} · challenges done: {1} · stations taken: {2}</value></data>
+  <data name="ResultsTitle" xml:space="preserve"><value>Results</value></data>
   <data name="RewardMultiplierFormat" xml:space="preserve"><value>+{0}% of your chips</value></data>
   <data name="RewardPerLevelFormat" xml:space="preserve"><value>{0} × number of {1}</value></data>
+  <data name="RewardPerLevelHiddenFormat" xml:space="preserve"><value>{0} × your result</value></data>
   <data name="RewardStealFormat" xml:space="preserve"><value>{0}% of the rivals' chips</value></data>
+  <data name="RidingOff" xml:space="preserve"><value>You put the chips yourselves</value></data>
+  <data name="RidingOn" xml:space="preserve"><value>Every free station you pass gets 1 chip</value></data>
+  <data name="RidingSwitch" xml:space="preserve"><value>We are riding: 1 chip on every free one</value></data>
+  <data name="RivalFailed" xml:space="preserve"><value>the rivals failed, bigger reward</value></data>
+  <data name="RouteAffordable" xml:space="preserve"><value>you can afford it</value></data>
+  <data name="RouteFormat" xml:space="preserve"><value>The way: {0} chips, {1} stations, {2}</value></data>
+  <data name="RouteNone" xml:space="preserve"><value>No connection on the map of lines</value></data>
+  <data name="RulesFormat" xml:space="preserve"><value>• The team with more stations at the end wins.
+• Put at least 1 chip on a free station. Take a station of the rivals by putting more than they have.
+• Biggest lead: {0}. Chips put down do not come back.
+• Every station you pass has to be yours, also when the train does not stop there.
+• On foot and outside the network you move for free, but claim nothing.
+• Without chips you may ride through the rivals' stations on credit. For each one they get as many chips as their lead there.
+• Challenges bring chips. Each team has one try. After a failure the rivals' reward grows by half.</value></data>
+  <data name="SettingsAuto" xml:space="preserve"><value>By the number of stations</value></data>
+  <data name="SettingsChips" xml:space="preserve"><value>Chips at the start</value></data>
+  <data name="SettingsDeck" xml:space="preserve"><value>Deck of challenges</value></data>
+  <data name="SettingsDeckBuiltInFormat" xml:space="preserve"><value>Built-in, cards: {0}</value></data>
+  <data name="SettingsDeckCustomFormat" xml:space="preserve"><value>Your own, cards: {0}</value></data>
+  <data name="SettingsDeckInvalidFormat" xml:space="preserve"><value>This is not a valid deck: {0}</value></data>
+  <data name="SettingsDeckLoad" xml:space="preserve"><value>Load a file</value></data>
+  <data name="SettingsDeckReset" xml:space="preserve"><value>Built-in</value></data>
+  <data name="SettingsDuration" xml:space="preserve"><value>Length of the game</value></data>
+  <data name="SettingsLead" xml:space="preserve"><value>Biggest lead at a station</value></data>
+  <data name="SettingsNight" xml:space="preserve"><value>Night break</value></data>
+  <data name="SettingsNightEnd" xml:space="preserve"><value>Until</value></data>
+  <data name="SettingsNightStart" xml:space="preserve"><value>From</value></data>
+  <data name="SettingsPreset" xml:space="preserve"><value>Kind of game</value></data>
+  <data name="SettingsPresetHint" xml:space="preserve"><value>Sets all values below. City: one afternoon, best with 40–80 stations. Expedition: several days by train, 120–250 stations.</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>In this game both teams see each other on the map all the time, except during the night break.</value></data>
+  <data name="SettingsRadius" xml:space="preserve"><value>How near the phone has to be to count as at the station</value></data>
+  <data name="SettingsRewards" xml:space="preserve"><value>Size of the rewards</value></data>
+  <data name="SettingsValuesFormat" xml:space="preserve"><value>Stations: {0}. Chips at the start: {1}. Set rewards: {2} to {3}.</value></data>
+  <data name="SetupGuest" xml:space="preserve"><value>Waiting for the host to start</value></data>
+  <data name="SetupHost" xml:space="preserve"><value>Waiting for the other team</value></data>
+  <data name="SetupHostReady" xml:space="preserve"><value>Both teams are here. Ready to start</value></data>
+  <data name="StartQuestion" xml:space="preserve"><value>Is everybody in one place and ready to go?</value></data>
+  <data name="StepsCheck" xml:space="preserve"><value>👁 View for the one who checks</value></data>
+  <data name="StepsGo" xml:space="preserve"><value>Time to walk the way!</value></data>
+  <data name="StepsHide" xml:space="preserve"><value>We have it, hide it</value></data>
+  <data name="StepsLeftFormat" xml:space="preserve"><value>Memorize the way: {0}</value></data>
+  <data name="StopsChangeFormat" xml:space="preserve"><value>Stop {0} is empty. Do you stay with {1} or change? Tap your final choice.</value></data>
+  <data name="StopsChoose" xml:space="preserve"><value>Where is the ticket?</value></data>
+  <data name="StopsLost" xml:space="preserve"><value>Nothing here.</value></data>
+  <data name="StopsWon" xml:space="preserve"><value>The ticket is here!</value></data>
+  <data name="SwapQuestion" xml:space="preserve"><value>Do both teams agree? Another challenge will take its place.</value></data>
   <data name="TeamDescription" xml:space="preserve"><value>Claims stations and does challenges. Both teams see each other on the map.</value></data>
   <data name="TeamFirst" xml:space="preserve"><value>Amber</value></data>
   <data name="TeamSecond" xml:space="preserve"><value>Teal</value></data>
+  <data name="TimeIsUp" xml:space="preserve"><value>Time is up</value></data>
+  <data name="TimeLimitFormat" xml:space="preserve"><value>Limit: {0}</value></data>
+  <data name="TollQuestion" xml:space="preserve"><value>You pass, but the station stays with the rivals and you pay them on credit. Go?</value></data>
   <data name="UndoneChallengeFormat" xml:space="preserve"><value>Result undone: {0}</value></data>
   <data name="UndoneOther" xml:space="preserve"><value>Move undone</value></data>
   <data name="UndoneStationFormat" xml:space="preserve"><value>Move undone: {0}</value></data>
+  <data name="WarmFound" xml:space="preserve"><value>Found it!</value></data>
+  <data name="WarmHint" xml:space="preserve"><value>The hint changes after you walk at least 20 metres. Keep this screen open.</value></data>
+  <data name="WarmStart" xml:space="preserve"><value>Start walking</value></data>
+  <data name="Warmer" xml:space="preserve"><value>Warmer 🔥</value></data>
+  <data name="WhichStation" xml:space="preserve"><value>Which station are you at?</value></data>
+  <data name="WordsHint" xml:space="preserve"><value>Show the phone only to the one who gives the hints.</value></data>
+  <data name="WordsResultFormat" xml:space="preserve"><value>Guessed: {0}</value></data>
+  <data name="WordsRight" xml:space="preserve"><value>✓ Guessed</value></data>
+  <data name="WordsStatusFormat" xml:space="preserve"><value>Station {0} of {1} · guessed {2}, needed {3}</value></data>
+  <data name="WordsWrong" xml:space="preserve"><value>✗ No</value></data>
+  <data name="YouAreHere" xml:space="preserve"><value>you are here</value></data>
+  <data name="YouFailed" xml:space="preserve"><value>your try has failed</value></data>
 </root>

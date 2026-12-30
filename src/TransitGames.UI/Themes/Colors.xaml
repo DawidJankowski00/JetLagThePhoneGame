@@ -62,6 +62,11 @@
     <Color x:Key="MapTeammate">#00897B</Color>
     <Color x:Key="MapOpponent">#C2185B</Color>
     <!-- Players of a game where everybody plays for themselves (MapPalette.PlayerColors). -->
+    <!-- Two teams that see each other; told apart also by brightness. -->
+    <Color x:Key="MapTeam1">#E08A00</Color>
+    <Color x:Key="MapTeam2">#00695C</Color>
+    <Color x:Key="MapNetwork">#78909C</Color>
+    <Color x:Key="MapRoute">#FFEB3B</Color>
     <Color x:Key="MapPlayer1">#3949AB</Color>
     <Color x:Key="MapPlayer2">#00897B</Color>
     <Color x:Key="MapPlayer3">#F4511E</Color>

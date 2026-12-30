@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.StationControl.Maui.ViewModels"
+             xmlns:controls="clr-namespace:TransitGames.UI.Controls;assembly=TransitGames.UI"
+             xmlns:panel="clr-namespace:TransitGames.UI.ViewModels;assembly=TransitGames.UI"
+             xmlns:res="clr-namespace:TransitGames.Games.StationControl.Resources;assembly=TransitGames.Games.StationControl"
+             x:Class="TransitGames.Games.StationControl.Maui.Pages.StationControlPage"
+             x:DataType="vm:StationControlViewModel"
+             Shell.NavBarIsVisible="False"
+             Style="{StaticResource PageBackground}">
+    <ContentPage.Resources>
+        <DataTemplate x:Key="ActionTemplate" x:DataType="panel:PanelAction">
+            <Grid FlexLayout.Basis="49%" Margin="0,3">
+                <Button Text="{Binding Text}" Command="{Binding Command}" IsEnabled="{Binding IsEnabled}" IsVisible="{Binding IsPrimary}"
+                        Style="{StaticResource BigButton}" FontSize="14" Padding="4,0" MinimumHeightRequest="42" HeightRequest="42" />
+                <Button Text="{Binding Text}" Command="{Binding Command}" IsEnabled="{Binding IsEnabled}" IsVisible="{Binding IsSecondary}"
+                        Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="4,0" MinimumHeightRequest="42" HeightRequest="42" />
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <controls:SessionHeaderView BindingContext="{Binding Header}" />
+
+        <!-- Score: stations big, chips small. -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*" BackgroundColor="#0B2A2A" Padding="0">
+            <Grid BackgroundColor="{StaticResource MapTeam1}" Padding="12,4" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Label Text="{Binding FirstScore}" FontSize="26" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                    <Label Text="{x:Static res:StationControlStrings.TeamFirst}" FontSize="12" TextColor="White" LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding FirstChips}" FontSize="14" FontAttributes="Bold" TextColor="White" />
+                </VerticalStackLayout>
+            </Grid>
+            <Label Grid.Column="1" Text="{Binding TimeText}" TextColor="White" FontSize="15" FontAttributes="Bold" Margin="10,0" MaximumWidthRequest="120"
+                   VerticalOptions="Center" HorizontalTextAlignment="Center" />
+            <Grid Grid.Column="2" BackgroundColor="{StaticResource MapTeam2}" Padding="12,4" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="{x:Static res:StationControlStrings.TeamSecond}" FontSize="12" TextColor="White" HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding SecondChips}" FontSize="14" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="End" />
+                </VerticalStackLayout>
+                <Label Grid.Column="1" Text="{Binding SecondScore}" FontSize="26" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+            </Grid>
+        </Grid>
+
+        <controls:GameMapView x:Name="Map" Grid.Row="2" Area="{Binding Header.Area}"
+                              OwnLocation="{Binding Header.OwnLocation}" Players="{Binding Players}" AnimatePlayers="True" />
+
+        <VerticalStackLayout Grid.Row="3" Padding="16,6,16,4" Spacing="4">
+            <Label Text="{Binding Notice}" IsVisible="{Binding HasNotice}" Style="{StaticResource HintBanner}" Margin="-16,-8,-16,0" />
+
+            <!-- The challenge being done, with its clock. -->
+            <Border IsVisible="{Binding HasRunning}" Style="{StaticResource Card}" Padding="10,6">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ShowRunningCommand}" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <GraphicsView x:Name="ClockView" WidthRequest="46" HeightRequest="46" IsVisible="{Binding HasClock}" InputTransparent="True" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                        <Label Text="{Binding RunningTitle}" FontAttributes="Bold" />
+                        <Label Text="{Binding RunningDetail}" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="›" FontSize="28" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- A station or a challenge chosen on the map. -->
+            <VerticalStackLayout IsVisible="{Binding HasSheet}" Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="{Binding SheetTitle}" FontSize="19" FontAttributes="Bold" />
+                        <Label Text="{Binding SheetDetail}" Style="{StaticResource Caption}" />
+                        <Label Text="{Binding RouteText}" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="✕" Command="{Binding CloseSheetCommand}" Style="{StaticResource ToolButton}" WidthRequest="44" VerticalOptions="Start"
+                            SemanticProperties.Description="{x:Static res:StationControlStrings.CloseSheet}" />
+                </Grid>
+                <Grid ColumnDefinitions="52,*,52" IsVisible="{Binding HasLamps}" ColumnSpacing="8">
+                    <Button Text="−" Command="{Binding LessLeadCommand}" IsVisible="{Binding CanStep}" Style="{StaticResource BigSecondaryButton}" FontSize="22" Padding="0" HeightRequest="46" MinimumHeightRequest="46" />
+                    <Border Grid.Column="1" BackgroundColor="#0B2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" HeightRequest="46">
+                        <GraphicsView x:Name="LampsView" InputTransparent="True" />
+                    </Border>
+                    <Button Grid.Column="2" Text="+" Command="{Binding MoreLeadCommand}" IsVisible="{Binding CanStep}" Style="{StaticResource BigSecondaryButton}" FontSize="22" Padding="0" HeightRequest="46" MinimumHeightRequest="46" />
+                </Grid>
+                <Label Text="{Binding LeadText}" IsVisible="{Binding CanStep}" HorizontalTextAlignment="Center" FontSize="14" />
+                <FlexLayout BindableLayout.ItemsSource="{Binding SheetActions}" BindableLayout.ItemTemplate="{StaticResource ActionTemplate}" Wrap="Wrap" JustifyContent="SpaceBetween" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout IsVisible="{Binding HasNoSheet}" Spacing="0">
+                <Label Text="{Binding HereTitle}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                <Label Text="{Binding HereDetail}" Style="{StaticResource Caption}" />
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsPlaying}">
+                    <Label Text="{x:Static res:StationControlStrings.RidingSwitch}" FontSize="14" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding IsRiding}" SemanticProperties.Description="{x:Static res:StationControlStrings.RidingSwitch}" />
+                </Grid>
+                <FlexLayout BindableLayout.ItemsSource="{Binding Actions}" BindableLayout.ItemTemplate="{StaticResource ActionTemplate}" Wrap="Wrap" JustifyContent="SpaceBetween" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <Grid x:Name="EffectsHost" Grid.RowSpan="4" InputTransparent="True" CascadeInputTransparent="False" />
+    </Grid>
+</ContentPage>

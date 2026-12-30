@@ -20,6 +20,15 @@ public static class MapPalette
     public const string Teammate = "MapTeammate";
     public const string Opponent = "MapOpponent";
 
+    /// <summary>Lines of the network that belong to nobody.</summary>
+    public const string Network = "MapNetwork";
+
+    /// <summary>The way worked out for the player.</summary>
+    public const string Route = "MapRoute";
+
+    /// <summary>Colours of two teams playing for the same stations.</summary>
+    public static IReadOnlyList<string> TeamColors { get; } = ["MapTeam1", "MapTeam2"];
+
     /// <summary>Colours that tell players apart (Tag: destinations and win zones); more players start over.</summary>
     public static IReadOnlyList<string> PlayerColors { get; } =
         ["MapPlayer1", "MapPlayer2", "MapPlayer3", "MapPlayer4", "MapPlayer5", "MapPlayer6"];

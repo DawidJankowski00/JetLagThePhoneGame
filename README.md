@@ -1,7 +1,7 @@
 # Transit Games
 
 A mobile app (.NET MAUI, Android + iOS) for real-world games played on public transport.
-Two game modes are included: **Hide and Seek** and **Tag**. Games are modules, so a new one can be added without touching
+Three games are included: **Hide and Seek**, **Tag** and **Station by Station**. Games are modules, so a new one can be added without touching
 the existing ones. The UI is in Polish and English and can be switched at any time. The detailed documentation below is in Polish.
 
 ## Features
@@ -9,6 +9,7 @@ the existing ones. The UI is in Polish and English and can be switched at any ti
 - **Hide and Seek**: one player hides near a station, the others buy information from a menu of 76 questions; the coins buy the hider dice that disrupt the search. Answers shade the map; the longest single hiding run wins
 - **Expert mode** of Hide and Seek: the hider collects cards instead of coins, a wrong guess brings twice as many, and the menu has 53 other questions, including the weather (data by [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and a thermometer
 - **Tag**: one runner heads for a goal while chasers follow them live; coins pay for every minute of travel, cards bring challenges and disruptions, a kiosk sells extras
+- **Station by Station**: two teams put chips on stations and can only ride through their own; 30 challenges at real places bring more chips. Both teams act at once, so every phone rebuilds the game from one time-ordered list of moves
 - Photos and sounds as answers, sent through the game server without their location metadata
 - The Android app updates itself from the GitHub releases (signed, one tap)
 - Online mode: game server (ASP.NET Core + SignalR + SQLite) in Docker, with an offline message queue on the client
@@ -37,7 +38,7 @@ cd deploy && docker compose up -d --build
 ## Dokumentacja (po polsku)
 
 
-Aplikacja mobilna (.NET MAUI, Android + iOS) do terenowych gier komunikacyjnych. Na start: **Chowany (Hide and Seek)** i **Berek (Tag)**. Gry są modułami —
+Aplikacja mobilna (.NET MAUI, Android + iOS) do terenowych gier komunikacyjnych. Są w niej trzy: **Chowany (Hide and Seek)**, **Berek (Tag)** i **Stacja po stacji (Station by Station)**. Gry są modułami —
 dodanie kolejnej nie wymaga zmian w istniejących grach.
 
 ## Struktura
@@ -53,9 +54,11 @@ src/
   TransitGames.Server/               # serwer gry online (ASP.NET Core + SignalR + SQLite, Docker)
   TransitGames.Games.HideAndSeek/    # logika gry (net10.0, bez MAUI)
   TransitGames.Games.Tag/            # logika gry (net10.0, bez MAUI)
+  TransitGames.Games.StationControl/ # logika gry „Stacja po stacji” (net10.0, bez MAUI)
   TransitGames.UI/                   # wspólne UI (MAUI): IGameUiModule, motyw, kontrolki, usługi platformowe
   TransitGames.Games.HideAndSeek.Maui/  # strony i ViewModele gry
   TransitGames.Games.Tag.Maui/          # strony i ViewModele gry
+  TransitGames.Games.StationControl.Maui/  # strony i ViewModele gry
   TransitGames.App/                  # aplikacja: Shell, ekrany wspólne, DI
 tests/                               # xUnit dla Core, Geo, Tracking, Sync (serwer w pamięci) i logiki gier
 deploy/docker-compose.yml            # uruchomienie serwera w Dockerze

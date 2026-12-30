@@ -18,7 +18,10 @@ namespace TransitGames.UI.Maps;
 
 /// <summary>A labelled marker, e.g. another player ("Anna · 2 min").</summary>
 /// <param name="Id">Identifies a moving marker between updates (see GameMapView.AnimatePlayers).</param>
-public sealed record MapMarker(GeoPoint Point, string ColorKey, string? Label = null, double Scale = 0.5, string? Id = null);
+/// <param name="LabelMaxResolution">The label is hidden when the map shows more (map units per pixel); null: always visible.</param>
+/// <param name="IsSign">Only the label, drawn on the spot like a sign.</param>
+public sealed record MapMarker(
+    GeoPoint Point, string ColorKey, string? Label = null, double Scale = 0.5, string? Id = null, double? LabelMaxResolution = null, bool IsSign = false);
 
 /// <summary>
 /// Shared map layers for all games. Layers are plain Mapsui <see cref="MemoryLayer"/>s; update them with the
@@ -141,16 +144,25 @@ public sealed class MapLayerProvider : IMapLayerProvider
         layer.Features = markers.Select(m =>
         {
             var feature = new PointFeature(MapCoordinates.ToWorld(m.Point)) { Data = m };
-            feature.Styles.Add(Marker(MapPalette.Get(m.ColorKey), m.Scale));
+            if (!m.IsSign)
+            {
+                feature.Styles.Add(Marker(MapPalette.Get(m.ColorKey), m.Scale));
+            }
+
             if (!string.IsNullOrEmpty(m.Label))
             {
                 feature.Styles.Add(new LabelStyle
                 {
                     Text = m.Label,
-                    Font = new Font { Size = 12, Bold = true },
+                    Font = new Font { Size = m.IsSign ? 15 : 12, Bold = true },
                     ForeColor = Color.White,
-                    BackColor = new Brush(MapPalette.Get(m.ColorKey, 0.85)),
-                    Offset = new Offset(0, -20),
+                    BackColor = new Brush(MapPalette.Get(m.ColorKey, m.IsSign ? 1 : 0.85)),
+                    Offset = m.IsSign ? new Offset(0, 0) : new Offset(0, -20),
+                    MaxVisible = m.LabelMaxResolution ?? double.MaxValue,
+                    CollisionDetection = m.LabelMaxResolution is not null,
+                    CornerRounding = m.IsSign ? 5 : 0,
+                    BorderColor = Color.White,
+                    BorderThickness = m.IsSign ? 2 : 0,
                 });
             }
 

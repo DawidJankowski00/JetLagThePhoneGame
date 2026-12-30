@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.StationControl.Maui.ViewModels"
+             xmlns:res="clr-namespace:TransitGames.Games.StationControl.Resources;assembly=TransitGames.Games.StationControl"
+             x:Class="TransitGames.Games.StationControl.Maui.Views.StationControlSettingsView"
+             x:DataType="vm:StationControlSettingsViewModel">
+    <VerticalStackLayout Spacing="12">
+        <Label Text="{x:Static res:StationControlStrings.SettingsPrivacy}" Style="{StaticResource Caption}" />
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:StationControlStrings.SettingsPreset}" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" />
+                <Label Text="{x:Static res:StationControlStrings.SettingsPresetHint}" Style="{StaticResource Caption}" FontSize="12" />
+                <Label Text="{Binding ValuesText}" Style="{StaticResource Caption}" FontSize="13" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:StationControlStrings.SettingsDuration}" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Durations}" SelectedItem="{Binding SelectedDuration}" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <Label Text="{x:Static res:StationControlStrings.SettingsNight}" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding NightBreakEnabled}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" IsVisible="{Binding NightBreakEnabled}">
+                    <Label Text="{x:Static res:StationControlStrings.SettingsNightStart}" />
+                    <TimePicker Grid.Row="1" Time="{Binding NightBreakStart}" Format="HH:mm" />
+                    <Label Grid.Column="1" Text="{x:Static res:StationControlStrings.SettingsNightEnd}" />
+                    <TimePicker Grid.Row="1" Grid.Column="1" Time="{Binding NightBreakEnd}" Format="HH:mm" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:StationControlStrings.SettingsChips}" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Chips}" SelectedItem="{Binding SelectedChips}" />
+                <Label Text="{x:Static res:StationControlStrings.SettingsLead}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding Leads}" SelectedItem="{Binding SelectedLead}" />
+                <Label Text="{x:Static res:StationControlStrings.SettingsRewards}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding Rewards}" SelectedItem="{Binding SelectedReward}" />
+                <Label Text="{x:Static res:StationControlStrings.SettingsRadius}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding Radii}" SelectedItem="{Binding SelectedRadius}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:StationControlStrings.SettingsDeck}" FontAttributes="Bold" />
+                <Label Text="{Binding DeckText}" Style="{StaticResource Caption}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="{x:Static res:StationControlStrings.SettingsDeckLoad}" Style="{StaticResource ToolButton}" Command="{Binding LoadDeckCommand}" />
+                    <Button Grid.Column="1" Text="{x:Static res:StationControlStrings.SettingsDeckReset}" Style="{StaticResource ToolButton}" Command="{Binding ResetDeckCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

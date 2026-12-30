@@ -61,7 +61,7 @@ Każda drużyna może mieć kilka telefonów (każdy dołącza kodem z tą samą
 - Wyjątek w Tagu: gdy uciekinier kupi „Lornetkę”, telefon każdego goniącego raz wysyła swoją pozycję zwykłą wiadomością
   gry (`tag.chaser.sighting`), widoczną dla uczestników tej gry.
 
-## Protokół (wersja 6)
+## Protokół (wersja 7)
 
 REST:
 - `GET /api/info` → `ServerInfo` (nazwa, wersja, wersja protokołu)
@@ -76,6 +76,7 @@ SignalR `/hubs/game` (token w `access_token` lub nagłówku `Authorization: Bear
 - `Publish(SyncMessage)` → numer sekwencyjny; idempotentne (ponowienie tej samej wiadomości nie dubluje jej)
 - `Sync(afterSequence)` → wiadomości przegapione od danego numeru
 - `LatestLocations()` → ostatnie pozycje widocznych urządzeń
+- `Time()` → czas serwera; telefony poprawiają nim zegar gier, w których obie strony grają równocześnie
 - serwer → klient: `Receive(SequencedMessage)`, `Peers(SyncPeer[])`
 - zmiana ról: wiadomość z polem `roleChange` (`fromVersion` + mapowanie ról i/lub `devices`: id urządzenia →
   rola) przestawia role urządzeń gry, jeśli `fromVersion` jest aktualna, mapowanie jest permutacją ról, role w
