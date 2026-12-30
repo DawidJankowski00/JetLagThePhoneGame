@@ -24,7 +24,7 @@ public partial class TranslationTests
     public void All_resource_files_are_found()
     {
         var names = NeutralResourceFiles().Select(f => Path.GetFileName(f)).ToList();
-        foreach (var expected in (string[])["CoreStrings.resx", "UiStrings.resx", "HideAndSeekStrings.resx", "TagStrings.resx"])
+        foreach (var expected in (string[])["CoreStrings.resx", "UiStrings.resx", "HideAndSeekStrings.resx", "TagStrings.resx", "StationControlStrings.resx"])
         {
             Assert.Contains(expected, names);
         }

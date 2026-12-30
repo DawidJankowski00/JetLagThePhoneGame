@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ChipsFormat" xml:space="preserve"><value>Żetony: {0}</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>Start gry</value></data>
+  <data name="GameDescription" xml:space="preserve"><value>Dwie drużyny kładą żetony na stacjach. Przejechać można tylko przez własne, a wygrywa ten, kto na koniec trzyma ich więcej.</value></data>
+  <data name="GameName" xml:space="preserve"><value>Stacja po stacji</value></data>
+  <data name="HeadlineDrawFormat" xml:space="preserve"><value>Remis {0} : {0}</value></data>
+  <data name="HeadlineEvenFormat" xml:space="preserve"><value>Równo, {0} : {0}</value></data>
+  <data name="HeadlineLeadsFormat" xml:space="preserve"><value>{0} prowadzą {1} : {2}</value></data>
+  <data name="HeadlineWonFormat" xml:space="preserve"><value>{0} wygrywają {1} : {2}</value></data>
+  <data name="HoursFormat" xml:space="preserve"><value>{0} h</value></data>
+  <data name="HoursMinutesFormat" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="KindCall" xml:space="preserve"><value>Obstaw wynik</value></data>
+  <data name="KindFixed" xml:space="preserve"><value>Stała nagroda</value></data>
+  <data name="KindMultiplier" xml:space="preserve"><value>Mnożnik</value></data>
+  <data name="KindSteal" xml:space="preserve"><value>Kradzież</value></data>
+  <data name="LevelFormat" xml:space="preserve"><value>Deklaracja: {0} {1}</value></data>
+  <data name="LogAdjustedFormat" xml:space="preserve"><value>Korekta, {0}: {1}</value></data>
+  <data name="LogBeganFormat" xml:space="preserve"><value>{0} zaczynają: {1}</value></data>
+  <data name="LogClaimedFormat" xml:space="preserve"><value>{0} zajmują: {1}</value></data>
+  <data name="LogDoneFormat" xml:space="preserve"><value>{0} wykonali zadanie: {1}</value></data>
+  <data name="LogFailedFormat" xml:space="preserve"><value>{0} nie wykonali zadania: {1}</value></data>
+  <data name="LogLinkedFormat" xml:space="preserve"><value>Dodane połączenie: {0} – {1}</value></data>
+  <data name="LogNewFormat" xml:space="preserve"><value>nowe: {0}</value></data>
+  <data name="LogOpenedFormat" xml:space="preserve"><value>{0} na miejscu zadania: {1}</value></data>
+  <data name="LogRaisedFormat" xml:space="preserve"><value>{0} wzmacniają: {1}</value></data>
+  <data name="LogRemoved" xml:space="preserve"><value>Zadanie znika z mapy</value></data>
+  <data name="LogRewardUp" xml:space="preserve"><value>Nagroda dla rywali rośnie o połowę.</value></data>
+  <data name="LogStolen" xml:space="preserve"><value>zabrane rywalom</value></data>
+  <data name="LogSwappedFormat" xml:space="preserve"><value>Wymienione zadanie: {0}</value></data>
+  <data name="LogTakenFormat" xml:space="preserve"><value>{0} przejmują: {1}</value></data>
+  <data name="LogTollDetailFormat" xml:space="preserve"><value>Rywale dostają żetony: {0}</value></data>
+  <data name="LogTollFormat" xml:space="preserve"><value>{0} jadą na minus: {1}</value></data>
+  <data name="LogUnlinkedFormat" xml:space="preserve"><value>Usunięte połączenie: {0} – {1}</value></data>
+  <data name="MinutesFormat" xml:space="preserve"><value>{0} min</value></data>
+  <data name="NoGps" xml:space="preserve"><value>bez GPS</value></data>
+  <data name="NotifyChallengeTime" xml:space="preserve"><value>Zostały 2 minuty na zadanie.</value></data>
+  <data name="NotifyEndBody" xml:space="preserve"><value>Zobaczcie wyniki.</value></data>
+  <data name="NotifyEndSoonBody" xml:space="preserve"><value>Liczą się stacje zajęte przed końcem.</value></data>
+  <data name="NotifyEndSoonTitle" xml:space="preserve"><value>Zostało 30 minut</value></data>
+  <data name="NotifyNightEndBody" xml:space="preserve"><value>Przerwa nocna się skończyła.</value></data>
+  <data name="NotifyNightEndTitle" xml:space="preserve"><value>Gra trwa dalej</value></data>
+  <data name="NotifyNightSoonBody" xml:space="preserve"><value>Rano ruszacie z tego samego miejsca.</value></data>
+  <data name="NotifyNightSoonTitle" xml:space="preserve"><value>Za 30 minut przerwa nocna</value></data>
+  <data name="NotifyStartedBody" xml:space="preserve"><value>Zadania są już na mapie.</value></data>
+  <data name="PhaseOver" xml:space="preserve"><value>Koniec gry</value></data>
+  <data name="PresetCity" xml:space="preserve"><value>Miasto</value></data>
+  <data name="PresetExpedition" xml:space="preserve"><value>Wyprawa</value></data>
+  <data name="Problem_AnotherChallenge" xml:space="preserve"><value>Najpierw skończcie zadanie, które trwa.</value></data>
+  <data name="Problem_AtLimit" xml:space="preserve"><value>Macie tu już największą dozwoloną przewagę.</value></data>
+  <data name="Problem_BadLevel" xml:space="preserve"><value>Tego nie można zadeklarować.</value></data>
+  <data name="Problem_ChallengeGone" xml:space="preserve"><value>Tego zadania już nie ma.</value></data>
+  <data name="Problem_GameOver" xml:space="preserve"><value>Gra już się skończyła.</value></data>
+  <data name="Problem_Night" xml:space="preserve"><value>Trwa przerwa nocna.</value></data>
+  <data name="Problem_NoTollHere" xml:space="preserve"><value>Na minus jedzie się tylko bez żetonów i tylko przez stacje rywali.</value></data>
+  <data name="Problem_NotEnoughChips" xml:space="preserve"><value>Macie za mało żetonów.</value></data>
+  <data name="Problem_NotStarted" xml:space="preserve"><value>Gra jeszcze się nie zaczęła.</value></data>
+  <data name="Problem_TeammateWasFirst" xml:space="preserve"><value>Zrobił to już ktoś z waszej drużyny.</value></data>
+  <data name="Problem_TooFewForRival" xml:space="preserve"><value>Rywale mają tu co najmniej tyle samo żetonów.</value></data>
+  <data name="Problem_UnknownStation" xml:space="preserve"><value>Tej stacji nie ma w grze.</value></data>
+  <data name="QuizEast" xml:space="preserve"><value>Która stacja leży dalej na wschód?</value></data>
+  <data name="QuizNearerFormat" xml:space="preserve"><value>Która jest bliżej stacji {0}?</value></data>
+  <data name="QuizNorth" xml:space="preserve"><value>Która stacja leży dalej na północ?</value></data>
+  <data name="ResultLineFormat" xml:space="preserve"><value>Stacje: {0} · żetony: {1} · zadania: {2}</value></data>
+  <data name="ResultNotStarted" xml:space="preserve"><value>Gra się nie zaczęła</value></data>
+  <data name="RewardMultiplierFormat" xml:space="preserve"><value>+{0}% waszych żetonów</value></data>
+  <data name="RewardPerLevelFormat" xml:space="preserve"><value>{0} × liczba {1}</value></data>
+  <data name="RewardStealFormat" xml:space="preserve"><value>{0}% żetonów rywali</value></data>
+  <data name="TeamDescription" xml:space="preserve"><value>Zajmuje stacje i wykonuje zadania. Obie drużyny widzą się na mapie.</value></data>
+  <data name="TeamFirst" xml:space="preserve"><value>Bursztynowi</value></data>
+  <data name="TeamSecond" xml:space="preserve"><value>Turkusowi</value></data>
+  <data name="UndoneChallengeFormat" xml:space="preserve"><value>Wynik cofnięty: {0}</value></data>
+  <data name="UndoneOther" xml:space="preserve"><value>Ruch cofnięty</value></data>
+  <data name="UndoneStationFormat" xml:space="preserve"><value>Ruch cofnięty: {0}</value></data>
+</root>

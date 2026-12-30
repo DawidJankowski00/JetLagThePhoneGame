@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ChipsFormat" xml:space="preserve"><value>Chips: {0}</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>The game starts</value></data>
+  <data name="GameDescription" xml:space="preserve"><value>Two teams put chips on stations. You can only ride through your own, and whoever holds more at the end wins.</value></data>
+  <data name="GameName" xml:space="preserve"><value>Station by Station</value></data>
+  <data name="HeadlineDrawFormat" xml:space="preserve"><value>Draw {0} : {0}</value></data>
+  <data name="HeadlineEvenFormat" xml:space="preserve"><value>Even, {0} : {0}</value></data>
+  <data name="HeadlineLeadsFormat" xml:space="preserve"><value>{0} lead {1} : {2}</value></data>
+  <data name="HeadlineWonFormat" xml:space="preserve"><value>{0} win {1} : {2}</value></data>
+  <data name="HoursFormat" xml:space="preserve"><value>{0} h</value></data>
+  <data name="HoursMinutesFormat" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="KindCall" xml:space="preserve"><value>Call your shot</value></data>
+  <data name="KindFixed" xml:space="preserve"><value>Set reward</value></data>
+  <data name="KindMultiplier" xml:space="preserve"><value>Multiplier</value></data>
+  <data name="KindSteal" xml:space="preserve"><value>Steal</value></data>
+  <data name="LevelFormat" xml:space="preserve"><value>Called: {0} {1}</value></data>
+  <data name="LogAdjustedFormat" xml:space="preserve"><value>Correction, {0}: {1}</value></data>
+  <data name="LogBeganFormat" xml:space="preserve"><value>{0} begin: {1}</value></data>
+  <data name="LogClaimedFormat" xml:space="preserve"><value>{0} claim {1}</value></data>
+  <data name="LogDoneFormat" xml:space="preserve"><value>{0} did the challenge: {1}</value></data>
+  <data name="LogFailedFormat" xml:space="preserve"><value>{0} failed the challenge: {1}</value></data>
+  <data name="LogLinkedFormat" xml:space="preserve"><value>Link added: {0} – {1}</value></data>
+  <data name="LogNewFormat" xml:space="preserve"><value>new: {0}</value></data>
+  <data name="LogOpenedFormat" xml:space="preserve"><value>{0} reach a challenge: {1}</value></data>
+  <data name="LogRaisedFormat" xml:space="preserve"><value>{0} strengthen {1}</value></data>
+  <data name="LogRemoved" xml:space="preserve"><value>The challenge leaves the map</value></data>
+  <data name="LogRewardUp" xml:space="preserve"><value>The reward for the rivals grows by half.</value></data>
+  <data name="LogStolen" xml:space="preserve"><value>taken from the rivals</value></data>
+  <data name="LogSwappedFormat" xml:space="preserve"><value>Replaced challenge: {0}</value></data>
+  <data name="LogTakenFormat" xml:space="preserve"><value>{0} take over {1}</value></data>
+  <data name="LogTollDetailFormat" xml:space="preserve"><value>The rivals get chips: {0}</value></data>
+  <data name="LogTollFormat" xml:space="preserve"><value>{0} ride on credit: {1}</value></data>
+  <data name="LogUnlinkedFormat" xml:space="preserve"><value>Link removed: {0} – {1}</value></data>
+  <data name="MinutesFormat" xml:space="preserve"><value>{0} min</value></data>
+  <data name="NoGps" xml:space="preserve"><value>no GPS</value></data>
+  <data name="NotifyChallengeTime" xml:space="preserve"><value>2 minutes left for the challenge.</value></data>
+  <data name="NotifyEndBody" xml:space="preserve"><value>See the results.</value></data>
+  <data name="NotifyEndSoonBody" xml:space="preserve"><value>Only stations claimed before the end count.</value></data>
+  <data name="NotifyEndSoonTitle" xml:space="preserve"><value>30 minutes left</value></data>
+  <data name="NotifyNightEndBody" xml:space="preserve"><value>The night break is over.</value></data>
+  <data name="NotifyNightEndTitle" xml:space="preserve"><value>The game goes on</value></data>
+  <data name="NotifyNightSoonBody" xml:space="preserve"><value>In the morning you go on from the same place.</value></data>
+  <data name="NotifyNightSoonTitle" xml:space="preserve"><value>Night break in 30 minutes</value></data>
+  <data name="NotifyStartedBody" xml:space="preserve"><value>The challenges are on the map.</value></data>
+  <data name="PhaseOver" xml:space="preserve"><value>Game over</value></data>
+  <data name="PresetCity" xml:space="preserve"><value>City</value></data>
+  <data name="PresetExpedition" xml:space="preserve"><value>Expedition</value></data>
+  <data name="Problem_AnotherChallenge" xml:space="preserve"><value>Finish the challenge you are doing first.</value></data>
+  <data name="Problem_AtLimit" xml:space="preserve"><value>You already have the biggest lead allowed here.</value></data>
+  <data name="Problem_BadLevel" xml:space="preserve"><value>This cannot be called.</value></data>
+  <data name="Problem_ChallengeGone" xml:space="preserve"><value>This challenge is gone.</value></data>
+  <data name="Problem_GameOver" xml:space="preserve"><value>The game is over.</value></data>
+  <data name="Problem_Night" xml:space="preserve"><value>It is the night break.</value></data>
+  <data name="Problem_NoTollHere" xml:space="preserve"><value>You ride on credit only without chips and only through the rivals' stations.</value></data>
+  <data name="Problem_NotEnoughChips" xml:space="preserve"><value>You do not have enough chips.</value></data>
+  <data name="Problem_NotStarted" xml:space="preserve"><value>The game has not started yet.</value></data>
+  <data name="Problem_TeammateWasFirst" xml:space="preserve"><value>Somebody of your team has already done it.</value></data>
+  <data name="Problem_TooFewForRival" xml:space="preserve"><value>The rivals have at least as many chips here.</value></data>
+  <data name="Problem_UnknownStation" xml:space="preserve"><value>This station is not in the game.</value></data>
+  <data name="QuizEast" xml:space="preserve"><value>Which station is farther east?</value></data>
+  <data name="QuizNearerFormat" xml:space="preserve"><value>Which is nearer to {0}?</value></data>
+  <data name="QuizNorth" xml:space="preserve"><value>Which station is farther north?</value></data>
+  <data name="ResultLineFormat" xml:space="preserve"><value>Stations: {0} · chips: {1} · challenges: {2}</value></data>
+  <data name="ResultNotStarted" xml:space="preserve"><value>The game did not start</value></data>
+  <data name="RewardMultiplierFormat" xml:space="preserve"><value>+{0}% of your chips</value></data>
+  <data name="RewardPerLevelFormat" xml:space="preserve"><value>{0} × number of {1}</value></data>
+  <data name="RewardStealFormat" xml:space="preserve"><value>{0}% of the rivals' chips</value></data>
+  <data name="TeamDescription" xml:space="preserve"><value>Claims stations and does challenges. Both teams see each other on the map.</value></data>
+  <data name="TeamFirst" xml:space="preserve"><value>Amber</value></data>
+  <data name="TeamSecond" xml:space="preserve"><value>Teal</value></data>
+  <data name="UndoneChallengeFormat" xml:space="preserve"><value>Result undone: {0}</value></data>
+  <data name="UndoneOther" xml:space="preserve"><value>Move undone</value></data>
+  <data name="UndoneStationFormat" xml:space="preserve"><value>Move undone: {0}</value></data>
+</root>
