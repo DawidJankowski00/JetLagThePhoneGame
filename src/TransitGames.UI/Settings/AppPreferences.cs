@@ -24,7 +24,7 @@ public sealed class AppPreferences
 
     public AppPreferences(IPreferences preferences) => _preferences = preferences;
 
-    /// <summary>"" = follow the device (Polish neutral resources, English for English devices).</summary>
+    /// <summary>"" = follow the device: Polish on Polish devices, English on all others.</summary>
     public string Language
     {
         get => _preferences.Get(LanguageKey, LanguageSystem);
@@ -46,20 +46,28 @@ public sealed class AppPreferences
         set => _preferences.Set(NotificationsKey, value);
     }
 
-    /// <summary>Applies the language before any UI is created (x:Static resources are read at page load).</summary>
+    /// <summary>The language of the texts now: <see cref="LanguagePolish"/> or <see cref="LanguageEnglish"/>.</summary>
+    public static string CurrentLanguage =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == LanguagePolish ? LanguagePolish : LanguageEnglish;
+
+    /// <summary>
+    /// Applies the language. Pages read their texts when they are created, so it comes before the first one or is
+    /// followed by building them again. Only the defaults are set, never the culture of one thread: that way a change
+    /// reaches every thread at once.
+    /// </summary>
     public void ApplyLanguage()
     {
-        if (string.IsNullOrEmpty(Language))
+        (CultureInfo.DefaultThreadCurrentCulture, CultureInfo.DefaultThreadCurrentUICulture) = (null, null);
+        if (Language is { Length: > 0 } language)
         {
-            return;
+            // Dates and numbers follow the chosen language too, so a Polish screen does not show "9/29/2026 2:39 PM".
+            var culture = CultureInfo.GetCultureInfo(language);
+            (CultureInfo.DefaultThreadCurrentCulture, CultureInfo.DefaultThreadCurrentUICulture) = (culture, culture);
         }
-
-        // Dates and numbers follow the chosen language too, so a Polish screen does not show "9/29/2026 2:39 PM".
-        var culture = CultureInfo.GetCultureInfo(Language);
-        CultureInfo.DefaultThreadCurrentUICulture = culture;
-        CultureInfo.CurrentUICulture = culture;
-        CultureInfo.DefaultThreadCurrentCulture = culture;
-        CultureInfo.CurrentCulture = culture;
+        else
+        {
+            CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(CurrentLanguage);
+        }
     }
 
     public void ApplyTheme(Application application) =>

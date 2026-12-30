@@ -30,7 +30,7 @@ public sealed class TagModule : GameModule<TagSettings, TagSession>
     /// <summary>Everybody joins as a chaser; the start draws the runner.</summary>
     public override string? InitialRoleId => TagRoles.Chaser;
 
-    public override IReadOnlyList<GameRole> Roles { get; } =
+    public override IReadOnlyList<GameRole> Roles =>
     [
         new(TagRoles.Runner, TagStrings.RoleRunner, TagStrings.RoleRunnerDescription),
         new(TagRoles.Chaser, TagStrings.RoleChaser, TagStrings.RoleChaserDescription),

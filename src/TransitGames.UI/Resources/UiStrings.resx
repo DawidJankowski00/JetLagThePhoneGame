@@ -118,7 +118,6 @@ Druga drużyna wybiera na ekranie startowym „Dołącz do gry online” i wpisu
   <data name="OnlineSharingPaused" xml:space="preserve"><value>🔒 Twoja pozycja nie jest teraz wysyłana</value></data>
   <data name="OnlineSharingPrivate" xml:space="preserve"><value>🔒 Twoja pozycja nie jest udostępniana innym drużynom</value></data>
   <data name="RecordingIndicator" xml:space="preserve"><value>● GPS</value></data>
-  <data name="RestartRequired" xml:space="preserve"><value>Zmiana języka zostanie zastosowana po ponownym uruchomieniu aplikacji.</value></data>
   <data name="ResumeGameFormat" xml:space="preserve"><value>Wznów: {0}</value></data>
   <data name="RoleLabel" xml:space="preserve"><value>Rola</value></data>
   <data name="Searching" xml:space="preserve"><value>Szukam…</value></data>

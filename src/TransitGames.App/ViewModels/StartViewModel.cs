@@ -1,12 +1,14 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TransitGames.App.Services;
 using TransitGames.App.Updates;
 using TransitGames.Core.Games;
 using TransitGames.Core.Sessions;
 using TransitGames.UI.Games;
 using TransitGames.UI.Resources;
 using TransitGames.UI.Services;
+using TransitGames.UI.Settings;
 
 namespace TransitGames.App.ViewModels;
 
@@ -27,6 +29,7 @@ public sealed partial class StartViewModel : ObservableObject
     private readonly GameSessionManager _sessions;
     private readonly INavigationService _navigation;
     private readonly UpdatePrompt _updatePrompt;
+    private readonly LanguageSwitcher _language;
 
     public StartViewModel(
         GameRegistry registry,
@@ -34,8 +37,10 @@ public sealed partial class StartViewModel : ObservableObject
         GameSessionManager sessions,
         INavigationService navigation,
         UpdateService updates,
-        UpdatePrompt updatePrompt)
+        UpdatePrompt updatePrompt,
+        LanguageSwitcher language)
     {
+        _language = language;
         Updates = updates;
         _updatePrompt = updatePrompt;
         _registry = registry;
@@ -48,6 +53,9 @@ public sealed partial class StartViewModel : ObservableObject
     public ObservableCollection<GameCard> Games { get; }
 
     public UpdateService Updates { get; }
+
+    /// <summary>The other language in its own words, so that also those who do not understand this one find it.</summary>
+    public string OtherLanguage => LanguageSwitcher.Other == AppPreferences.LanguagePolish ? "Polski" : "English";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasResumableSession))]
@@ -76,6 +84,9 @@ public sealed partial class StartViewModel : ObservableObject
             await _updatePrompt.OfferOnceAsync();
         }
     }
+
+    [RelayCommand]
+    private void SwitchLanguage() => _language.Switch(LanguageSwitcher.Other);
 
     [RelayCommand]
     private Task UpdateAsync() => _updatePrompt.AskAndInstallAsync();

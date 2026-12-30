@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TransitGames.App.Services;
 using TransitGames.App.Updates;
 using TransitGames.Sync;
 using TransitGames.UI.Notifications;
@@ -17,29 +18,29 @@ public sealed record Option<T>(T Value, string Label)
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly AppPreferences _preferences;
-    private readonly IDialogService _dialogs;
     private readonly TrackingPreferences _tracking;
     private readonly OnlinePreferences _online;
     private readonly OnlineServerClient _server;
     private readonly GameNotificationCoordinator _notifications;
     private readonly UpdatePrompt _updatePrompt;
+    private readonly LanguageSwitcher _language;
     private bool _initialized;
 
     public SettingsViewModel(
         AppPreferences preferences,
-        IDialogService dialogs,
         TrackingPreferences tracking,
         OnlinePreferences online,
         OnlineServerClient server,
         GameNotificationCoordinator notifications,
         UpdateService updates,
-        UpdatePrompt updatePrompt)
+        UpdatePrompt updatePrompt,
+        LanguageSwitcher language)
     {
+        _language = language;
         Updates = updates;
         _updatePrompt = updatePrompt;
         AutoUpdate = updates.IsAutomatic;
         _preferences = preferences;
-        _dialogs = dialogs;
         _tracking = tracking;
         _online = online;
         _server = server;
@@ -141,8 +142,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        _preferences.Language = value.Value;
-        _ = _dialogs.AlertAsync(UiStrings.SettingsLanguage, UiStrings.RestartRequired);
+        _language.Switch(value.Value);
     }
 
     partial void OnSelectedThemeChanged(Option<ThemePreference> value)

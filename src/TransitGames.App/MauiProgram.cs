@@ -62,7 +62,7 @@ public static class MauiProgram
         services.AddGame<HideAndSeekUiModule>();
         services.AddGame<TagUiModule>();
 
-        services.AddSingleton<AppShell>();
+        services.AddTransient<AppShell>().AddSingleton<LanguageSwitcher>();
         services.AddTransient<StartPage>().AddTransient<StartViewModel>();
         services.AddSingleton<NewGameWizard>();
         services.AddTransient<NewGamePage>().AddTransient<NewGameViewModel>();

@@ -7,6 +7,9 @@
              x:DataType="vm:StartViewModel"
              Title="{x:Static res:UiStrings.AppTitle}"
              Style="{StaticResource PageBackground}">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{Binding OtherLanguage}" Command="{Binding SwitchLanguageCommand}" />
+    </ContentPage.ToolbarItems>
     <CollectionView ItemsSource="{Binding Games}" SelectionMode="None" Margin="16,0">
         <CollectionView.Header>
             <VerticalStackLayout Spacing="4" Padding="0,16,0,8">
