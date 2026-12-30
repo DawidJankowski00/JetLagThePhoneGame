@@ -1,0 +1,402 @@
+[
+  {
+    "question": {
+      "pl": "Im więcej ich robicie, tym więcej zostawiacie za sobą. Co to?",
+      "en": "The more of them you make, the more you leave behind. What are they?"
+    },
+    "answers": {
+      "pl": [
+        "Kroki",
+        "Zdjęcia",
+        "Pieniądze",
+        "Bilety"
+      ],
+      "en": [
+        "Steps",
+        "Photos",
+        "Money",
+        "Tickets"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Pociąg o długości 100 m jedzie 60 km/h przez most długi na 200 m. Ile czasu mija od wjazdu czoła do zjazdu ostatniego wagonu?",
+      "en": "A 100 m train crosses a 200 m bridge at 60 km/h. How long from the front entering until the last car leaves?"
+    },
+    "answers": {
+      "pl": [
+        "18 sekund",
+        "12 sekund",
+        "6 sekund",
+        "30 sekund"
+      ],
+      "en": [
+        "18 seconds",
+        "12 seconds",
+        "6 seconds",
+        "30 seconds"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Dwa pociągi jadą naprzeciw siebie, każdy 50 km/h, i dzieli je 100 km. Ptak lata między nimi 80 km/h aż do spotkania. Ile przeleci?",
+      "en": "Two trains head for each other at 50 km/h each, 100 km apart. A bird flies back and forth between them at 80 km/h until they meet. How far does it fly?"
+    },
+    "answers": {
+      "pl": [
+        "80 km",
+        "100 km",
+        "160 km",
+        "40 km"
+      ],
+      "en": [
+        "80 km",
+        "100 km",
+        "160 km",
+        "40 km"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Mam miasta bez domów, rzeki bez wody i lasy bez drzew. Czym jestem?",
+      "en": "I have cities without houses, rivers without water and forests without trees. What am I?"
+    },
+    "answers": {
+      "pl": [
+        "Mapą",
+        "Snem",
+        "Pustynią",
+        "Lustrem"
+      ],
+      "en": [
+        "A map",
+        "A dream",
+        "A desert",
+        "A mirror"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Zegar bije szóstą w 5 sekund. W ile sekund wybije dwunastą?",
+      "en": "A clock takes 5 seconds to strike six. How long does it take to strike twelve?"
+    },
+    "answers": {
+      "pl": [
+        "11",
+        "10",
+        "12",
+        "6"
+      ],
+      "en": [
+        "11",
+        "10",
+        "12",
+        "6"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Ile razy w ciągu doby wskazówki zegara pokrywają się ze sobą?",
+      "en": "How many times in 24 hours do the hands of a clock overlap?"
+    },
+    "answers": {
+      "pl": [
+        "22",
+        "24",
+        "23",
+        "12"
+      ],
+      "en": [
+        "22",
+        "24",
+        "23",
+        "12"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Bilet i kanapka kosztują razem 11 zł. Bilet jest o 10 zł droższy od kanapki. Ile kosztuje kanapka?",
+      "en": "A ticket and a sandwich cost 11 together. The ticket costs 10 more than the sandwich. How much is the sandwich?"
+    },
+    "answers": {
+      "pl": [
+        "50 groszy",
+        "1 zł",
+        "1,50 zł",
+        "2 zł"
+      ],
+      "en": [
+        "0.50",
+        "1",
+        "1.50",
+        "2"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Na przystanku stoi pięć osób. Każda wita się z każdą jednym uściskiem dłoni. Ile jest uścisków?",
+      "en": "Five people stand at a stop. Everybody shakes hands once with everybody else. How many handshakes?"
+    },
+    "answers": {
+      "pl": [
+        "10",
+        "20",
+        "25",
+        "5"
+      ],
+      "en": [
+        "10",
+        "20",
+        "25",
+        "5"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Co stoi w miejscu, a jednak prowadzi z miasta do miasta?",
+      "en": "What stays in place and yet goes from town to town?"
+    },
+    "answers": {
+      "pl": [
+        "Droga",
+        "Wiatr",
+        "Pociąg",
+        "Rzeka"
+      ],
+      "en": [
+        "A road",
+        "The wind",
+        "A train",
+        "A river"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Wczoraj było dwa dni po poniedziałku. Jaki dzień będzie jutro?",
+      "en": "Yesterday was two days after Monday. What day is tomorrow?"
+    },
+    "answers": {
+      "pl": [
+        "Piątek",
+        "Czwartek",
+        "Sobota",
+        "Środa"
+      ],
+      "en": [
+        "Friday",
+        "Thursday",
+        "Saturday",
+        "Wednesday"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Ślimak wchodzi na słup wysoki na 10 m. W dzień pokonuje 3 m, w nocy zsuwa się o 2 m. Którego dnia dotrze na szczyt?",
+      "en": "A snail climbs a 10 m pole: up 3 m by day, down 2 m by night. On which day does it reach the top?"
+    },
+    "answers": {
+      "pl": [
+        "Ósmego",
+        "Dziesiątego",
+        "Dziewiątego",
+        "Siódmego"
+      ],
+      "en": [
+        "The eighth",
+        "The tenth",
+        "The ninth",
+        "The seventh"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Następna liczba w ciągu: 2, 3, 5, 9, 17, …",
+      "en": "The next number: 2, 3, 5, 9, 17, …"
+    },
+    "answers": {
+      "pl": [
+        "33",
+        "31",
+        "34",
+        "25"
+      ],
+      "en": [
+        "33",
+        "31",
+        "34",
+        "25"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Masz dwa sznury, każdy spala się nierówno w dokładnie godzinę. Jaki najkrótszy z tych czasów odmierzysz bez cięcia?",
+      "en": "Two ropes each burn unevenly in exactly an hour. Which is the shortest of these times you can measure without cutting?"
+    },
+    "answers": {
+      "pl": [
+        "15 minut",
+        "30 minut",
+        "20 minut",
+        "45 minut"
+      ],
+      "en": [
+        "15 minutes",
+        "30 minutes",
+        "20 minutes",
+        "45 minutes"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "W szufladzie jest 10 czarnych i 10 białych skarpet. Ile trzeba wyjąć po ciemku, by na pewno mieć parę?",
+      "en": "A drawer has 10 black and 10 white socks. How many must you take in the dark to be sure of a pair?"
+    },
+    "answers": {
+      "pl": [
+        "3",
+        "2",
+        "11",
+        "10"
+      ],
+      "en": [
+        "3",
+        "2",
+        "11",
+        "10"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Autobus rusza pusty. Na pierwszym przystanku wsiada 1 osoba, na każdym następnym o jedną więcej, nikt nie wysiada. Ile osób jedzie po ósmym?",
+      "en": "A bus starts empty. One person gets on at the first stop, one more at every next stop, nobody gets off. How many ride after the eighth?"
+    },
+    "answers": {
+      "pl": [
+        "36",
+        "28",
+        "45",
+        "32"
+      ],
+      "en": [
+        "36",
+        "28",
+        "45",
+        "32"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Co ma zęby, a nie gryzie, i pilnuje domu, gdy nikogo nie ma?",
+      "en": "What has teeth but does not bite and guards the house when nobody is in?"
+    },
+    "answers": {
+      "pl": [
+        "Klucz",
+        "Grzebień",
+        "Pies",
+        "Piła"
+      ],
+      "en": [
+        "A key",
+        "A comb",
+        "A dog",
+        "A saw"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Dziś są urodziny bliźniaków. Jeden urodził się o 23:50, drugi o 0:10. Co na pewno jest prawdą?",
+      "en": "Twins were born at 23:50 and 0:10. What is certainly true?"
+    },
+    "answers": {
+      "pl": [
+        "Mają różne daty urodzin",
+        "Urodzili się w różnych latach",
+        "Jeden jest starszy o rok",
+        "Mają różnych rodziców"
+      ],
+      "en": [
+        "They have different dates of birth",
+        "They were born in different years",
+        "One is a year older",
+        "They have different parents"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Trzy lampy na korytarzu, trzy wyłączniki za drzwiami. Ile razy musisz wejść, by dopasować je na pewno, jeśli żarówki się nagrzewają?",
+      "en": "Three lamps in a hall, three switches behind the door. How many visits do you need to match them if the bulbs get warm?"
+    },
+    "answers": {
+      "pl": [
+        "1",
+        "2",
+        "3",
+        "6"
+      ],
+      "en": [
+        "1",
+        "2",
+        "3",
+        "6"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Średnia prędkość tam wyniosła 60 km/h, z powrotem 30 km/h. Jaka była średnia na całej trasie?",
+      "en": "You go there at 60 km/h and back at 30 km/h on average. What is the average for the whole trip?"
+    },
+    "answers": {
+      "pl": [
+        "40 km/h",
+        "45 km/h",
+        "50 km/h",
+        "42 km/h"
+      ],
+      "en": [
+        "40 km/h",
+        "45 km/h",
+        "50 km/h",
+        "42 km/h"
+      ]
+    }
+  },
+  {
+    "question": {
+      "pl": "Im jest go więcej, tym mniej widać. Co to?",
+      "en": "The more there is of it, the less you see. What is it?"
+    },
+    "answers": {
+      "pl": [
+        "Ciemność",
+        "Światło",
+        "Okna",
+        "Czas"
+      ],
+      "en": [
+        "Darkness",
+        "Light",
+        "Windows",
+        "Time"
+      ]
+    }
+  }
+]

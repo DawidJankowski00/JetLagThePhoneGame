@@ -1,0 +1,731 @@
+[
+  {
+    "id": "skipping-stone",
+    "cards": 1,
+    "title": {
+      "pl": "Kaczka na wodzie",
+      "en": "Skipping stone"
+    },
+    "text": {
+      "pl": "Puśćcie kamień po wodzie tak, żeby odbił się co najmniej trzy razy.",
+      "en": "Skip a stone across water so that it bounces at least three times."
+    },
+    "retryMinutes": 5,
+    "safety": {
+      "pl": "Tylko z bezpiecznego brzegu.",
+      "en": "Only from a safe bank."
+    }
+  },
+  {
+    "id": "empty-room",
+    "cards": 1,
+    "title": {
+      "pl": "Pusta sala",
+      "en": "Empty room"
+    },
+    "text": {
+      "pl": "Zamówcie i zjedzcie coś w lokalu, w którym od wejścia do wyjścia nie ma innych gości.",
+      "en": "Order and eat something in a place with no other guests from the moment you enter until you leave."
+    },
+    "anywhere": true,
+    "retry": "elsewhere",
+    "retryText": {
+      "pl": "Spróbujcie w innym lokalu.",
+      "en": "Try another place."
+    }
+  },
+  {
+    "id": "six-flavours",
+    "cards": 1,
+    "title": {
+      "pl": "Sześć smaków",
+      "en": "Six flavours"
+    },
+    "text": {
+      "pl": "W godzinę zjedzcie 6 z 8 rzeczy z listy, każdą kupioną w innym sklepie lub lokalu. Bez szukania w telefonie.",
+      "en": "Within an hour eat 6 of the 8 things on the list, each bought in a different shop. No searching on the phone."
+    },
+    "anywhere": true,
+    "retry": "elsewhere",
+    "retryText": {
+      "pl": "Spróbujcie przy innej stacji.",
+      "en": "Try again at another station."
+    },
+    "tool": "checklist",
+    "minutes": 60,
+    "needed": 6,
+    "lists": [
+      {
+        "name": {
+          "pl": "Do zjedzenia",
+          "en": "To eat"
+        },
+        "entries": {
+          "pl": [
+            "Pierogi",
+            "Obwarzanek lub precel",
+            "Drożdżówka z serem",
+            "Ogórek kiszony",
+            "Oscypek lub inny ser wędzony",
+            "Kabanos",
+            "Pączek",
+            "Zapiekanka",
+            "Śledź",
+            "Krówka",
+            "Jabłko",
+            "Zupa w kubku lub misce",
+            "Kajzerka",
+            "Lody",
+            "Kefir lub maślanka",
+            "Pestki dyni lub słonecznika"
+          ],
+          "en": [
+            "A dumpling",
+            "A pretzel or bagel",
+            "A cheese pastry",
+            "A pickled cucumber",
+            "Smoked cheese",
+            "A dry sausage",
+            "A doughnut",
+            "An open toasted sandwich",
+            "Herring",
+            "Fudge",
+            "An apple",
+            "Soup",
+            "A bread roll",
+            "Ice cream",
+            "Kefir or buttermilk",
+            "Pumpkin or sunflower seeds"
+          ]
+        },
+        "count": 8
+      }
+    ]
+  },
+  {
+    "id": "four-dogs",
+    "cards": 1,
+    "title": {
+      "pl": "Cztery psy",
+      "en": "Four dogs"
+    },
+    "text": {
+      "pl": "Znajdźcie cztery różne psy: szczekającego, śpiącego lub leżącego, jednokolorowego i takiego, który sam do was podejdzie.",
+      "en": "Find four different dogs: one barking, one asleep or lying down, one of a single colour and one that comes up to you by itself."
+    },
+    "anywhere": true,
+    "safety": {
+      "pl": "Zapytajcie opiekuna, zanim pogłaszczecie psa.",
+      "en": "Ask the owner before you touch a dog."
+    }
+  },
+  {
+    "id": "travellers-list",
+    "cards": 2,
+    "title": {
+      "pl": "Lista podróżnika",
+      "en": "Traveller's list"
+    },
+    "text": {
+      "pl": "W godzinę znajdźcie i sfotografujcie 8 z 10 rzeczy z listy. Bez map i wyszukiwania w telefonie.",
+      "en": "Within an hour find and photograph 8 of the 10 things on the list. No maps or searching on the phone."
+    },
+    "anywhere": true,
+    "retry": "elsewhere",
+    "retryText": {
+      "pl": "Spróbujcie przy innej stacji.",
+      "en": "Try again at another station."
+    },
+    "tool": "checklist",
+    "minutes": 60,
+    "needed": 8,
+    "lists": [
+      {
+        "name": {
+          "pl": "Do znalezienia",
+          "en": "To find"
+        },
+        "entries": {
+          "pl": [
+            "Kapliczka lub krzyż przydrożny",
+            "Mural",
+            "Studzienka z herbem lub napisem",
+            "Stół do szachów lub ping-ponga",
+            "Automat paczkowy",
+            "Zegar na budynku",
+            "Flaga",
+            "Tablica z datą sprzed 1950 roku",
+            "Fontanna, pompa lub zdrój",
+            "Rower z koszykiem",
+            "Budka dla ptaków lub owadów",
+            "Znak ograniczenia do 20 km/h lub mniej",
+            "Trzy różne kolory drzwi obok siebie",
+            "Ławka z napisem lub tabliczką",
+            "Pomnik zwierzęcia lub z zwierzęciem",
+            "Balkon z co najmniej pięcioma donicami",
+            "Szyld bez ani jednej litery „a”",
+            "Schody z ponad dwudziestoma stopniami"
+          ],
+          "en": [
+            "A wayside shrine or cross",
+            "A mural",
+            "A manhole cover with a crest or writing",
+            "A chess or ping-pong table",
+            "A parcel locker",
+            "A clock on a building",
+            "A flag",
+            "A plaque with a date before 1950",
+            "A fountain or a pump",
+            "A bicycle with a basket",
+            "A bird box or insect hotel",
+            "A speed limit of 20 km/h or less",
+            "Three doors of different colours side by side",
+            "A bench with writing or a plate",
+            "A monument with an animal",
+            "A balcony with at least five flower pots",
+            "A shop sign without the letter \"a\"",
+            "Stairs with more than twenty steps"
+          ]
+        },
+        "count": 10
+      }
+    ]
+  },
+  {
+    "id": "spring-bottle",
+    "cards": 2,
+    "title": {
+      "pl": "Butelka ze źródła",
+      "en": "Bottle from the spring"
+    },
+    "text": {
+      "pl": "Napełnijcie butelkę wodą z publicznego zdroju, pompy lub fontanny z pitną wodą, a potem rzućcie ją tak, by stanęła na sztorc.",
+      "en": "Fill a bottle at a public tap, pump or drinking fountain, then toss it so that it lands upright."
+    },
+    "retryMinutes": 5
+  },
+  {
+    "id": "bridge-riddle",
+    "cards": 2,
+    "title": {
+      "pl": "Zagadka pod mostem",
+      "en": "Riddle under the bridge"
+    },
+    "text": {
+      "pl": "Stańcie pod mostem lub wiaduktem dłuższym niż 200 metrów. Dopiero tam otwórzcie zagadkę. Jest jedna odpowiedź.",
+      "en": "Stand under a bridge or viaduct longer than 200 metres. Open the riddle only there. You have one answer."
+    },
+    "retry": "never",
+    "tool": "riddle"
+  },
+  {
+    "id": "local-bird",
+    "cards": 2,
+    "title": {
+      "pl": "Ptak okolicy",
+      "en": "Local bird"
+    },
+    "text": {
+      "pl": "Sfotografujcie wylosowanego ptaka i potwierdźcie gatunek w dowolnej aplikacji lub atlasie.",
+      "en": "Take a photo of the bird you draw and confirm the species with any app or guide."
+    },
+    "anywhere": true,
+    "tool": "draw",
+    "lists": [
+      {
+        "name": {
+          "pl": "Gatunek",
+          "en": "Species"
+        },
+        "entries": {
+          "pl": [
+            "Gołąb grzywacz",
+            "Sroka",
+            "Wróbel lub mazurek",
+            "Kawka",
+            "Kos",
+            "Krzyżówka",
+            "Sikora bogatka",
+            "Gawron lub wrona",
+            "Szpak lub kwiczoł",
+            "Mewa"
+          ],
+          "en": [
+            "Wood pigeon",
+            "Magpie",
+            "Sparrow",
+            "Jackdaw",
+            "Blackbird",
+            "Mallard",
+            "Great tit",
+            "Rook or crow",
+            "Starling or fieldfare",
+            "Gull"
+          ]
+        },
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "taste-ranking",
+    "cards": 2,
+    "title": {
+      "pl": "Ranking smaków",
+      "en": "Taste ranking"
+    },
+    "text": {
+      "pl": "Kupcie trzy miejscowe produkty. Jedna osoba zapisuje kolejność, w jakiej druga je oceni. Druga próbuje z zasłoniętymi oczami i układa ranking. Kolejność musi się zgadzać.",
+      "en": "Buy three local products. One of you writes down the order in which the other will rank them. The other tastes them blindfolded and ranks them. The orders must match."
+    },
+    "anywhere": true,
+    "retryMinutes": 30,
+    "safety": {
+      "pl": "Uważajcie na alergie.",
+      "en": "Mind allergies."
+    }
+  },
+  {
+    "id": "sound-of-place",
+    "cards": 2,
+    "title": {
+      "pl": "Głos miejsca",
+      "en": "Sound of the place"
+    },
+    "text": {
+      "pl": "Nagrajcie dźwięk, z którego znana jest ta okolica: hejnał, dzwony, tramwaj na zakręcie, rzekę. Nie możecie go sami wywołać.",
+      "en": "Record a sound this area is known for: bells, a bugle call, a tram in a curve, a river. You may not cause it yourselves."
+    },
+    "anywhere": true
+  },
+  {
+    "id": "three-adjectives",
+    "cards": 2,
+    "title": {
+      "pl": "Trzy przymiotniki",
+      "en": "Three adjectives"
+    },
+    "text": {
+      "pl": "Zamknijcie oczy na minutę. Potem każdy, w tajemnicy, zapisuje trzy przymiotniki o zapachu tego miejsca. Co najmniej jeden musi się powtórzyć.",
+      "en": "Close your eyes for a minute. Then each of you secretly writes three adjectives for the smell of the place. At least one must match."
+    },
+    "anywhere": true,
+    "retryMinutes": 30
+  },
+  {
+    "id": "lonely-platform",
+    "cards": 2,
+    "title": {
+      "pl": "Bezludny peron",
+      "en": "Lonely platform"
+    },
+    "text": {
+      "pl": "Wysiądźcie na przystanku, na którym nikt inny nie wysiada. Potem wsiądźcie na takim, na którym nikt inny nie wsiada. To mogą być dwa różne miejsca w tym regionie.",
+      "en": "Get off at a stop where nobody else gets off. Then get on at one where nobody else gets on. These may be two different places in this region."
+    },
+    "anywhere": true
+  },
+  {
+    "id": "train-front",
+    "cards": 2,
+    "title": {
+      "pl": "Czoło pociągu",
+      "en": "Train front"
+    },
+    "text": {
+      "pl": "Zróbcie zdjęcie jadącego pociągu lub tramwaju dokładnie z boku tak, by w kadrze był jego przód. Jedno zdjęcie na pojazd.",
+      "en": "Take a photo of a moving train or tram exactly from the side with its front in the picture. One photo per vehicle."
+    },
+    "retry": "elsewhere",
+    "retryText": {
+      "pl": "Poczekajcie na następny pojazd.",
+      "en": "Wait for the next one."
+    },
+    "safety": {
+      "pl": "Stójcie na peronie, moście lub drodze, nigdy przy torach.",
+      "en": "Stand on a platform, a bridge or a road, never by the tracks."
+    }
+  },
+  {
+    "id": "green-camouflage",
+    "cards": 2,
+    "title": {
+      "pl": "Zieleń maskuje",
+      "en": "Green camouflage"
+    },
+    "text": {
+      "pl": "Jedna osoba chowa się wśród zieleni, druga robi jej zdjęcie z 20 metrów. Rywale mają 5 minut, by wskazać ćwiartkę, w której jest. Uda się, jeśli wskażą złą albo nie zdążą.",
+      "en": "One of you hides among plants, the other takes a photo from 20 metres. The rivals have 5 minutes to name the quarter with the person. You succeed if they are wrong or too late."
+    },
+    "anywhere": true,
+    "retryMinutes": 30,
+    "tool": "askRivals",
+    "minutes": 5
+  },
+  {
+    "id": "timed-hideout",
+    "cards": 2,
+    "title": {
+      "pl": "Kryjówka na czas",
+      "en": "Timed hideout"
+    },
+    "text": {
+      "pl": "Jedna osoba losuje w tajemnicy liczbę minut i chowa się w promieniu 200 metrów. Druga szuka. Trzeba zostać znalezionym po wylosowanym czasie, z dokładnością do minuty.",
+      "en": "One of you secretly draws a number of minutes and hides within 200 metres. The other seeks. The hider must be found after the drawn time, give or take a minute."
+    },
+    "anywhere": true,
+    "retryMinutes": 10,
+    "tool": "secretNumber",
+    "least": 2,
+    "most": 10
+  },
+  {
+    "id": "local-dish",
+    "cards": 2,
+    "title": {
+      "pl": "Danie okolicy",
+      "en": "Local dish"
+    },
+    "text": {
+      "pl": "W godzinę znajdźcie bez telefonu danie lub wypiek kojarzony z tą okolicą i spróbujcie go.",
+      "en": "Within an hour, without the phone, find a dish or pastry this area is known for and taste it."
+    },
+    "retry": "elsewhere",
+    "retryText": {
+      "pl": "Spróbujcie przy innej stacji.",
+      "en": "Try again at another station."
+    },
+    "tool": "timer",
+    "minutes": 60
+  },
+  {
+    "id": "three-of-five",
+    "cards": 2,
+    "title": {
+      "pl": "Trzy na pięć",
+      "en": "Three of five"
+    },
+    "text": {
+      "pl": "Trafcie trzy z pięciu rzutów: do kosza z linii rzutów wolnych, w środek tarczy lub w kręgle. Rzuca jedna osoba.",
+      "en": "Score with three of five throws: a basket from the free throw line, the inner ring of a dartboard or a skittle. One person throws."
+    },
+    "retryMinutes": 10
+  },
+  {
+    "id": "blind-course",
+    "cards": 2,
+    "title": {
+      "pl": "Ślepy kurs",
+      "en": "Blind course"
+    },
+    "text": {
+      "pl": "Połóżcie plecak 10 metrów od siebie. Osoba z zasłoniętymi oczami obraca się trzy razy i ma 40 sekund, by go dotknąć. Druga może powiedzieć tylko trzy słowa.",
+      "en": "Put a backpack 10 metres away. A blindfolded person turns around three times and has 40 seconds to touch it. The other may say only three words."
+    },
+    "anywhere": true,
+    "retryMinutes": 10,
+    "safety": {
+      "pl": "Na równym miejscu, z dala od jezdni i peronu.",
+      "en": "On level ground, away from roads and platforms."
+    }
+  },
+  {
+    "id": "strangers-tripod",
+    "cards": 2,
+    "title": {
+      "pl": "Obcy statyw",
+      "en": "Stranger's tripod"
+    },
+    "text": {
+      "pl": "Znajdźcie kogoś, kto fotografuje lub nagrywa ze statywu. Zdjęcie na dowód tylko z daleka.",
+      "en": "Find somebody taking pictures or filming with a tripod. A photo as proof, only from far away."
+    },
+    "safety": {
+      "pl": "Bez rozpoznawalnych twarzy. Skasujcie nagranie po sprawdzeniu.",
+      "en": "No recognizable faces. Delete the recording after checking it."
+    }
+  },
+  {
+    "id": "age-of-building",
+    "cards": 2,
+    "title": {
+      "pl": "Wiek budynku",
+      "en": "Age of a building"
+    },
+    "text": {
+      "pl": "Wybierzcie zabytek, którego daty nie znacie. Oglądajcie go 15 minut bez telefonu i czytania tablic, a potem podajcie stulecie budowy. Dopiero wtedy sprawdźcie.",
+      "en": "Pick a historic building whose date you do not know. Look at it for 15 minutes without the phone or plaques, then name the century it was built in. Check only then."
+    },
+    "retry": "elsewhere",
+    "retryText": {
+      "pl": "Spróbujcie przy innym zabytku.",
+      "en": "Try another building."
+    },
+    "tool": "timer",
+    "minutes": 15
+  },
+  {
+    "id": "travel-stamp",
+    "cards": 2,
+    "title": {
+      "pl": "Karta z podróży",
+      "en": "Travel stamp"
+    },
+    "text": {
+      "pl": "Zdobądźcie pieczątkę turystyczną z tego regionu: w informacji, muzeum, schronisku, kościele lub na dworcu.",
+      "en": "Get a tourist stamp of this region: at an information office, a museum, a hostel, a church or a station."
+    }
+  },
+  {
+    "id": "crossing",
+    "cards": 3,
+    "title": {
+      "pl": "Przeprawa",
+      "en": "The crossing"
+    },
+    "text": {
+      "pl": "Przeprawcie się przez rzekę lub jezioro promem, tramwajem wodnym albo pieszo mostem lub kładką. Od brzegu do brzegu bez zatrzymywania.",
+      "en": "Cross a river or lake by ferry, water tram or on foot over a bridge. From bank to bank without stopping."
+    }
+  },
+  {
+    "id": "house-of-cards",
+    "cards": 3,
+    "title": {
+      "pl": "Domek przed domem",
+      "en": "House before a house"
+    },
+    "text": {
+      "pl": "Przed zabytkowym domem zbudujcie dwupiętrowy domek z kart. Musi stać 10 sekund.",
+      "en": "In front of a historic house build a two-storey house of cards. It must stand for 10 seconds."
+    },
+    "retryMinutes": 30
+  },
+  {
+    "id": "count-by-tongue",
+    "cards": 3,
+    "title": {
+      "pl": "Policz językiem",
+      "en": "Count by tongue"
+    },
+    "text": {
+      "pl": "Osoba z zasłoniętymi oczami dostaje do ust wylosowaną liczbę ziaren, np. ryżu dmuchanego lub kukurydzy. Ma ją podać dokładnie, bez wyjmowania i gryzienia.",
+      "en": "A blindfolded person gets the drawn number of grains in the mouth, e.g. puffed rice or corn. They must name it exactly without taking them out or chewing."
+    },
+    "anywhere": true,
+    "retryMinutes": 10,
+    "tool": "secretNumber",
+    "least": 3,
+    "most": 20,
+    "safety": {
+      "pl": "Na siedząco i spokojnie, żeby się nie zakrztusić.",
+      "en": "Sitting down and calmly, so that nobody chokes."
+    }
+  },
+  {
+    "id": "seen-from-above",
+    "cards": 3,
+    "title": {
+      "pl": "Widziany z góry",
+      "en": "Seen from above"
+    },
+    "text": {
+      "pl": "Jedna osoba wchodzi na wieżę, wzgórze lub taras. Druga w 10 minut staje w dowolnym widocznym miejscu co najmniej 200 metrów dalej i nic nie mówi. Pierwsza ma ją wypatrzyć w 5 minut.",
+      "en": "One of you goes up a tower, hill or terrace. The other has 10 minutes to stand anywhere in sight at least 200 metres away, saying nothing. The first must spot them within 5 minutes."
+    },
+    "retry": "elsewhere",
+    "retryText": {
+      "pl": "Zamieńcie się rolami.",
+      "en": "Swap roles."
+    },
+    "tool": "timer",
+    "minutes": 5
+  },
+  {
+    "id": "secret-point",
+    "cards": 3,
+    "title": {
+      "pl": "Sekretny punkt",
+      "en": "Secret point"
+    },
+    "text": {
+      "pl": "Stańcie w parku lub na otwartym terenie. Aplikacja wybierze punkt 250–400 metrów od was i pokaże tylko kierunek i odległość z tego miejsca. Dojdźcie na 30 metrów w 10 minut bez mapy.",
+      "en": "Stand in a park or another open place. The app picks a point 250–400 metres away and shows only the direction and distance from here. Get within 30 metres in 10 minutes without a map."
+    },
+    "anywhere": true,
+    "retryMinutes": 25,
+    "tool": "secretPoint",
+    "minutes": 10,
+    "safety": {
+      "pl": "Omijajcie ogrodzenia, tory i jezdnie. Punkt niedostępny? Zgłoście porażkę bez czekania: zacznijcie w innym miejscu.",
+      "en": "Keep off fences, tracks and roads. If the point cannot be reached, start again elsewhere."
+    }
+  },
+  {
+    "id": "wild-encounter",
+    "cards": 3,
+    "title": {
+      "pl": "Dzikie spotkanie",
+      "en": "Wild encounter"
+    },
+    "text": {
+      "pl": "Sfotografujcie dzikie zwierzę większe od gołębia. Zwierzęta domowe, z zoo i z hodowli się nie liczą.",
+      "en": "Take a photo of a wild animal larger than a pigeon. Pets, zoo and farm animals do not count."
+    },
+    "safety": {
+      "pl": "Z daleka i bez dokarmiania.",
+      "en": "From afar and without feeding it."
+    }
+  },
+  {
+    "id": "five-beautiful",
+    "cards": 3,
+    "title": {
+      "pl": "Pięć pięknych rzeczy",
+      "en": "Five beautiful things"
+    },
+    "text": {
+      "pl": "W miejscu z widokiem każdy zapisuje w tajemnicy pięć najpiękniejszych rzeczy, które widzi. Co najmniej trzy muszą się zgadzać.",
+      "en": "At a place with a view each of you secretly writes down the five most beautiful things in sight. At least three must match."
+    },
+    "anywhere": true,
+    "retryMinutes": 30
+  },
+  {
+    "id": "drawn-monument",
+    "cards": 3,
+    "title": {
+      "pl": "Rysunek zabytku",
+      "en": "Drawn monument"
+    },
+    "text": {
+      "pl": "Narysujcie w 10 minut zabytek lub budynek z tego regionu. Wyślijcie zdjęcie rysunku i cztery nazwy. Uda się, jeśli rywale w 5 minut wskażą właściwą.",
+      "en": "In 10 minutes draw a monument or building of this region. Send a photo of the drawing and four names. You succeed if the rivals pick the right one within 5 minutes."
+    },
+    "anywhere": true,
+    "retryMinutes": 30,
+    "tool": "askRivals",
+    "minutes": 5,
+    "needed": 1
+  },
+  {
+    "id": "thing-from-clue",
+    "cards": 3,
+    "title": {
+      "pl": "Rzecz z zagadki",
+      "en": "Thing from a clue"
+    },
+    "text": {
+      "pl": "Aplikacja pokaże wskazówkę. Możecie się zastanawiać i szukać dowolnie długo. Gdy odsłonicie nazwę, macie minutę, by dotknąć tej rzeczy.",
+      "en": "The app shows a clue. You may think and look around as long as you like. Once you reveal the name you have a minute to touch the thing."
+    },
+    "anywhere": true,
+    "retryMinutes": 15,
+    "tool": "clue",
+    "minutes": 1
+  },
+  {
+    "id": "curator",
+    "cards": 4,
+    "title": {
+      "pl": "Kustosz",
+      "en": "The curator"
+    },
+    "text": {
+      "pl": "Oglądajcie 20 minut muzeum lub wystawę. Potem jedna osoba zadaje 10 pytań o eksponaty, a druga, odwrócona tyłem, odpowiada. Potrzeba 8 dobrych odpowiedzi.",
+      "en": "Look around a museum or exhibition for 20 minutes. Then one of you asks 10 questions about the exhibits and the other answers with their back turned. You need 8 right answers."
+    },
+    "retryMinutes": 20,
+    "tool": "timer",
+    "minutes": 20
+  },
+  {
+    "id": "treasure-of-shore",
+    "cards": 4,
+    "title": {
+      "pl": "Skarb brzegu",
+      "en": "Treasure of the shore"
+    },
+    "text": {
+      "pl": "Na brzegu rzeki, jeziora lub morza znajdźcie całą muszlę albo kamień z naturalną dziurą na wylot.",
+      "en": "On the shore of a river, lake or sea find an unbroken shell or a stone with a natural hole through it."
+    },
+    "safety": {
+      "pl": "Tylko z bezpiecznego brzegu.",
+      "en": "Only from a safe bank."
+    }
+  },
+  {
+    "id": "word-for-word",
+    "cards": 4,
+    "title": {
+      "pl": "Słowo w słowo",
+      "en": "Word for word"
+    },
+    "text": {
+      "pl": "Nauczcie się na pamięć tekstu z tablicy, pomnika lub regulaminu, co najmniej 60 słów. Jedna osoba mówi go z pamięci bez pomyłki, druga sprawdza.",
+      "en": "Learn by heart a text from a plaque, a monument or a notice, at least 60 words. One of you says it without a mistake, the other checks."
+    },
+    "anywhere": true,
+    "retryMinutes": 45
+  },
+  {
+    "id": "three-in-frame",
+    "cards": 4,
+    "title": {
+      "pl": "Trzy osoby w kadrze",
+      "en": "Three in the frame"
+    },
+    "text": {
+      "pl": "Ustawcie telefon i nagrajcie 60 sekund bez ruszania nim. W tym czasie przez kadr mają przejść dokładnie trzy osoby. Miejsce i chwilę wybieracie sami.",
+      "en": "Set up the phone and record 60 seconds without moving it. Exactly three people must pass through the picture. You choose the place and the moment."
+    },
+    "anywhere": true,
+    "tool": "timer",
+    "minutes": 1,
+    "safety": {
+      "pl": "Bez rozpoznawalnych twarzy. Skasujcie nagranie po sprawdzeniu.",
+      "en": "No recognizable faces. Delete the recording after checking it."
+    }
+  },
+  {
+    "id": "half-hour-fan",
+    "cards": 5,
+    "title": {
+      "pl": "Pół godziny kibica",
+      "en": "Half an hour of fans"
+    },
+    "text": {
+      "pl": "Wejdźcie na dowolny mecz, trening, koncert, próbę lub pokaz, w którym bierze udział co najmniej 10 osób, i zostańcie 30 minut.",
+      "en": "Attend any match, training, concert, rehearsal or show with at least 10 people taking part and stay for 30 minutes."
+    },
+    "tool": "timer",
+    "minutes": 30
+  },
+  {
+    "id": "small-world",
+    "cards": 5,
+    "title": {
+      "pl": "Świat jest mały",
+      "en": "Small world"
+    },
+    "text": {
+      "pl": "Spotkajcie przypadkiem kogoś, kogo zna choć jedno z was, spoza gry. Umawianie się i informowanie, gdzie jesteście, wyklucza.",
+      "en": "Meet by chance somebody one of you knows, not from this game. Arranging it or telling people where you are does not count."
+    }
+  },
+  {
+    "id": "last-light",
+    "cards": 6,
+    "title": {
+      "pl": "Ostatnie światło",
+      "en": "Last light"
+    },
+    "text": {
+      "pl": "Zobaczcie zachód słońca z miejsca, z którego widać horyzont. Słońce musi być widoczne, gdy dotyka horyzontu. Jeśli obie drużyny zrobią to tego samego wieczoru, obie biorą nagrodę.",
+      "en": "Watch the sun set from a place where you can see the horizon. The sun must be visible as it touches it. If both teams do it the same evening, both are rewarded."
+    },
+    "retry": "nextDay",
+    "rewardsBoth": true
+  }
+]

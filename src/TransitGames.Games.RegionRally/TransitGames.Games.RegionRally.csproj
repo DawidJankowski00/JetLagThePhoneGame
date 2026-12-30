@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TransitGames.Core\TransitGames.Core.csproj" />
+    <ProjectReference Include="..\TransitGames.Geo\TransitGames.Geo.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Built-in challenges (own texts), configurable JSON. -->
+    <EmbeddedResource Include="Challenges\rally-challenges.json" LogicalName="rally-challenges.json" />
+    <EmbeddedResource Include="Challenges\rally-riddles.json" LogicalName="rally-riddles.json" />
+    <EmbeddedResource Include="Challenges\rally-clues.json" LogicalName="rally-clues.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TransitGames.Games.RegionRally.Tests" />
+  </ItemGroup>
+
+</Project>

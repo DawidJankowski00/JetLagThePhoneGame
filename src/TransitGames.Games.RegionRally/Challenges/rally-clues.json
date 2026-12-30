@@ -1,0 +1,202 @@
+[
+  {
+    "clue": {
+      "pl": "Cały dzień stoi z otwartymi ustami i czeka na wieści, choć coraz rzadziej je dostaje.",
+      "en": "Stands all day with its mouth open waiting for news, though it gets less and less."
+    },
+    "thing": {
+      "pl": "Skrzynka na listy",
+      "en": "A letter box"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Ma jedną nogę, świeci oczami i mówi, kto ma rację na skrzyżowaniu.",
+      "en": "Has one leg, shining eyes and says who is right at the crossing."
+    },
+    "thing": {
+      "pl": "Sygnalizator świetlny",
+      "en": "A traffic light"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Leży pod nogami, okrągły jak moneta, a zbiera deszcz.",
+      "en": "Lies underfoot, round as a coin, and hides what is below the street."
+    },
+    "thing": {
+      "pl": "Właz lub studzienka",
+      "en": "A manhole cover"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Zna wszystkie odjazdy, a sam nigdy nie rusza.",
+      "en": "Knows every departure and never leaves."
+    },
+    "thing": {
+      "pl": "Rozkład jazdy",
+      "en": "A timetable"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Można na niej siedzieć godzinami, choć należy do wszystkich.",
+      "en": "You may sit on it for hours though it belongs to everybody."
+    },
+    "thing": {
+      "pl": "Ławka w miejscu publicznym",
+      "en": "A public bench"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Ma liście, ale nie czyta. Ma korę, ale nie szczeka. Najgrubsze w okolicy pamięta najwięcej.",
+      "en": "Has leaves but does not read, and bark but does not bite."
+    },
+    "thing": {
+      "pl": "Drzewo, którego nie obejmie jedna osoba",
+      "en": "A tree too thick for one person to embrace"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Zjada to, czego nikt już nie chce, i czasem prosi, żeby posortować.",
+      "en": "Eats what nobody wants any more and sometimes asks you to sort it."
+    },
+    "thing": {
+      "pl": "Kosz na śmieci",
+      "en": "A litter bin"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Z jednej strony mówi „proszę wejść”, z drugiej „pchać”.",
+      "en": "Says \"pull\" on one side and \"push\" on the other."
+    },
+    "thing": {
+      "pl": "Drzwi z napisem „pchać” lub „ciągnąć”",
+      "en": "A door saying \"push\" or \"pull\""
+    }
+  },
+  {
+    "clue": {
+      "pl": "Czerwony strażnik z wodą, z którym nikt nie rozmawia, dopóki się nie pali.",
+      "en": "A guard full of water nobody talks to until something burns."
+    },
+    "thing": {
+      "pl": "Hydrant",
+      "en": "A fire hydrant"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Pokazuje dwa kierunki naraz, choć nigdzie się nie wybiera.",
+      "en": "Points in two directions at once and goes nowhere."
+    },
+    "thing": {
+      "pl": "Drogowskaz lub strzałka",
+      "en": "A signpost or an arrow"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Nosi numer, choć nie jest zawodnikiem, i zawsze stoi pod tym samym.",
+      "en": "Wears a number but plays no sport."
+    },
+    "thing": {
+      "pl": "Tabliczka z numerem domu",
+      "en": "A house number"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Ma dwa koła i czeka przypięte, aż ktoś je zabierze.",
+      "en": "Has two wheels and waits on a chain."
+    },
+    "thing": {
+      "pl": "Zaparkowany rower",
+      "en": "A parked bicycle"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Płacze, gdy jest zimno, i znika, gdy robi się ciepło. Latem szukajcie jego letniego kuzyna w lokalu.",
+      "en": "Water that forgot how to flow."
+    },
+    "thing": {
+      "pl": "Lód",
+      "en": "Ice"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Zieleni się przez cały rok i kłuje, gdy się go przytuli.",
+      "en": "Green all year round and prickly when hugged."
+    },
+    "thing": {
+      "pl": "Drzewo iglaste",
+      "en": "A conifer"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Wszyscy po nim depczą, a ono łączy dwa brzegi ulicy.",
+      "en": "Everybody walks on it and it joins the two banks of a street."
+    },
+    "thing": {
+      "pl": "Przejście dla pieszych",
+      "en": "A zebra crossing"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Mówi prawdę o was, choć nie zna słów.",
+      "en": "Tells the truth about you without a word."
+    },
+    "thing": {
+      "pl": "Lustro lub szyba z waszym odbiciem",
+      "en": "A mirror or a window with your reflection"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Ma języki, a milczy. Ma sznurki, a nie jest kukiełką.",
+      "en": "Has tongues but is silent, and strings but is no puppet."
+    },
+    "thing": {
+      "pl": "But na wystawie lub na nodze nieznajomego (nie dotykajcie, wskażcie)",
+      "en": "A shoe in a shop window or on a stranger (point, do not touch)"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Czeka w ziemi i na parapetach, a gdy zakwitnie, wszyscy się uśmiechają.",
+      "en": "Waits in the soil and on window sills until everybody smiles."
+    },
+    "thing": {
+      "pl": "Kwiat",
+      "en": "A flower"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Dwa metalowe pasy, które nigdy się nie spotkają. Patrzcie z bezpiecznego miejsca.",
+      "en": "Two strips of metal that never meet. Look from a safe place."
+    },
+    "thing": {
+      "pl": "Tory (wskażcie z daleka)",
+      "en": "Rails (point from afar)"
+    }
+  },
+  {
+    "clue": {
+      "pl": "Wspina się i schodzi, a sama stoi w miejscu.",
+      "en": "Goes up and down without moving."
+    },
+    "thing": {
+      "pl": "Schody",
+      "en": "Stairs"
+    }
+  }
+]

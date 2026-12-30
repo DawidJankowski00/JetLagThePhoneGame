@@ -18,9 +18,14 @@ public sealed class RegionSet
     /// <summary>Borders this close touch, also when the source did not share them exactly.</summary>
     private const double TouchMeters = 60;
 
+    /// <summary>Some 150 metres, in degrees.</summary>
+    private const double LeastBorder = 0.0015;
+
     private readonly Dictionary<string, (Region Region, Geometry Geometry, IPreparedGeometry Prepared)> _regions;
     private readonly Dictionary<string, IReadOnlyList<Region>> _neighbours = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IReadOnlyList<Region>> _adjacent = new(StringComparer.Ordinal);
     private readonly Lock _gate = new();
+    private Dictionary<string, Dictionary<string, double>>? _shared;
 
     public RegionSet(IEnumerable<Region> regions) => _regions = regions
         .Select(r => (Region: r, Geometry: Areas.GeoJson.ReadPolygonal(r.GeoJson)))
@@ -69,6 +74,62 @@ public sealed class RegionSet
             }
 
             return found;
+        }
+    }
+
+    /// <summary>
+    /// Neighbours with a border one can cross; those that only meet in a corner are left out. Regions of one set share their
+    /// borders point by point, which is quick to compare; only a region without any such border is measured.
+    /// </summary>
+    public IReadOnlyList<Region> Adjacent(string id)
+    {
+        lock (_gate)
+        {
+            _shared ??= FindSharedBorders();
+            if (!_adjacent.TryGetValue(id, out var found))
+            {
+                var across = _shared.GetValueOrDefault(id);
+                _adjacent[id] = found = across is null
+                    ? Neighbours(id)
+                    : [.. across.Where(a => a.Value > LeastBorder).Select(a => _regions[a.Key].Region).OrderBy(r => r.Name, StringComparer.CurrentCulture)];
+            }
+
+            return found;
+        }
+    }
+
+    /// <summary>Region → the ones across its border with the length of it in degrees.</summary>
+    private Dictionary<string, Dictionary<string, double>> FindSharedBorders()
+    {
+        var edges = new Dictionary<(long, long, long, long), string>();
+        var shared = new Dictionary<string, Dictionary<string, double>>(StringComparer.Ordinal);
+        foreach (var (id, (_, geometry, _)) in _regions)
+        {
+            var boundary = geometry.Boundary;
+            for (var part = 0; part < boundary.NumGeometries; part++)
+            {
+                var points = boundary.GetGeometryN(part).Coordinates;
+                for (var i = 1; i < points.Length; i++)
+                {
+                    var (a, b) = (Key(points[i - 1]), Key(points[i]));
+                    var edge = a.CompareTo(b) < 0 ? (a.Item1, a.Item2, b.Item1, b.Item2) : (b.Item1, b.Item2, a.Item1, a.Item2);
+                    if (!edges.TryAdd(edge, id) && edges[edge] is var other && other != id)
+                    {
+                        Add(id, other, points[i - 1].Distance(points[i]));
+                        Add(other, id, points[i - 1].Distance(points[i]));
+                    }
+                }
+            }
+        }
+
+        return shared;
+
+        static (long, long) Key(Coordinate c) => ((long)Math.Round(c.X * 1e6), (long)Math.Round(c.Y * 1e6));
+
+        void Add(string from, string to, double length)
+        {
+            var across = shared.TryGetValue(from, out var known) ? known : shared[from] = new(StringComparer.Ordinal);
+            across[to] = across.GetValueOrDefault(to) + length;
         }
     }
 

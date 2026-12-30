@@ -7,18 +7,18 @@
       "src\\TransitGames.Tracking\\TransitGames.Tracking.csproj",
       "src\\TransitGames.Games.HideAndSeek\\TransitGames.Games.HideAndSeek.csproj",
       "src\\TransitGames.Games.Tag\\TransitGames.Games.Tag.csproj",
-      "src\\TransitGames.Games.StationControl\\TransitGames.Games.StationControl.csproj", "src\\TransitGames.Games.RegionClaim\\TransitGames.Games.RegionClaim.csproj",
+      "src\\TransitGames.Games.StationControl\\TransitGames.Games.StationControl.csproj", "src\\TransitGames.Games.RegionClaim\\TransitGames.Games.RegionClaim.csproj", "src\\TransitGames.Games.RegionRally\\TransitGames.Games.RegionRally.csproj",
       "tests\\TransitGames.Core.Tests\\TransitGames.Core.Tests.csproj",
       "tests\\TransitGames.Geo.Tests\\TransitGames.Geo.Tests.csproj",
       "tests\\TransitGames.Games.HideAndSeek.Tests\\TransitGames.Games.HideAndSeek.Tests.csproj",
       "tests\\TransitGames.Games.Tag.Tests\\TransitGames.Games.Tag.Tests.csproj",
-      "tests\\TransitGames.Games.StationControl.Tests\\TransitGames.Games.StationControl.Tests.csproj", "tests\\TransitGames.Games.RegionClaim.Tests\\TransitGames.Games.RegionClaim.Tests.csproj",
+      "tests\\TransitGames.Games.StationControl.Tests\\TransitGames.Games.StationControl.Tests.csproj", "tests\\TransitGames.Games.RegionClaim.Tests\\TransitGames.Games.RegionClaim.Tests.csproj", "tests\\TransitGames.Games.RegionRally.Tests\\TransitGames.Games.RegionRally.Tests.csproj",
       "tests\\TransitGames.Tracking.Tests\\TransitGames.Tracking.Tests.csproj",
       "src\\TransitGames.Sync\\TransitGames.Sync.csproj",
       "src\\TransitGames.Server\\TransitGames.Server.csproj",
       "tests\\TransitGames.Sync.Tests\\TransitGames.Sync.Tests.csproj",
       "tools\\HideAndSeekSim\\HideAndSeekSim.csproj",
-      "tools\\StationControlSim\\StationControlSim.csproj", "tools\\RegionClaimSim\\RegionClaimSim.csproj"
+      "tools\\StationControlSim\\StationControlSim.csproj", "tools\\RegionClaimSim\\RegionClaimSim.csproj", "tools\\RegionRallySim\\RegionRallySim.csproj"
     ]
   }
 }

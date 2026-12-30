@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="CardText_ChosenBag" xml:space="preserve"><value>Oglądacie rękę rywali i zabieracie wybraną kartę.</value></data>
+  <data name="CardText_ClosedTrack" xml:space="preserve"><value>Rywale nie mogą wykonać ostatniego nowego zadania na tablicy.</value></data>
+  <data name="CardText_Companion" xml:space="preserve"><value>Wskażcie region. Dopóki w nim jesteście, rywale nie mogą z niego wyjechać.</value></data>
+  <data name="CardText_DelayedExpress" xml:space="preserve"><value>Wskażcie region. Rywale nie mogą w nim wsiąść do szybkiej kolei, chyba że nie ma stamtąd innej drogi.</value></data>
+  <data name="CardText_DivertedCargo" xml:space="preserve"><value>Wskażcie region bez rywali. Nagrody, które tam zdobędą, trafią do was.</value></data>
+  <data name="CardText_Express" xml:space="preserve"><value>Jedziecie szybką koleją do {0} minut. Zegar rusza od zagrania karty.</value></data>
+  <data name="CardText_ExpressFrom" xml:space="preserve"><value>Jedna podróż szybką koleją bez limitu czasu. Wsiadacie tu: {0}.</value></data>
+  <data name="CardText_LeakyRoof" xml:space="preserve"><value>Wskażcie region bez rywali. Po każdej godzinie, którą w nim spędzą, moneta rozstrzyga, czy tracą losową kartę.</value></data>
+  <data name="CardText_LostBag" xml:space="preserve"><value>Rywale tracą losową kartę.</value></data>
+  <data name="CardText_Multiplier" xml:space="preserve"><value>Następna nagroda w tym regionie losuje się {1} razy. Warunek: {0}.</value></data>
+  <data name="CardText_Pass" xml:space="preserve"><value>Odblokowuje region, w którym jesteście, bez zadania. Warunek: {0}.</value></data>
+  <data name="CardText_Reservation" xml:space="preserve"><value>Wybierzcie odjazd ze swojej stacji. Rywale nie mogą do niego wsiąść, a wy zostajecie na stacji, aż odjedzie.</value></data>
+  <data name="CardText_Return" xml:space="preserve"><value>Ostatnie utrudnienie rywali wraca do nich. Działa krótko po jego zagraniu.</value></data>
+  <data name="CardText_SharedCoach" xml:space="preserve"><value>Następny region odblokowany przez rywali otwiera się także dla was, a za zadanie bierzecie taką samą nagrodę.</value></data>
+  <data name="CardText_SwappedBag" xml:space="preserve"><value>Zabieracie rywalom losową kartę.</value></data>
+  <data name="CardText_SwitchTrack" xml:space="preserve"><value>Obejrzyjcie pięć następnych zadań i podmieńcie nimi ostatnie nowe zadanie na tablicy.</value></data>
+  <data name="CardText_TicketCheck" xml:space="preserve"><value>Zróbcie zdjęcie co najmniej jednemu rywalowi. Zabieracie im całą rękę i odblokowujecie swój region.</value></data>
+  <data name="CardText_Timetable" xml:space="preserve"><value>Wymienia wszystkie zadania na tablicy. Rywale mogą zachować jedno.</value></data>
+  <data name="CardText_Trainee" xml:space="preserve"><value>Następne zadanie wykonane przez rywali możecie powtórzyć w dowolnym regionie i czasie, z nagrodą.</value></data>
+  <data name="Card_ChosenBag" xml:space="preserve"><value>Bagaż na wybór</value></data>
+  <data name="Card_ClosedTrack" xml:space="preserve"><value>Tor zamknięty</value></data>
+  <data name="Card_Companion" xml:space="preserve"><value>Towarzysz podróży</value></data>
+  <data name="Card_DelayedExpress" xml:space="preserve"><value>Opóźniony ekspres</value></data>
+  <data name="Card_DivertedCargo" xml:space="preserve"><value>Przekierowany ładunek</value></data>
+  <data name="Card_Express" xml:space="preserve"><value>Ekspres {0} min</value></data>
+  <data name="Card_ExpressFrom" xml:space="preserve"><value>Ekspres z regionu</value></data>
+  <data name="Card_LeakyRoof" xml:space="preserve"><value>Przeciekający dach</value></data>
+  <data name="Card_LostBag" xml:space="preserve"><value>Zgubiony bagaż</value></data>
+  <data name="Card_Multiplier" xml:space="preserve"><value>Nagroda ×{0}</value></data>
+  <data name="Card_Pass" xml:space="preserve"><value>Przepustka</value></data>
+  <data name="Card_Reservation" xml:space="preserve"><value>Rezerwacja przedziału</value></data>
+  <data name="Card_Return" xml:space="preserve"><value>Zwrot do nadawcy</value></data>
+  <data name="Card_SharedCoach" xml:space="preserve"><value>Wspólny przedział</value></data>
+  <data name="Card_SwappedBag" xml:space="preserve"><value>Pomylony bagaż</value></data>
+  <data name="Card_SwitchTrack" xml:space="preserve"><value>Zmiana toru</value></data>
+  <data name="Card_TicketCheck" xml:space="preserve"><value>Kontrola biletów</value></data>
+  <data name="Card_Timetable" xml:space="preserve"><value>Nowy rozkład</value></data>
+  <data name="Card_Trainee" xml:space="preserve"><value>Praktykant</value></data>
+  <data name="Condition_Any" xml:space="preserve"><value>dowolny region</value></data>
+  <data name="Condition_Inland" xml:space="preserve"><value>region, który nie leży na skraju obszaru</value></data>
+  <data name="Condition_NameLetter" xml:space="preserve"><value>region o nazwie zakończonej na „{0}”</value></data>
+  <data name="Condition_NoFastRail" xml:space="preserve"><value>region bez stacji szybkiej kolei</value></data>
+  <data name="Condition_North" xml:space="preserve"><value>region w północnej połowie obszaru</value></data>
+  <data name="Condition_RivalOpened" xml:space="preserve"><value>region odblokowany już przez rywali</value></data>
+  <data name="Condition_South" xml:space="preserve"><value>region w południowej połowie obszaru</value></data>
+  <data name="DaysFormat" xml:space="preserve"><value>{0} dni</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>Start rajdu</value></data>
+  <data name="GameDescription" xml:space="preserve"><value>Dwie drużyny ścigają się z jednego końca obszaru na drugi. Z regionu nie wolno wyjechać, dopóki nie wykona się w nim zadania. Zadania dają karty, a karty ekspresy, przepustki i kłopoty dla rywali.</value></data>
+  <data name="GameName" xml:space="preserve"><value>Rajd przez regiony</value></data>
+  <data name="HeadlineEven" xml:space="preserve"><value>Obie drużyny idą równo</value></data>
+  <data name="HeadlineFinishedFormat" xml:space="preserve"><value>{0} wygrywają rajd</value></data>
+  <data name="HeadlineLeadsFormat" xml:space="preserve"><value>{0} prowadzą: zostało im regionów {1}, rywalom {2}</value></data>
+  <data name="HeadlineNearerFormat" xml:space="preserve"><value>{0} wygrywają: zostało im regionów {1}, rywalom {2}</value></data>
+  <data name="HoursFormat" xml:space="preserve"><value>{0} h</value></data>
+  <data name="LogArrivedLate" xml:space="preserve"><value>{0} dojechali po czasie: {4} min. O tyle później ruszą rano.</value></data>
+  <data name="LogCameBack" xml:space="preserve"><value>{0} wracają: {1}</value></data>
+  <data name="LogCardKept" xml:space="preserve"><value>{0} mają szczęście: dach przecieka, ale karta zostaje</value></data>
+  <data name="LogCardLost" xml:space="preserve"><value>{0} tracą losową kartę</value></data>
+  <data name="LogCardsTaken" xml:space="preserve"><value>{0} tracą karty na rzecz rywali: {4}</value></data>
+  <data name="LogChallengeKept" xml:space="preserve"><value>{0} zachowują zadanie: {2}</value></data>
+  <data name="LogCorrected" xml:space="preserve"><value>Poprawka gospodarza: {0}, {1}</value></data>
+  <data name="LogDiscarded" xml:space="preserve"><value>{0} odrzucają kartę</value></data>
+  <data name="LogDone" xml:space="preserve"><value>{0} wykonują: {2}</value></data>
+  <data name="LogDoneDetail" xml:space="preserve"><value>{1} · kart do wyboru: {4}</value></data>
+  <data name="LogDoneSecond" xml:space="preserve"><value>Rywale byli szybsi: bez nagrody.</value></data>
+  <data name="LogEntered" xml:space="preserve"><value>{0} wjeżdżają: {1}</value></data>
+  <data name="LogEscaped" xml:space="preserve"><value>{0} są za wcześnie za granicą: {1}</value></data>
+  <data name="LogExchanged" xml:space="preserve"><value>Wymiana zadań, usunięte: {4}</value></data>
+  <data name="LogFailed" xml:space="preserve"><value>{0}, nieudana próba: {2}</value></data>
+  <data name="LogFinished" xml:space="preserve"><value>{0} są na mecie!</value></data>
+  <data name="LogNewChallenge" xml:space="preserve"><value>Nowe zadanie: {2}</value></data>
+  <data name="LogNewTimetable" xml:space="preserve"><value>Nowy rozkład: pięć nowych zadań</value></data>
+  <data name="LogOpened" xml:space="preserve"><value>{0} odblokowują: {1}</value></data>
+  <data name="LogPicked" xml:space="preserve"><value>{0} biorą kartę</value></data>
+  <data name="LogPickedNone" xml:space="preserve"><value>{0} nie biorą żadnej karty</value></data>
+  <data name="LogPlayed" xml:space="preserve"><value>{0} zagrywają: {3}</value></data>
+  <data name="LogSentBack" xml:space="preserve"><value>{0} odsyłają: {3}</value></data>
+  <data name="LogVoted" xml:space="preserve"><value>{0} oddali głos</value></data>
+  <data name="MinutesFormat" xml:space="preserve"><value>{0} min</value></data>
+  <data name="NoGps" xml:space="preserve"><value>bez GPS</value></data>
+  <data name="NotifyAgainBody" xml:space="preserve"><value>Możecie próbować jeszcze raz.</value></data>
+  <data name="NotifyEndBody" xml:space="preserve"><value>Zobaczcie wyniki.</value></data>
+  <data name="NotifyEndSoonBody" xml:space="preserve"><value>Gdy nikt nie dotrze do mety, wygra drużyna, której zostało mniej regionów.</value></data>
+  <data name="NotifyEndSoonTitle" xml:space="preserve"><value>Pół godziny do końca</value></data>
+  <data name="NotifyExchangeBody" xml:space="preserve"><value>Wskażcie zadania do usunięcia. Macie 20 minut.</value></data>
+  <data name="NotifyExchangeTitle" xml:space="preserve"><value>Wymiana zadań</value></data>
+  <data name="NotifyExpressBody" xml:space="preserve"><value>Zostały 3 minuty. Wysiądźcie na najbliższej stacji.</value></data>
+  <data name="NotifyExpressTitle" xml:space="preserve"><value>Ekspres zaraz się kończy</value></data>
+  <data name="NotifyNightEndBody" xml:space="preserve"><value>Rajd trwa dalej.</value></data>
+  <data name="NotifyNightEndTitle" xml:space="preserve"><value>Dzień dobry!</value></data>
+  <data name="NotifyNightSoonBody" xml:space="preserve"><value>Dojedźcie tam, gdzie zostaniecie na noc.</value></data>
+  <data name="NotifyNightSoonTitle" xml:space="preserve"><value>Za pół godziny przerwa nocna</value></data>
+  <data name="NotifyStartedBody" xml:space="preserve"><value>Pierwszy region też trzeba odblokować.</value></data>
+  <data name="PhaseOver" xml:space="preserve"><value>Koniec gry</value></data>
+  <data name="Problem_AlreadyActive" xml:space="preserve"><value>Taka karta już działa.</value></data>
+  <data name="Problem_AlreadyHere" xml:space="preserve"><value>Już tu jesteście.</value></data>
+  <data name="Problem_AlreadyOpen" xml:space="preserve"><value>Ten region jest już odblokowany.</value></data>
+  <data name="Problem_ClosedByRival" xml:space="preserve"><value>Rywale zamknęli wam to zadanie.</value></data>
+  <data name="Problem_Condition" xml:space="preserve"><value>Ten region nie spełnia warunku karty.</value></data>
+  <data name="Problem_ExpressDelayed" xml:space="preserve"><value>Rywale opóźnili ekspresy w tym regionie.</value></data>
+  <data name="Problem_GameOver" xml:space="preserve"><value>Gra już się skończyła.</value></data>
+  <data name="Problem_HandFull" xml:space="preserve"><value>Macie pełną rękę. Zagrajcie albo odrzućcie kartę.</value></data>
+  <data name="Problem_Locked" xml:space="preserve"><value>Nie możecie jeszcze opuścić tego regionu. Wróćcie na ostatni przystanek.</value></data>
+  <data name="Problem_MustWait" xml:space="preserve"><value>Na tę próbę jest jeszcze za wcześnie.</value></data>
+  <data name="Problem_Night" xml:space="preserve"><value>Trwa przerwa nocna.</value></data>
+  <data name="Problem_NoSuchCard" xml:space="preserve"><value>Nie macie już tej karty.</value></data>
+  <data name="Problem_None" xml:space="preserve"><value></value></data>
+  <data name="Problem_NotAtFinish" xml:space="preserve"><value>Nie jesteście jeszcze w regionie mety.</value></data>
+  <data name="Problem_NotOnBoard" xml:space="preserve"><value>Tego zadania nie ma już na tablicy.</value></data>
+  <data name="Problem_NotStarted" xml:space="preserve"><value>Gra jeszcze się nie zaczęła.</value></data>
+  <data name="Problem_NothingToReturn" xml:space="preserve"><value>Nie ma teraz czego odesłać.</value></data>
+  <data name="Problem_Outside" xml:space="preserve"><value>Jesteście poza regionem, który trzeba najpierw odblokować. Wróćcie do niego.</value></data>
+  <data name="Problem_RivalHasNoCards" xml:space="preserve"><value>Rywale nie mają żadnych kart.</value></data>
+  <data name="Problem_RivalIsThere" xml:space="preserve"><value>Rywale są teraz w tym regionie. Wybierzcie inny.</value></data>
+  <data name="Problem_TeammateWasFirst" xml:space="preserve"><value>Ktoś z drużyny zrobił to pierwszy.</value></data>
+  <data name="Problem_UnknownRegion" xml:space="preserve"><value>Wskażcie region.</value></data>
+  <data name="Problem_VoteClosed" xml:space="preserve"><value>Teraz nie można wymieniać zadań.</value></data>
+  <data name="Problem_WrongRegion" xml:space="preserve"><value>Jesteście już w innym regionie.</value></data>
+  <data name="ResultLineFormat" xml:space="preserve"><value>Odblokowane: {0} · zadania: {1} · do mety: {2}</value></data>
+  <data name="ResultNotStarted" xml:space="preserve"><value>Gra się nie zaczęła</value></data>
+  <data name="RetryAtOnce" xml:space="preserve"><value>Po porażce możecie próbować od razu.</value></data>
+  <data name="RetryNever" xml:space="preserve"><value>Jest tylko jedna próba.</value></data>
+  <data name="RetryNextDay" xml:space="preserve"><value>Następna próba jutro.</value></data>
+  <data name="RetryWaitFormat" xml:space="preserve"><value>Po porażce czekacie {0}.</value></data>
+  <data name="StateLocked" xml:space="preserve"><value>Zamknięty</value></data>
+  <data name="StateOpen" xml:space="preserve"><value>Odblokowany</value></data>
+  <data name="TeamDescription" xml:space="preserve"><value>Jedzie od startu do mety. Obie drużyny widzą się na mapie.</value></data>
+  <data name="Undone" xml:space="preserve"><value>Ruch cofnięty</value></data>
+</root>
