@@ -413,3 +413,47 @@ wyprawa, iPhone (kompilacja w CI), prawdziwa gra w terenie.
 - Testy: 390/390 (Core 59, Geo 73, Tracking 29, Sync 31, HideAndSeek 62, Tag 95, StationControl 41).
 
 **Do zrobienia przy wdrożeniu:** przebudować kontener serwera (protokół 7) i zaktualizować aplikację na wszystkich telefonach.
+
+## ✅ Zaklepane (2026-12-30, wersja 0.5.0)
+
+Czwarta gra, według planu [PLAN_ZAKLEPANE.md](PLAN_ZAKLEPANE.md). Zasady dla graczy: [USER_GUIDE.md](USER_GUIDE.md), uzasadnienia i odstępstwa od
+planu: [DECISIONS.md](DECISIONS.md), sekcja „Zaklepane”.
+
+**Działa:** podział obszaru z OpenStreetMap, siatka, plik GeoJSON i kraje Europy; zaklepywanie przez GPS i ręczne; jedno zadanie na region i jedna próba
+na drużynę; plomby i kradzieże; 36 zadań, część z narzędziem w aplikacji; budżet na skróty; przerwa nocna; poprawki gospodarza; dziennik i mapa, która
+odtwarza grę; animacje i dźwięki.
+
+**Wspólne dla następnych gier:** `Teams`, `CardText`, `ToolSeed` (Core), `TransitGames.Geo.Regions`, `TeamColors`, tablica klapkowa, zegar i dźwięki (UI),
+`SetRegions` na mapie, kreator bez wyboru stacji. Protokół 8.
+
+**Regiony na prawdziwych danych:** Warszawa 18 dzielnic (62 KB), Kraków 18 (97 KB), Mazowieckie 42 powiaty (299 KB), bez szpar między sąsiadami.
+
+**Symulacja balansu** (`tools/RegionClaimSim`; model, a nie prognoza). „Zaklepuję i jadę dalej” przeciw „plombuję wszystko”; plan dopuszczał do 60%:
+
+| Mapa | Wygrane pierwszego stylu |
+|---|---|
+| Warszawa, 18 regionów | 48% |
+| Kraków, 18 | 51% |
+| Kraków, 12 | 48% |
+| Mazowieckie, 20 | 38% |
+| Mazowieckie, 30 | 48% |
+| Mazowieckie, 42 | 60% |
+
+Przy 20 powiatach drugi styl wygrywa w 62% gier, czyli nieco ponad założony próg. Najlepiej wypada mieszanie obu. W mieście jest 3–4,5 kradzieży na
+grę i około 4 zmian prowadzenia.
+
+**Zweryfikowano na telefonie** (Samsung, Android 13, bez dźwięku, symulowana pozycja, serwer z kodu, bot w drugiej drużynie, wydaniowa wersja testowa
+zainstalowana obok właściwej): kreator w Warszawie i na mapie Europy, gospodarz i gość, zaklepanie z GPS i bez, plomba, porażka, kradzież z obu stron, zmiana
+prowadzenia, wydatek, narzędzia „Setka”, „Bez zegarka” i „Środek regionu”, noc, koniec, wyniki z odtwarzaniem, historia, cofnięcie ruchu przez spóźnioną
+wiadomość, poprawka gospodarza, aktualizacja aplikacji w trakcie gry, wersja angielska.
+
+**Znalezione i poprawione przy testach:** pobieranie z OpenStreetMap nie działało, gdy główny serwer Overpass milczał (dotyczyło wszystkich gier);
+czas „od otwarcia zadania” trzeba było włączać ręcznie; „Setka” po ponownym otwarciu powtarzała te same działania; pusta lista zadań zajmowała miejsce.
+
+**Niesprawdzone na urządzeniu:** „Jedną nogą” i losowanie warunków (zasady pokrywają testy), pamięć pobranego podziału (test), wczytanie GeoJSON, dwa
+telefony w jednej drużynie, prawdziwe dźwięki, zaklepywanie z telefonem w kieszeni, wielodniowa wyprawa, iPhone (kompilacja w CI), prawdziwa gra w terenie.
+Zapasowy serwer Overpass bywa przeciążony, więc pobieranie podziału czasem się nie udaje; aplikacja mówi o tym, a siatka działa bez niego.
+
+- Testy: 428/428 (Core 60, Geo 84, Tracking 29, Sync 31, HideAndSeek 62, Tag 95, StationControl 41, RegionClaim 26).
+
+**Do zrobienia przy wdrożeniu:** przebudować kontener serwera (protokół 8) i zaktualizować aplikację na wszystkich telefonach.

@@ -22,6 +22,8 @@ public sealed class HundredGame(Random random)
 
     public (string Text, int Result) Sum { get; private set; } = Next(random);
 
+    private int _answers;
+
     public int Total => Squats + Sums + Twisters;
 
     public bool IsDone => Total >= Goal && Squats >= LeastOfEach && Sums >= LeastOfEach && Twisters >= LeastOfEach;
@@ -35,17 +37,22 @@ public sealed class HundredGame(Random random)
     {
         var isRight = result == Sum.Result;
         Sums += isRight ? SumPoints : 0;
+        _answers++;
         Sum = Next(random);
         return isRight;
     }
 
-    /// <summary>Kept so that closing the app does not lose the points.</summary>
-    public string Save() => string.Create(CultureInfo.InvariantCulture, $"{Squats} {Sums} {Twisters}");
+    /// <summary>Kept so that closing the app neither loses the points nor brings back sums already answered.</summary>
+    public string Save() => string.Create(CultureInfo.InvariantCulture, $"{Squats} {Sums} {Twisters} {_answers}");
 
     public void Load(string saved)
     {
         var parts = saved.Split(' ').Select(p => int.Parse(p, CultureInfo.InvariantCulture)).ToArray();
         (Squats, Sums, Twisters) = (parts[0], parts[1], parts[2]);
+        for (; _answers < parts[3]; _answers++)
+        {
+            Sum = Next(random);
+        }
     }
 
     private static (string, int) Next(Random random)

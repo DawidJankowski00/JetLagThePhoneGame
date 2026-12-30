@@ -1,9 +1,13 @@
 using System.Globalization;
+using System.Text.Json;
 using NetTopologySuite.Coverage;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.Geometries.Utilities;
 using NetTopologySuite.Precision;
+using SQLite;
+using TransitGames.Core.Games;
 using TransitGames.Core.Geography;
+using TransitGames.Core.Persistence;
 using TransitGames.Geo.Areas;
 using TransitGames.Geo.Overpass;
 using TransitGames.Geo.Projection;
@@ -109,8 +113,8 @@ public sealed record RegionLevel(int AdminLevel, IReadOnlyList<long> Relations)
     public int Count => Relations.Count;
 }
 
-/// <summary>Administrative divisions from OpenStreetMap.</summary>
-public sealed class RegionService(IOverpassClient overpass)
+/// <summary>Administrative divisions from OpenStreetMap, kept on the phone once downloaded.</summary>
+public sealed class RegionService(IOverpassClient overpass, AppDatabase? database = null)
 {
     /// <summary>Above this only counties and voivodeships are offered: municipalities would be thousands.</summary>
     private const double SmallAreaKm2 = 2500;
@@ -120,7 +124,36 @@ public sealed class RegionService(IOverpassClient overpass)
 
     /// <summary>Levels that divide the area into at least three parts; a unit counts when its middle lies in the area.</summary>
     /// <exception cref="OverpassException">No Overpass server answered.</exception>
-    public async Task<IReadOnlyList<RegionLevel>> FindLevelsAsync(GameArea area, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<RegionLevel>> FindLevelsAsync(GameArea area, CancellationToken cancellationToken = default) =>
+        CachedAsync($"{area.Key}|levels", () => FindLevelsOnlineAsync(area, cancellationToken));
+
+    /// <exception cref="OverpassException">No Overpass server answered.</exception>
+    public Task<IReadOnlyList<Region>> DownloadAsync(GameArea area, RegionLevel level, CancellationToken cancellationToken = default) =>
+        CachedAsync($"{area.Key}|{level.AdminLevel}", () => DownloadOnlineAsync(area, level, cancellationToken));
+
+    private async Task<IReadOnlyList<T>> CachedAsync<T>(string key, Func<Task<IReadOnlyList<T>>> download)
+    {
+        if (database is null)
+        {
+            return await download().ConfigureAwait(false);
+        }
+
+        var db = await database.GetAsync<RegionSetRow>().ConfigureAwait(false);
+        if (await db.FindAsync<RegionSetRow>(key).ConfigureAwait(false) is { } row && JsonSerializer.Deserialize<List<T>>(row.Json, GameJson.Options) is { Count: > 0 } kept)
+        {
+            return kept;
+        }
+
+        var fresh = await download().ConfigureAwait(false);
+        if (fresh.Count > 0)
+        {
+            await db.InsertOrReplaceAsync(new RegionSetRow { Key = key, Json = JsonSerializer.Serialize(fresh, GameJson.Options) }).ConfigureAwait(false);
+        }
+
+        return fresh;
+    }
+
+    private async Task<IReadOnlyList<RegionLevel>> FindLevelsOnlineAsync(GameArea area, CancellationToken cancellationToken)
     {
         var levels = area.AreaSquareKilometers <= SmallAreaKm2 ? "8|9|10|11" : area.AreaSquareKilometers <= SmallAreaKm2 * 4 ? "6|7|8" : "4|6";
         var response = await overpass.QueryAsync(
@@ -136,8 +169,7 @@ public sealed class RegionService(IOverpassClient overpass)
         ];
     }
 
-    /// <exception cref="OverpassException">No Overpass server answered.</exception>
-    public async Task<IReadOnlyList<Region>> DownloadAsync(GameArea area, RegionLevel level, CancellationToken cancellationToken = default)
+    private async Task<IReadOnlyList<Region>> DownloadOnlineAsync(GameArea area, RegionLevel level, CancellationToken cancellationToken)
     {
         var outlines = new List<(string, string, Geometry)>();
         foreach (var chunk in level.Relations.Chunk(ChunkSize))
@@ -157,6 +189,15 @@ public sealed class RegionService(IOverpassClient overpass)
         }
 
         return await Task.Run(() => RegionBuilder.Build(outlines, area.Projection), cancellationToken).ConfigureAwait(false);
+    }
+
+    [Table("regions")]
+    internal sealed class RegionSetRow
+    {
+        [PrimaryKey]
+        public string Key { get; set; } = string.Empty;
+
+        public string Json { get; set; } = string.Empty;
     }
 
     private static string Box(GameArea area) => string.Create(CultureInfo.InvariantCulture,

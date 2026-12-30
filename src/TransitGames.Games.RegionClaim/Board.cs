@@ -172,7 +172,7 @@ public sealed class Board
                 return new MoveOutcome(move, MoveProblem.None, Changed: 1);
 
             case OpenMove open:
-                _attempts[(open.RegionId, move.Team)] = new Attempt(open.RegionId, move.Team, AttemptState.Open, move.At);
+                _attempts[(open.RegionId, move.Team)] = new Attempt(open.RegionId, move.Team, AttemptState.Open, move.At, _settings.CardOf(open.RegionId).ClockOnOpen ? move.At : null);
                 return new MoveOutcome(move, MoveProblem.None);
 
             case ClockMove clock:

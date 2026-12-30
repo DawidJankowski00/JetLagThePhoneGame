@@ -1,4 +1,6 @@
-# Plan: „Zaklepane” (do akceptacji)
+# Plan: „Zaklepane” (przyjęty, wdrożony)
+
+> Gra powstała 2026-12-30. Odstępstwa od planu są w [DECISIONS.md](DECISIONS.md), sekcja „Zaklepane”.
 
 Obszar gry jest podzielony na regiony. Kto pierwszy wjedzie do regionu, ten go zaklepuje. Zaklepany region można jednak stracić,
 dopóki ktoś nie wykona w nim zadania i nie założy plomby. Wygrywa drużyna, która na koniec trzyma więcej regionów.

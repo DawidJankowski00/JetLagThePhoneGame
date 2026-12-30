@@ -21,7 +21,7 @@ internal sealed class Table
     public Table(Action<RegionClaimSettings>? change = null)
     {
         Settings = new RegionClaimSettings { TimeZoneId = "UTC", Regions = [.. RegionBuilder.Grid(Area, 9)], TimeLimitPercent = 100, GameDuration = TimeSpan.FromHours(5) };
-        Settings.Challenges = [.. Settings.Regions.Select((r, i) => new RegionAssignment(r.Id, i == 0 ? "name-day" : "mirror"))];
+        Settings.Challenges = [.. Settings.Regions.Select((r, i) => new RegionAssignment(r.Id, i == 0 ? "two-courts" : i == 8 ? "name-day" : "mirror"))];
         change?.Invoke(Settings);
         Session = Create(Teams.First);
     }
@@ -126,7 +126,12 @@ public class BoardTests
         Assert.Null(table.Board.DeadlineOf(table.Board.AttemptOf(table.R(0), A)!));
 
         table.Play(new ClockMove(table.R(0)) { Id = Guid.NewGuid(), Team = A, At = Table.Start.AddMinutes(10) });
-        Assert.Equal(Table.Start.AddMinutes(40), table.Board.DeadlineOf(table.Board.AttemptOf(table.R(0), A)!));
+        Assert.Equal(Table.Start.AddMinutes(70), table.Board.DeadlineOf(table.Board.AttemptOf(table.R(0), A)!));
+
+        // Another card starts its clock by itself.
+        table.Enter(A, 11, 8);
+        table.Open(A, 12, 8);
+        Assert.Equal(Table.Start.AddMinutes(42), table.Board.DeadlineOf(table.Board.AttemptOf(table.R(8), A)!));
     }
 
     [Fact]
@@ -390,6 +395,11 @@ public class DeckTests
         var again = new HundredGame(new Random(2));
         again.Load(game.Save());
         Assert.Equal(game.Total, again.Total);
+
+        // Opened again, the app does not repeat the sums already answered.
+        var reopened = new HundredGame(new Random(1));
+        reopened.Load(game.Save());
+        Assert.Equal(game.Sum, reopened.Sum);
 
         Assert.True(RegionToolRules.IsTimeRight(new TimeSpan(0, 2, 0), new TimeSpan(23, 58, 0)));
         Assert.False(RegionToolRules.IsTimeRight(new TimeSpan(12, 0, 0), new TimeSpan(12, 6, 0)));

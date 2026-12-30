@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.RegionClaim.Maui.ViewModels"
+             xmlns:views="clr-namespace:TransitGames.Games.RegionClaim.Maui.Views"
+             xmlns:controls="clr-namespace:TransitGames.UI.Controls;assembly=TransitGames.UI"
+             xmlns:panel="clr-namespace:TransitGames.UI.ViewModels;assembly=TransitGames.UI"
+             xmlns:res="clr-namespace:TransitGames.Games.RegionClaim.Resources;assembly=TransitGames.Games.RegionClaim"
+             x:Class="TransitGames.Games.RegionClaim.Maui.Pages.RegionClaimPage"
+             x:DataType="vm:RegionClaimViewModel"
+             Shell.NavBarIsVisible="False"
+             Style="{StaticResource PageBackground}">
+    <ContentPage.Resources>
+        <DataTemplate x:Key="ActionTemplate" x:DataType="panel:PanelAction">
+            <Grid FlexLayout.Basis="49%" Margin="0,3">
+                <Button Text="{Binding Text}" Command="{Binding Command}" IsEnabled="{Binding IsEnabled}" IsVisible="{Binding IsPrimary}"
+                        Style="{StaticResource BigButton}" FontSize="14" Padding="4,0" MinimumHeightRequest="42" HeightRequest="42" />
+                <Button Text="{Binding Text}" Command="{Binding Command}" IsEnabled="{Binding IsEnabled}" IsVisible="{Binding IsSecondary}"
+                        Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="4,0" MinimumHeightRequest="42" HeightRequest="42" />
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <controls:SessionHeaderView BindingContext="{Binding Header}" />
+
+        <!-- The score: two trains, a wagon for every region. -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" BackgroundColor="#0B2A2A" HeightRequest="66">
+            <VerticalStackLayout WidthRequest="42" Spacing="0" VerticalOptions="Center">
+                <Label Text="{Binding FirstScore}" FontSize="22" FontAttributes="Bold" TextColor="#FFB74D" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding SecondScore}" FontSize="22" FontAttributes="Bold" TextColor="#4DD0C0" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+            <views:TrainsView x:Name="TrainsView" Grid.Column="1" />
+            <Label Grid.Column="2" Text="{Binding TimeText}" TextColor="White" FontSize="14" FontAttributes="Bold" Margin="8,0,12,0" MaximumWidthRequest="110"
+                   VerticalOptions="Center" HorizontalTextAlignment="Center" />
+        </Grid>
+
+        <controls:GameMapView x:Name="Map" Grid.Row="2" Area="{Binding Header.Area}"
+                              OwnLocation="{Binding Header.OwnLocation}" Players="{Binding Players}" AnimatePlayers="True" />
+
+        <VerticalStackLayout Grid.Row="3" Padding="16,6,16,4" Spacing="4">
+            <Label Text="{Binding Notice}" IsVisible="{Binding HasNotice}" Style="{StaticResource HintBanner}" Margin="-16,-6,-16,0" />
+
+            <!-- Open challenges; tapping one opens the sheet of its region. -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Challenges}" Spacing="4" IsVisible="{Binding ShowsChallenges}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OpenChallenge">
+                        <Border Style="{StaticResource Card}" Padding="10,5">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Show}" CommandParameter="{Binding RegionId}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <views:ClockView WidthRequest="38" HeightRequest="38" IsVisible="{Binding HasClock}" Left="{Binding LeftOrZero}" IsLastMinute="{Binding IsLastMinute}" />
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Detail}" Style="{StaticResource Caption}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2" Text="›" FontSize="26" VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout IsVisible="{Binding HasSheet}" Spacing="2">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="{Binding SheetTitle}" FontSize="19" FontAttributes="Bold" />
+                        <Label Text="{Binding SheetDetail}" Style="{StaticResource Caption}" />
+                        <Label Text="{Binding SheetNeighbours}" Style="{StaticResource Caption}" FontSize="12" MaxLines="2" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="✕" Command="{Binding CloseSheetCommand}" Style="{StaticResource ToolButton}" WidthRequest="44" VerticalOptions="Start"
+                            SemanticProperties.Description="{x:Static res:RegionClaimStrings.CloseSheet}" />
+                </Grid>
+                <FlexLayout BindableLayout.ItemsSource="{Binding SheetActions}" BindableLayout.ItemTemplate="{StaticResource ActionTemplate}" Wrap="Wrap" JustifyContent="SpaceBetween" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout IsVisible="{Binding HasNoSheet}" Spacing="0">
+                <Label Text="{Binding HereTitle}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                <Label Text="{Binding HereDetail}" Style="{StaticResource Caption}" />
+                <FlexLayout BindableLayout.ItemsSource="{Binding Actions}" BindableLayout.ItemTemplate="{StaticResource ActionTemplate}" Wrap="Wrap" JustifyContent="SpaceBetween" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <Grid x:Name="EffectsHost" Grid.RowSpan="4" InputTransparent="True" CascadeInputTransparent="False" />
+    </Grid>
+</ContentPage>

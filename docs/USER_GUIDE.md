@@ -161,6 +161,40 @@ lub usunąć połączenie, gdy mapa linii jest błędna.
 Gdy obie drużyny zagrają na tej samej stacji, a jedna nie ma zasięgu, liczy się kolejność ruchów w czasie. Ruch, który przestał być możliwy,
 zostaje cofnięty, żetony wracają, a aplikacja o tym informuje.
 
+## Zaklepane (Dibs)
+
+Obszar jest podzielony na regiony. **Kto pierwszy wjedzie do regionu, ten go zaklepuje**, ale dopóki nie założy plomby, rywale mogą go
+ukraść. Wygrywa drużyna, która na koniec trzyma więcej regionów, a przy remisie ta, która ma większą powierzchnię. Gra działa tylko online,
+a w drużynie może być kilka telefonów.
+
+> W tej grze **obie drużyny widzą się na mapie**. Tylko podczas przerwy nocnej pozycje nie są wysyłane.
+
+**Tworzenie gry.** Wybierz drużynę i obszar, a potem podział. Najlepiej gra się na 12–35 regionach:
+
+- **Dzielnice, gminy, powiaty** — aplikacja pobiera podziały z OpenStreetMap, sama poleca najlepszy i zapamiętuje go w telefonie.
+- **Siatka** — równe pola, gdy podziału nie ma albo serwer map nie odpowiada. Działa bez internetu.
+- **Plik GeoJSON** — własne regiony.
+- **Europa** — kraje, z listy gotowych obszarów. Granice są w aplikacji.
+
+Region na liście można wyłączyć. Czas gry aplikacja dobiera do liczby regionów, możesz go zmienić. Druga drużyna dołącza kodem.
+
+1. **Zaklepanie.** Wystarczy wjechać, także przejazdem. Potem trzeba zostać w regionie kilka minut, a aplikacja zaklepie go sama, również z
+   telefonem w kieszeni. Region startowy jest na początku gry niczyj i nie można go zaklepać.
+2. **Bez GPS** (metro). Dotknij regionu i wybierz „Zaklep bez GPS”. Rywale zobaczą taki dopisek.
+3. **Zadanie.** Każdy region ma jedno zadanie i **każda drużyna ma jedną próbę**. Treść poznajecie dopiero po otwarciu, a rywale widzą tylko wynik.
+   Udane zadanie zakłada **plombę**: region jest wasz do końca gry.
+4. **Kradzież.** W regionie rywali bez plomby możecie spróbować tego samego zadania. Gdy się uda, region przechodzi do was od razu z plombą.
+5. **Czas zadania** biegnie od otwarcia albo od chwili opisanej na karcie. Wtedy naciskacie „Zegar start”.
+6. **Budżet** na taksówki i inne skróty jest wspólny dla drużyny. Zapisujecie wydatki sami, a rywale widzą sumę.
+7. **Wyniki** pokazują składy pociągów (wagon to region, kropka to plomba), dziennik i mapę, która odtwarza całą grę.
+
+Na mapie region wolny jest pusty, zaklepany kreskowany, a zaplombowany pełny z kropką.
+
+**Gospodarz** może poprawić, kto trzyma region, gdy GPS się pomylił (za zgodą obu drużyn).
+
+Gdy jedna drużyna nie ma zasięgu, liczy się chwila wjazdu, a nie dotarcia wiadomości. Region, który wyglądał na wasz, może wtedy przejść do rywali, a
+aplikacja o tym informuje.
+
 ## Historia gier
 
 Zakładka *Historia* pokazuje rozegrane gry z wynikiem. Po dotknięciu gry zobaczysz:
@@ -194,4 +228,4 @@ Każda gra nagrywa trasę telefonu; można też nagrać trasę ręcznie („Nagr
   Po restarcie telefonu otwórz aplikację raz, żeby przypomnienia zaplanowały się ponownie.
 - **„Brak połączenia” w grze online:** włącz VPN do serwera. Wiadomości wysłane bez połączenia czekają w kolejce
   i dotrą, gdy połączenie wróci.
-- **Brak stacji po pobraniu:** Overpass (serwer danych OSM) bywa przeciążony — spróbuj ponownie za chwilę.
+- **Brak stacji po pobraniu:** Overpass (serwer danych OSM) bywa przeciążony — spróbuj ponownie za chwilę. W „Zaklepane” możesz wtedy zagrać na siatce.

@@ -1,5 +1,6 @@
 using NetTopologySuite.Geometries;
 using TransitGames.Core.Geography;
+using TransitGames.Core.Persistence;
 using TransitGames.Geo.Areas;
 using TransitGames.Geo.Overpass;
 using TransitGames.Geo.Projection;
@@ -76,8 +77,19 @@ public class RegionTests
                 Unit(11, 8, TestData.Center),
             ],
         });
-        var level = Assert.Single(await new RegionService(overpass).FindLevelsAsync(TestData.Area()));
-        Assert.Equal((9, 4), (level.AdminLevel, level.Count));
+        var path = Path.Combine(Path.GetTempPath(), $"regions-{Guid.NewGuid():N}.db");
+        await using (var database = new AppDatabase(new DatabaseOptions(path)))
+        {
+            // The second time it comes from the phone.
+            for (var i = 0; i < 2; i++)
+            {
+                var level = Assert.Single(await new RegionService(overpass, database).FindLevelsAsync(TestData.Area()));
+                Assert.Equal((9, 4), (level.AdminLevel, level.Count));
+            }
+        }
+
+        Assert.Equal(1, overpass.Queries);
+        File.Delete(path);
 
         static OverpassElement Unit(long id, int level, GeoPoint at) =>
             new() { Type = "relation", Id = id, Center = new OverpassPoint(at.Latitude, at.Longitude), Tags = new() { ["name"] = "U" + id, ["admin_level"] = level.ToString() } };
@@ -138,6 +150,12 @@ public class RegionTests
 
     private sealed class FakeOverpass(OverpassResponse response) : IOverpassClient
     {
-        public Task<OverpassResponse> QueryAsync(string query, CancellationToken cancellationToken = default) => Task.FromResult(response);
+        public int Queries { get; private set; }
+
+        public Task<OverpassResponse> QueryAsync(string query, CancellationToken cancellationToken = default)
+        {
+            Queries++;
+            return Task.FromResult(response);
+        }
     }
 }

@@ -47,6 +47,9 @@ public sealed record RegionChallenge
     /// <summary>The time belongs to the rules and is not shortened in a short game.</summary>
     public bool ExactTime { get; init; }
 
+    /// <summary>The clock runs from the moment the challenge is opened; otherwise the team starts it.</summary>
+    public bool ClockOnOpen { get; init; }
+
     /// <summary>When the clock starts, e.g. "when you enter the shop".</summary>
     public Dictionary<string, string>? ClockFrom { get; init; }
 

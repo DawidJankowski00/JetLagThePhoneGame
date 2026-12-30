@@ -1,5 +1,5 @@
 using System.Net;
-using System.Net.Http.Json;
+using System.Net.Sockets;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -11,7 +11,8 @@ public sealed class OverpassOptions
     public List<Uri> Endpoints { get; set; } =
     [
         new("https://overpass-api.de/api/interpreter"),
-        new("https://maps.mail.ru/osm/tools/overpass/api/interpreter"),
+        new("https://overpass.private.coffee/api/interpreter"),
+        new("https://maps.mail.ru/osm/tools/overpass/api/interpreter"), // its certificate is unknown to Android 13 and older
     ];
 
     /// <summary>Identifies the app to the Overpass/OSM operators (required by their usage policies).</summary>
@@ -29,6 +30,31 @@ public sealed class OverpassOptions
 
     /// <summary>The one that answered last goes first: waiting for a dead server at every question would take minutes.</summary>
     internal Uri? LastWorking { get; set; }
+
+    /// <summary>
+    /// A quick check before a query: a server that is down would otherwise use up the whole time allowed for a long
+    /// query. Null: no check.
+    /// </summary>
+    public Func<Uri, CancellationToken, Task<bool>>? IsReachable { get; set; }
+
+    /// <summary>
+    /// Opens and closes a connection within a few seconds. The HTTP handlers of the phones have no common limit for that.
+    /// </summary>
+    public static async Task<bool> TryConnectAsync(Uri endpoint, CancellationToken cancellationToken)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(TimeSpan.FromSeconds(6));
+        try
+        {
+            using var client = new TcpClient();
+            await client.ConnectAsync(endpoint.Host, endpoint.Port, limit.Token).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception ex) when (ex is SocketException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+    }
 }
 
 public interface IOverpassClient
@@ -74,6 +100,12 @@ public sealed class OverpassClient : IOverpassClient
     {
         foreach (var endpoint in _options.Endpoints.OrderBy(e => e == _options.LastWorking ? 0 : 1).ToList())
         {
+            if (_options.IsReachable is { } isReachable && !await isReachable(endpoint, cancellationToken).ConfigureAwait(false))
+            {
+                failures.Add($"{endpoint.Host}: no connection");
+                continue;
+            }
+
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(_options.RequestTimeout);
             try
@@ -96,8 +128,9 @@ public sealed class OverpassClient : IOverpassClient
                     throw new OverpassException($"Overpass rejected the query (HTTP {(int)response.StatusCode}).");
                 }
 
-                var result = await response.Content.ReadFromJsonAsync<OverpassResponse>(JsonOptions, timeout.Token)
-                    .ConfigureAwait(false) ?? throw new OverpassException("Overpass returned an empty answer.");
+                // Read as text first: a broken character in one name must not spoil the whole answer (it happens).
+                var text = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+                var result = JsonSerializer.Deserialize<OverpassResponse>(text, JsonOptions) ?? throw new OverpassException("Overpass returned an empty answer.");
 
                 // Overpass reports query timeouts / memory errors with HTTP 200 and a "remark".
                 if (result.Remark is { } remark && remark.Contains("error", StringComparison.OrdinalIgnoreCase))

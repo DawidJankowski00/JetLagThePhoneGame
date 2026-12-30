@@ -17,6 +17,12 @@ public static class RegionClaimTexts
             : string.Create(CultureInfo.InvariantCulture, $"{duration.Minutes}:{duration.Seconds:00}");
     }
 
+    /// <summary>Length of a game or a time limit: "20 min", "7 h", "4 days".</summary>
+    public static string Length(TimeSpan time) =>
+        time.TotalHours >= 48 && time.TotalHours % 24 == 0 ? string.Format(RegionClaimStrings.DaysFormat, time.TotalDays)
+        : time.TotalMinutes % 60 == 0 ? string.Format(RegionClaimStrings.HoursFormat, time.TotalHours)
+        : string.Format(RegionClaimStrings.MinutesFormat, Math.Round(time.TotalMinutes));
+
     public static string Distance(double meters) => meters >= 1000
         ? string.Format(CultureInfo.CurrentCulture, "{0:0.0} km", meters / 1000)
         : string.Format(CultureInfo.CurrentCulture, "{0:0} m", meters);

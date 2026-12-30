@@ -112,6 +112,10 @@ Gdy obie strony grają równocześnie, nie zmieniaj stanu wiadomością. Zapisuj
 a czas bierz z `GameClock` (zegar serwera). Dzięki temu kolejność dotarcia nie ma znaczenia (przykład: `Board` i `Move` w `StationControl`).
 Przygotowania hosta tuż przed utworzeniem gry (np. pobranie danych z mapy do ustawień): `PrepareAsync` w module UI. Kolejność stacji na liniach:
 `TransitGames.Geo.Network`, miejsca w pobliżu stacji: `PlacesNearStations`.
+Gra dwóch drużyn: role, nazwy i wzajemną widoczność daje `Teams` (Core), a kolory `TeamColors` (UI). Teksty kart w dwóch językach czyta
+`CardText.Pick`. Losowanie w narzędziu, które po ponownym otwarciu ma dać to samo: `ToolSeed`.
+Gra na regionach zamiast stacji: `UsesStations = false` w module UI, regiony z `RegionService` lub `RegionBuilder` (Geo), wejście do regionu z
+`RegionTracker`, rysowanie przez `IMapLayerProvider.SetRegions` (przykład: `RegionClaim`).
 Pozycji nie wysyłaj samodzielnie: robi to aplikacja zgodnie z `LocationSharing` i `GetLocationShareInterval`,
 a pozycje innych graczy są w `Header.Players`.
 

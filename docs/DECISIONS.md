@@ -421,6 +421,26 @@ Plan przyjęty przez użytkownika: [PLAN_STACJA_PO_STACJI.md](PLAN_STACJA_PO_STA
 - **Dźwięki** to proste tony liczone w kodzie, bez plików. Wyłącznik jest w menu gry.
 - **Protokół 7:** serwer podaje swój czas, a starsza aplikacja nie zna tej gry.
 
+## Zaklepane (2026-12-30)
+
+Plan przyjęty przez użytkownika: [PLAN_ZAKLEPANE.md](PLAN_ZAKLEPANE.md), ze wszystkimi propozycjami z jego ostatniej sekcji.
+
+- **Ta sama zasada co w innych grach:** odtworzone są mechaniki, a nazwy, teksty, grafika i animacje są nasze.
+- **Stan liczy się z listy ruchów**, tak jak w „Stacji po stacji”. O pierwszeństwie decyduje chwila wjazdu według czasu serwera.
+- **Wspólne upraszczanie granic** (`CoverageSimplifier`): sąsiedzi mają dokładnie te same krawędzie, więc nie ma szpar ani nakładek.
+- **Wejście do regionu** to dwa kolejne odczyty w tym samym regionie, z niepewnością mniejszą niż odległość od granicy.
+- **Europa** z publicznego zbioru Natural Earth (domena publiczna), dołączona do aplikacji. Ukraina i Białoruś są na początku wyłączone.
+- **Odstępstwo od planu: czas gry zależy od liczby regionów** (miasto 3–10 godzin, wyprawa 2–7 dni). Przy stałym czasie jeden styl gry
+  wyraźnie wygrywał: w krótkiej zaklepywanie, w długiej plombowanie.
+- **Odstępstwo: w mieście trzeba zostać w regionie 5 minut.** Bez tego jedna linia metra zaklepywała pół miasta.
+- **Odstępstwo: region startowy nie jest do wzięcia** przez pierwszą dziesiątą część gry, bo obie drużyny już w nim stoją.
+- **Odstępstwo: brak ręcznego rysowania regionów.** Zastępują je siatka i plik GeoJSON.
+- **Odstępstwo: aplikacja nie sprawdza, czy region ma przystanek.** Dane bywają niepełne, a region można wyłączyć na liście.
+- **Pobrany podział zostaje w telefonie**, dopóki aplikacja jest zainstalowana. Granice administracyjne zmieniają się rzadko.
+- **Serwery Overpass są sprawdzane przed zapytaniem** (6 s na połączenie), a pierwszy pytany jest ten, który ostatnio odpowiedział. Powód:
+  główny serwer przestał odpowiadać, a zapasowego `maps.mail.ru` starsze telefony nie akceptują, bo nie znają jego certyfikatu.
+- **Protokół 8**, choć serwer się nie zmienił: starsza aplikacja nie zna tej gry.
+
 ## Build
 
 - **TFM-y MAUI** ustawiane centralnie (`MauiTargetFrameworks` w `Directory.Build.props`): Android zawsze,

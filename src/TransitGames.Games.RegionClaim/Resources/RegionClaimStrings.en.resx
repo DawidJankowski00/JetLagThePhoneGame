@@ -4,7 +4,64 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ActionCard" xml:space="preserve"><value>📄 The challenge</value></data>
+  <data name="ActionClaimNoGps" xml:space="preserve"><value>📌 Claim without GPS</value></data>
+  <data name="ActionClaimNow" xml:space="preserve"><value>📌 Claim by hand</value></data>
+  <data name="ActionClock" xml:space="preserve"><value>⏱️ Start the clock</value></data>
+  <data name="ActionCorrect" xml:space="preserve"><value>🔧 Correct</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>🔒 We did it</value></data>
+  <data name="ActionFailed" xml:space="preserve"><value>We failed</value></data>
+  <data name="ActionMore" xml:space="preserve"><value>⋯ More</value></data>
+  <data name="ActionOpen" xml:space="preserve"><value>📨 Open the challenge</value></data>
+  <data name="ActionRegionHere" xml:space="preserve"><value>📌 Region here</value></data>
+  <data name="ActionResults" xml:space="preserve"><value>🏆 Results</value></data>
+  <data name="ActionSpend" xml:space="preserve"><value>🎫 Expense</value></data>
+  <data name="ActionStart" xml:space="preserve"><value>🚦 Start</value></data>
+  <data name="ActionSteal" xml:space="preserve"><value>🔀 Try to steal</value></data>
+  <data name="ActionTool" xml:space="preserve"><value>🧰 Open the tool</value></data>
+  <data name="BorderDoneFormat" xml:space="preserve"><value>One foot in {0}, the other in {1}!</value></data>
+  <data name="BorderFarFormat" xml:space="preserve"><value>To the border: {0}</value></data>
+  <data name="BorderHereFormat" xml:space="preserve"><value>This is the border with {0}</value></data>
+  <data name="BorderHint" xml:space="preserve"><value>GPS is a few metres off. Find a spot where the app lets you press the button and stand astride.</value></data>
+  <data name="BorderStand" xml:space="preserve"><value>We stand on the border</value></data>
+  <data name="BudgetFormat" xml:space="preserve"><value>Budget: {0} {1}</value></data>
+  <data name="BusyLevels" xml:space="preserve"><value>Looking for divisions of this area…</value></data>
+  <data name="BusyRegions" xml:space="preserve"><value>Downloading the borders…</value></data>
+  <data name="CannotTitle" xml:space="preserve"><value>Not possible</value></data>
+  <data name="CardOk" xml:space="preserve"><value>Got it</value></data>
+  <data name="ClaimingFormat" xml:space="preserve"><value>Free region, yours in {0}</value></data>
+  <data name="ClockQuestionFormat" xml:space="preserve"><value>The clock starts {0}. You have {1}. Start it now?</value></data>
+  <data name="CloseSheet" xml:space="preserve"><value>Close</value></data>
+  <data name="CorrectTitleFormat" xml:space="preserve"><value>{0}: whose is it really?</value></data>
+  <data name="DaysFormat" xml:space="preserve"><value>{0} days</value></data>
+  <data name="DivisionCountries" xml:space="preserve"><value>Countries of Europe</value></data>
+  <data name="DivisionFile" xml:space="preserve"><value>Load a GeoJSON file</value></data>
+  <data name="DivisionGrid" xml:space="preserve"><value>Equal fields</value></data>
+  <data name="DivisionGridFormat" xml:space="preserve"><value>About {0} fields</value></data>
+  <data name="DivisionLevelFormat" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="DivisionsFailed" xml:space="preserve"><value>The map server does not answer. Try later or divide the area into equal fields.</value></data>
+  <data name="DoneQuestion" xml:space="preserve"><value>Did you do the challenge as written and in time?</value></data>
+  <data name="DrawHint" xml:space="preserve"><value>Drawn once. Opening it again shows the same.</value></data>
+  <data name="EffectClaimed" xml:space="preserve"><value>Dibs!</value></data>
+  <data name="EffectFailed" xml:space="preserve"><value>Not this time</value></data>
+  <data name="EffectFailedHolder" xml:space="preserve"><value>The region stays yours, but the rivals can steal it.</value></data>
+  <data name="EffectFailedThief" xml:space="preserve"><value>The region stays with the rivals.</value></data>
+  <data name="EffectNight" xml:space="preserve"><value>Night break</value></data>
+  <data name="EffectOpened" xml:space="preserve"><value>Challenge opened</value></data>
+  <data name="EffectOvertakeFormat" xml:space="preserve"><value>{0} take the lead</value></data>
+  <data name="EffectReturned" xml:space="preserve"><value>Undelivered</value></data>
+  <data name="EffectRivalClaimedFormat" xml:space="preserve"><value>{0} were first</value></data>
+  <data name="EffectRobbed" xml:space="preserve"><value>The rivals stole your region</value></data>
+  <data name="EffectSealed" xml:space="preserve"><value>Sealed</value></data>
+  <data name="EffectSealedFormat" xml:space="preserve"><value>{0} keep this region until the end.</value></data>
+  <data name="EffectStart" xml:space="preserve"><value>Departure!</value></data>
+  <data name="EffectStartFormat" xml:space="preserve"><value>Regions to win: {0}</value></data>
+  <data name="EffectStartRegionFormat" xml:space="preserve"><value>{0} is where you start. It can be claimed from {1}.</value></data>
+  <data name="EffectStolen" xml:space="preserve"><value>Stolen!</value></data>
+  <data name="EffectStuck" xml:space="preserve"><value>Both teams failed. Nobody can change it now.</value></data>
+  <data name="EuropeArea" xml:space="preserve"><value>Europe (countries)</value></data>
   <data name="EventStarted" xml:space="preserve"><value>The game starts</value></data>
+  <data name="FailedQuestion" xml:space="preserve"><value>End the try? There is no second one.</value></data>
   <data name="GameDescription" xml:space="preserve"><value>Whoever enters a region first has dibs on it. It is safe only after the challenge in it is done; until then it can be stolen. The team with more regions wins.</value></data>
   <data name="GameName" xml:space="preserve"><value>Dibs</value></data>
   <data name="HeadlineByArea" xml:space="preserve"><value>(by area)</value></data>
@@ -12,15 +69,45 @@
   <data name="HeadlineEvenFormat" xml:space="preserve"><value>Even, {0} : {0}</value></data>
   <data name="HeadlineLeadsFormat" xml:space="preserve"><value>{0} lead {1} : {2}</value></data>
   <data name="HeadlineWonFormat" xml:space="preserve"><value>{0} win {1} : {2}</value></data>
+  <data name="HereFormat" xml:space="preserve"><value>You are in {0}</value></data>
+  <data name="HoursFormat" xml:space="preserve"><value>{0} h</value></data>
+  <data name="HundredCheck" xml:space="preserve"><value>Check the result</value></data>
+  <data name="HundredDone" xml:space="preserve"><value>A hundred it is!</value></data>
+  <data name="HundredPartsFormat" xml:space="preserve"><value>Squats {0} · sums {1} · twisters {2} (at least {3} of each)</value></data>
+  <data name="HundredTwisterFormat" xml:space="preserve"><value>👅 Tongue twister, no mistake +{0}</value></data>
+  <data name="LevelFormat" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="Level_10" xml:space="preserve"><value>Neighbourhoods</value></data>
+  <data name="Level_11" xml:space="preserve"><value>Small neighbourhoods</value></data>
+  <data name="Level_4" xml:space="preserve"><value>Voivodeships</value></data>
+  <data name="Level_6" xml:space="preserve"><value>Counties</value></data>
+  <data name="Level_7" xml:space="preserve"><value>Municipalities</value></data>
+  <data name="Level_8" xml:space="preserve"><value>Towns</value></data>
+  <data name="Level_9" xml:space="preserve"><value>Districts</value></data>
   <data name="LogClaimedFormat" xml:space="preserve"><value>{0} claim {1}</value></data>
   <data name="LogClockFormat" xml:space="preserve"><value>{0}, the clock runs: {1}</value></data>
   <data name="LogCorrectedFormat" xml:space="preserve"><value>Correction by the host: {0}</value></data>
   <data name="LogFailedFormat" xml:space="preserve"><value>{0} failed the challenge of {1}</value></data>
   <data name="LogOpenedFormat" xml:space="preserve"><value>{0} open the challenge of {1}</value></data>
+  <data name="LogRejected" xml:space="preserve"><value>Not valid.</value></data>
   <data name="LogSealedFormat" xml:space="preserve"><value>{0} seal {1}</value></data>
   <data name="LogSpentFormat" xml:space="preserve"><value>{0} spent {1} {2}</value></data>
   <data name="LogStolenFormat" xml:space="preserve"><value>{0} steal and seal {1}</value></data>
+  <data name="MinutesFormat" xml:space="preserve"><value>{0} min</value></data>
+  <data name="MoreFinish" xml:space="preserve"><value>🏁 End the game for everybody</value></data>
+  <data name="MoreLeave" xml:space="preserve"><value>↩ Leave, the game goes on</value></data>
+  <data name="MoreRules" xml:space="preserve"><value>📖 Rules in short</value></data>
+  <data name="MoreSoundsOff" xml:space="preserve"><value>🔇 Turn sounds off</value></data>
+  <data name="MoreSoundsOn" xml:space="preserve"><value>🔊 Turn sounds on</value></data>
+  <data name="NeighboursFormat" xml:space="preserve"><value>Neighbours: {0}</value></data>
+  <data name="NoClockCheck" xml:space="preserve"><value>This is our time</value></data>
+  <data name="NoClockConfirmFormat" xml:space="preserve"><value>Is {0} your final time?</value></data>
+  <data name="NoClockHint" xml:space="preserve"><value>Cover the status bar of the phone. When you have done the three things, set the time.</value></data>
+  <data name="NoClockResultFormat" xml:space="preserve"><value>It was {0}.</value></data>
   <data name="NoGps" xml:space="preserve"><value>no GPS</value></data>
+  <data name="NoGpsQuestionFormat" xml:space="preserve"><value>Have you been there for at least {0}? The rivals will see “no GPS”.</value></data>
+  <data name="NoRegion" xml:space="preserve"><value>You are outside the regions</value></data>
+  <data name="NoSignal" xml:space="preserve"><value>No GPS signal</value></data>
+  <data name="NoTimeLimit" xml:space="preserve"><value>No time limit</value></data>
   <data name="NotifyChallengeTime" xml:space="preserve"><value>2 minutes left for the challenge.</value></data>
   <data name="NotifyClaimedBody" xml:space="preserve"><value>It is yours. Its challenge is waiting; until it is done the region can be stolen.</value></data>
   <data name="NotifyEndBody" xml:space="preserve"><value>See the results.</value></data>
@@ -31,7 +118,25 @@
   <data name="NotifyNightSoonBody" xml:space="preserve"><value>In the morning you go on from the same place.</value></data>
   <data name="NotifyNightSoonTitle" xml:space="preserve"><value>Night break in 30 minutes</value></data>
   <data name="NotifyStartedBody" xml:space="preserve"><value>Off you go. The region you stand in will soon be somebody's.</value></data>
+  <data name="Now" xml:space="preserve"><value>now</value></data>
+  <data name="OpenFar" xml:space="preserve"><value>GPS does not confirm that you are in this region.</value></data>
+  <data name="OpenQuestion" xml:space="preserve"><value>Open the challenge? Each team has one try in a region. You can finish it later.</value></data>
+  <data name="PhaseNightFormat" xml:space="preserve"><value>Break until {0}</value></data>
   <data name="PhaseOver" xml:space="preserve"><value>Game over</value></data>
+  <data name="PhaseSetup" xml:space="preserve"><value>Gathering</value></data>
+  <data name="PointsDone" xml:space="preserve"><value>All points reached!</value></data>
+  <data name="PointsHintFormat" xml:space="preserve"><value>A point counts by itself within {0} m.</value></data>
+  <data name="PointsMapFormat" xml:space="preserve"><value>Show on a map: {0}</value></data>
+  <data name="PrepareBack" xml:space="preserve"><value>Back</value></data>
+  <data name="PrepareContinue" xml:space="preserve"><value>Play anyway</value></data>
+  <data name="PrepareCreate" xml:space="preserve"><value>Create the game</value></data>
+  <data name="PrepareFewFormat" xml:space="preserve"><value>Choose at least {0} regions.</value></data>
+  <data name="PrepareNoPlaces" xml:space="preserve"><value>The places of the challenges could not be downloaded. Only challenges that can be done anywhere are left, so they may repeat.</value></data>
+  <data name="PrepareRepeats" xml:space="preserve"><value>There are more regions than challenges, so some will repeat.</value></data>
+  <data name="PrepareSummaryFormat" xml:space="preserve"><value>Regions: {0}
+Length: {1}
+Budget for shortcuts: {2} {3}</value></data>
+  <data name="PrepareTitle" xml:space="preserve"><value>The game is ready</value></data>
   <data name="PresetCity" xml:space="preserve"><value>City</value></data>
   <data name="PresetExpedition" xml:space="preserve"><value>Expedition</value></data>
   <data name="Problem_AlreadyClaimed" xml:space="preserve"><value>Somebody was here first.</value></data>
@@ -48,11 +153,63 @@
   <data name="Problem_UnknownRegion" xml:space="preserve"><value>This region is not in the game.</value></data>
   <data name="ResultLineFormat" xml:space="preserve"><value>Regions: {0} · seals: {1} · {2}</value></data>
   <data name="ResultNotStarted" xml:space="preserve"><value>The game did not start</value></data>
+  <data name="ResultsLog" xml:space="preserve"><value>Log</value></data>
+  <data name="ResultsReplay" xml:space="preserve"><value>The whole game on the map</value></data>
+  <data name="ResultsReplayAgain" xml:space="preserve"><value>▶ Play</value></data>
+  <data name="ResultsTeamFormat" xml:space="preserve"><value>Seals: {0} · steals: {1} · {2} · spent: {3} {4}</value></data>
+  <data name="ResultsTitle" xml:space="preserve"><value>Results</value></data>
+  <data name="RewardSeal" xml:space="preserve"><value>A seal on the region</value></data>
+  <data name="RewardSteal" xml:space="preserve"><value>The region becomes yours</value></data>
+  <data name="RivalFailed" xml:space="preserve"><value>the rivals failed</value></data>
+  <data name="RivalTries" xml:space="preserve"><value>the rivals have opened the challenge</value></data>
+  <data name="Rules" xml:space="preserve"><value>• Whoever is in a free region first claims it.
+• Every region has one challenge. Do it and the region is sealed and stays yours.
+• An unsealed region can be taken from the rivals: go there and do the same challenge.
+• Each team has one try in a region. When both fail, nothing changes any more.
+• An open challenge can be finished later. Its clock starts only at the moment written on the card.
+• Public transport is unlimited. Taxis, scooters, express trains and flights only from the budget.
+• The team with more regions wins; in a tie, the one with the larger area.</value></data>
+  <data name="SettingsAtOnce" xml:space="preserve"><value>At once on entering</value></data>
+  <data name="SettingsAuto" xml:space="preserve"><value>By the number of regions</value></data>
+  <data name="SettingsBudgetFormat" xml:space="preserve"><value>Budget for shortcuts ({0})</value></data>
+  <data name="SettingsBudgetHint" xml:space="preserve"><value>For taxis and scooters in a city; for express trains and flights on an expedition.</value></data>
+  <data name="SettingsDeck" xml:space="preserve"><value>Deck of challenges</value></data>
+  <data name="SettingsDeckBuiltInFormat" xml:space="preserve"><value>Built-in, cards: {0}</value></data>
+  <data name="SettingsDeckCustomFormat" xml:space="preserve"><value>Your own, cards: {0}</value></data>
+  <data name="SettingsDeckInvalidFormat" xml:space="preserve"><value>This is not a valid deck: {0}</value></data>
+  <data name="SettingsDeckLoad" xml:space="preserve"><value>Load a file</value></data>
+  <data name="SettingsDeckReset" xml:space="preserve"><value>Built-in</value></data>
+  <data name="SettingsDelay" xml:space="preserve"><value>When a region is claimed</value></data>
+  <data name="SettingsDuration" xml:space="preserve"><value>Length of the game</value></data>
+  <data name="SettingsDurationHint" xml:space="preserve"><value>Chosen so that both claiming and sealing pay. In a shorter game claiming alone wins, in a longer one seals do.</value></data>
+  <data name="SettingsNight" xml:space="preserve"><value>Night break</value></data>
+  <data name="SettingsNightEnd" xml:space="preserve"><value>Until</value></data>
+  <data name="SettingsNightStart" xml:space="preserve"><value>From</value></data>
+  <data name="SettingsNoRegions" xml:space="preserve"><value>Choose how to divide the area</value></data>
+  <data name="SettingsPreset" xml:space="preserve"><value>Kind of game</value></data>
+  <data name="SettingsPresetHint" xml:space="preserve"><value>Sets the values below. City: districts, one afternoon. Expedition: counties, voivodeships or countries, several days.</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>In this game both teams see each other on the map all the time, except during the night break.</value></data>
+  <data name="SettingsRegions" xml:space="preserve"><value>Regions</value></data>
+  <data name="SettingsRegionsFormat" xml:space="preserve"><value>Regions in the game: {0} of {1} · length: {2}</value></data>
+  <data name="SettingsRegionsHintFormat" xml:space="preserve"><value>It plays best with {0}–{1} regions.</value></data>
+  <data name="SettingsRegionsList" xml:space="preserve"><value>Switch off regions that are hard to reach:</value></data>
+  <data name="SetupGuest" xml:space="preserve"><value>Waiting for the host to start</value></data>
+  <data name="SetupHost" xml:space="preserve"><value>Waiting for the other team</value></data>
+  <data name="SetupReady" xml:space="preserve"><value>Both teams are here. Ready to start</value></data>
+  <data name="SpendNotePrompt" xml:space="preserve"><value>What for? (e.g. a taxi to the station)</value></data>
+  <data name="SpendPromptFormat" xml:space="preserve"><value>The amount, whole numbers. Left: {0} {1}. A negative number gives money back.</value></data>
+  <data name="StartQuestion" xml:space="preserve"><value>Is everybody in one place and ready to go?</value></data>
+  <data name="StartRegionFormat" xml:space="preserve"><value>Region of the start, free to claim from {0}</value></data>
   <data name="StatusClaimedFormat" xml:space="preserve"><value>{0}, can be stolen</value></data>
   <data name="StatusFree" xml:space="preserve"><value>Free region</value></data>
   <data name="StatusSealedFormat" xml:space="preserve"><value>{0}, sealed</value></data>
   <data name="StatusStuckFormat" xml:space="preserve"><value>{0}, nobody can change it now</value></data>
   <data name="TeamDescription" xml:space="preserve"><value>Claims regions and does their challenges. Both teams see each other on the map.</value></data>
+  <data name="TimeIsUp" xml:space="preserve"><value>Time is up</value></data>
   <data name="UndoneFormat" xml:space="preserve"><value>Move undone: {0}</value></data>
   <data name="UndoneOther" xml:space="preserve"><value>Move undone</value></data>
+  <data name="WhichRegion" xml:space="preserve"><value>Which region are you in?</value></data>
+  <data name="WithSeal" xml:space="preserve"><value>with a seal</value></data>
+  <data name="YouAreHere" xml:space="preserve"><value>you are here</value></data>
+  <data name="YouFailed" xml:space="preserve"><value>your try has failed</value></data>
 </root>

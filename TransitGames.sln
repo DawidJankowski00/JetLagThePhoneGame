@@ -59,6 +59,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TransitGames.Games.RegionCl
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RegionClaimSim", "tools\RegionClaimSim\RegionClaimSim.csproj", "{8A64CA84-C83D-4E48-9E7C-E6F097EA8AA4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TransitGames.Games.RegionClaim.Maui", "src\TransitGames.Games.RegionClaim.Maui\TransitGames.Games.RegionClaim.Maui.csproj", "{69F40D88-158E-490E-9D09-5289802CBBAB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -369,6 +371,18 @@ Global
 		{8A64CA84-C83D-4E48-9E7C-E6F097EA8AA4}.Release|x64.Build.0 = Release|Any CPU
 		{8A64CA84-C83D-4E48-9E7C-E6F097EA8AA4}.Release|x86.ActiveCfg = Release|Any CPU
 		{8A64CA84-C83D-4E48-9E7C-E6F097EA8AA4}.Release|x86.Build.0 = Release|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Debug|x64.Build.0 = Debug|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Debug|x86.Build.0 = Debug|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Release|x64.ActiveCfg = Release|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Release|x64.Build.0 = Release|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Release|x86.ActiveCfg = Release|Any CPU
+		{69F40D88-158E-490E-9D09-5289802CBBAB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -399,5 +413,6 @@ Global
 		{A5771678-A519-402D-9CFB-2C7A22F500AC} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{8CEC9C19-4183-43C5-A7F0-8C923E8F6C2E} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{8A64CA84-C83D-4E48-9E7C-E6F097EA8AA4} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
+		{69F40D88-158E-490E-9D09-5289802CBBAB} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

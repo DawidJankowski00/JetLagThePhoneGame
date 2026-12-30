@@ -8,6 +8,7 @@ public sealed record GameEffect(Scene Scene, string Title, string? Subtitle = nu
 
 /// <summary>A card shown as a ticket, with the choice to accept or to refuse it.</summary>
 /// <param name="DoubledText">Shown beside the kind when the card counts twice; null when it does not.</param>
+/// <param name="CanPostpone">False: the card is only to be read, so there is nothing to leave for later.</param>
 /// <param name="RefuseText">Null: the card cannot be refused, there is only one button.</param>
 public sealed record CardTicket(
     string Kind,
@@ -20,7 +21,8 @@ public sealed record CardTicket(
     string DoneText,
     string? RefuseText = null,
     string? RefuseHint = null,
-    bool CanRefuse = true);
+    bool CanRefuse = true,
+    bool CanPostpone = true);
 
 public enum CardDecision
 {
@@ -163,10 +165,13 @@ public sealed class EffectsView : Grid
                 buttons.SetColumnSpan(hint, 2);
             }
 
-            var later = Choice(UiStrings.EffectLater, CardDecision.Later, Colors.Transparent, true);
-            later.TextColor = Colors.White;
-            buttons.Add(later, 0, 2);
-            buttons.SetColumnSpan(later, 2);
+            if (card.CanPostpone)
+            {
+                var later = Choice(UiStrings.EffectLater, CardDecision.Later, Colors.Transparent, true);
+                later.TextColor = Colors.White;
+                buttons.Add(later, 0, 2);
+                buttons.SetColumnSpan(later, 2);
+            }
 
             var column = new VerticalStackLayout { Spacing = 18, VerticalOptions = LayoutOptions.Center, HorizontalOptions = LayoutOptions.Center, Children = { ticket, buttons } };
             Children.Add(column);

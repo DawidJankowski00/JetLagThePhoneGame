@@ -14,7 +14,7 @@ public static class GeoServiceCollectionExtensions
     /// <summary>Overpass client, station catalog, OSM boundaries, places (POI) and weather. Requires <c>AddTransitGamesCore</c>.</summary>
     public static IServiceCollection AddTransitGamesGeo(this IServiceCollection services, OverpassOptions? options = null)
     {
-        options ??= new OverpassOptions();
+        options ??= new OverpassOptions { IsReachable = OverpassOptions.TryConnectAsync };
         services.TryAddSingleton(options);
 
         // The per-request timeout is handled by OverpassClient so it can fall back to the next endpoint.

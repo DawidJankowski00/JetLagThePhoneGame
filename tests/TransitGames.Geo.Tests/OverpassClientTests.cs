@@ -57,6 +57,28 @@ public class OverpassClientTests
     }
 
     [Fact]
+    public async Task AServerThatIsDownIsSkippedWithoutAQuery()
+    {
+        var handler = new FakeHandler(_ => Json(Answer));
+        var options = Options;
+        options.IsReachable = (uri, _) => Task.FromResult(uri.Host != "first.test");
+        await new OverpassClient(new HttpClient(handler), options).QueryAsync("q");
+
+        Assert.Equal("second.test", Assert.Single(handler.Requests).Uri.Host);
+    }
+
+    [Fact]
+    public async Task ABrokenCharacterDoesNotSpoilTheAnswer()
+    {
+        var bytes = Encoding.UTF8.GetBytes(Answer.Replace("\"X\"", "\"X#\""));
+        bytes[Array.IndexOf(bytes, (byte)'#')] = 0x9f;
+        var handler = new FakeHandler(_ => new HttpResponseMessage { Content = new ByteArrayContent(bytes) });
+        var response = await new OverpassClient(new HttpClient(handler), Options).QueryAsync("q");
+
+        Assert.StartsWith("X", Assert.Single(response.Elements).Tag("name"));
+    }
+
+    [Fact]
     public async Task RuntimeErrorRemark_FallsBackToNextEndpoint()
     {
         var handler = new FakeHandler(r => r.RequestUri!.Host == "first.test"
