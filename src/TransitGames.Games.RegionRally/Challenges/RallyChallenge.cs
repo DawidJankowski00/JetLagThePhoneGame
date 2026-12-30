@@ -79,6 +79,7 @@ public sealed record RallyChallenge
 
     public RallyTool Tool { get; init; }
 
+    /// <summary>Time of the tool; for a <see cref="RallyTool.SecretNumber"/> of minutes how far off it may be.</summary>
     public int? Minutes { get; init; }
 
     /// <summary><see cref="RallyTool.SecretNumber"/>: the range.</summary>

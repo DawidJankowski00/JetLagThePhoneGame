@@ -20,6 +20,8 @@ public static class RallyEventTypes
     public const string Finished = "rr.finished";
     public const string Other = "rr.other";
     public const string Undone = "rr.undone";
+    public const string Border = "rr.border";
+    public const string Question = "rr.question";
 }
 
 /// <summary>Localized texts built from game data.</summary>
@@ -50,10 +52,10 @@ public static class RallyTexts
         return local.ToString(local.Date == DateTime.Today ? "HH:mm" : "ddd HH:mm", CultureInfo.CurrentCulture);
     }
 
-    public static string Problem(MoveProblem problem) => Get("Problem_" + problem);
+    public static string Problem(MoveProblem problem) => problem == MoveProblem.None ? string.Empty : Get("Problem_" + problem);
 
     public static string Condition(RegionCondition condition, RegionRallySettings settings) =>
-        string.Format(Get("Condition_" + condition), settings.NameLetter);
+        string.Format(Get("Condition_" + settings.Effective(condition)), settings.NameLetter);
 
     public static string CardName(RallyCard card, RegionRallySettings settings) => card.Kind switch
     {
@@ -70,6 +72,9 @@ public static class RallyTexts
         _ => Get("CardText_" + card.Kind),
     };
 
+    /// <summary>What a disruption means for the team it is played against.</summary>
+    public static string CardHit(RallyCard card) => Get("CardHit_" + card.Kind);
+
     public static string CardIcon(RallyCard card) => card.Kind switch
     {
         CardKind.Express or CardKind.ExpressFrom => "🚄",
@@ -85,7 +90,7 @@ public static class RallyTexts
     {
         RetryRule.Never => RallyStrings.RetryNever,
         RetryRule.NextDay => RallyStrings.RetryNextDay,
-        RetryRule.Elsewhere => challenge.LocalizedRetry,
+        RetryRule.Elsewhere => string.Format(RallyStrings.RetryElsewhereFormat, challenge.LocalizedRetry),
         _ => settings.RetryAfter(challenge) is { } wait ? string.Format(RallyStrings.RetryWaitFormat, Length(wait)) : RallyStrings.RetryAtOnce,
     };
 

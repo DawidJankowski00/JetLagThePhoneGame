@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Graphics.Platform;
 using TransitGames.Core.Sync;
 
-namespace TransitGames.Games.HideAndSeek.Maui.Media;
+namespace TransitGames.UI.Media;
 
 /// <summary>
 /// Takes a photo for an answer: small enough for the server, upright, and without any metadata — the camera writes

@@ -377,7 +377,8 @@
     "retryMinutes": 10,
     "tool": "secretNumber",
     "least": 2,
-    "most": 10
+    "most": 10,
+    "minutes": 1
   },
   {
     "id": "local-dish",
@@ -557,8 +558,8 @@
     "tool": "secretPoint",
     "minutes": 10,
     "safety": {
-      "pl": "Omijajcie ogrodzenia, tory i jezdnie. Punkt niedostępny? Zgłoście porażkę bez czekania: zacznijcie w innym miejscu.",
-      "en": "Keep off fences, tracks and roads. If the point cannot be reached, start again elsewhere."
+      "pl": "Omijajcie ogrodzenia, tory i jezdnie. Gdy punktu nie da się osiągnąć, wylosujcie nowy.",
+      "en": "Keep off fences, tracks and roads. If the point cannot be reached, draw a new one."
     }
   },
   {

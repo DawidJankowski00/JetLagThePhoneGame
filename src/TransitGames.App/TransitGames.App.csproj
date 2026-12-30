@@ -15,7 +15,7 @@
 		<ApplicationId>com.dawidjankowski.transitgames</ApplicationId>
 
 		<!-- Versions. A release passes its own AppVersion (see docs/RELEASING.md); Android compares the number made of it. -->
-		<AppVersion Condition="'$(AppVersion)' == ''">0.5.0</AppVersion>
+		<AppVersion Condition="'$(AppVersion)' == ''">0.6.0</AppVersion>
 		<ApplicationDisplayVersion>$(AppVersion)</ApplicationDisplayVersion>
 		<ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(AppVersion)').Major), 1000000)), $([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(AppVersion)').Minor), 1000)), $([System.Version]::Parse('$(AppVersion)').Build)))))</ApplicationVersion>
 
@@ -60,6 +60,7 @@
 		<ProjectReference Include="..\TransitGames.Games.Tag.Maui\TransitGames.Games.Tag.Maui.csproj" />
 		<ProjectReference Include="..\TransitGames.Games.StationControl.Maui\TransitGames.Games.StationControl.Maui.csproj" />
 		<ProjectReference Include="..\TransitGames.Games.RegionClaim.Maui\TransitGames.Games.RegionClaim.Maui.csproj" />
+		<ProjectReference Include="..\TransitGames.Games.RegionRally.Maui\TransitGames.Games.RegionRally.Maui.csproj" />
 	</ItemGroup>
 
 </Project>

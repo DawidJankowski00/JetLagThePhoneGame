@@ -25,8 +25,6 @@
   <data name="BorderHint" xml:space="preserve"><value>GPS myli się o kilka metrów. Znajdźcie miejsce, w którym aplikacja pozwoli nacisnąć przycisk, i stańcie okrakiem.</value></data>
   <data name="BorderStand" xml:space="preserve"><value>Stoimy na granicy</value></data>
   <data name="BudgetFormat" xml:space="preserve"><value>Budżet: {0} {1}</value></data>
-  <data name="BusyLevels" xml:space="preserve"><value>Szukam podziałów tego obszaru…</value></data>
-  <data name="BusyRegions" xml:space="preserve"><value>Pobieram granice regionów…</value></data>
   <data name="CannotTitle" xml:space="preserve"><value>Nie da się</value></data>
   <data name="CardOk" xml:space="preserve"><value>Jasne</value></data>
   <data name="ClaimingFormat" xml:space="preserve"><value>Wolny region, będzie wasz za {0}</value></data>
@@ -34,12 +32,6 @@
   <data name="CloseSheet" xml:space="preserve"><value>Zamknij</value></data>
   <data name="CorrectTitleFormat" xml:space="preserve"><value>{0}: czyj jest naprawdę?</value></data>
   <data name="DaysFormat" xml:space="preserve"><value>{0} dni</value></data>
-  <data name="DivisionCountries" xml:space="preserve"><value>Kraje Europy</value></data>
-  <data name="DivisionFile" xml:space="preserve"><value>Wczytaj z pliku GeoJSON</value></data>
-  <data name="DivisionGrid" xml:space="preserve"><value>Równe pola</value></data>
-  <data name="DivisionGridFormat" xml:space="preserve"><value>Około {0} pól</value></data>
-  <data name="DivisionLevelFormat" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="DivisionsFailed" xml:space="preserve"><value>Serwer map nie odpowiada. Spróbuj później albo podziel obszar na równe pola.</value></data>
   <data name="DoneQuestion" xml:space="preserve"><value>Zadanie wykonane zgodnie z treścią i w czasie?</value></data>
   <data name="DrawHint" xml:space="preserve"><value>Wylosowane raz. Ponowne otwarcie pokaże to samo.</value></data>
   <data name="EffectClaimed" xml:space="preserve"><value>Zaklepane!</value></data>
@@ -75,14 +67,6 @@
   <data name="HundredDone" xml:space="preserve"><value>Jest setka!</value></data>
   <data name="HundredPartsFormat" xml:space="preserve"><value>Przysiady {0} · działania {1} · łamańce {2} (z każdego co najmniej {3})</value></data>
   <data name="HundredTwisterFormat" xml:space="preserve"><value>👅 Łamaniec bez błędu +{0}</value></data>
-  <data name="LevelFormat" xml:space="preserve"><value>Poziom {0}</value></data>
-  <data name="Level_10" xml:space="preserve"><value>Osiedla i sołectwa</value></data>
-  <data name="Level_11" xml:space="preserve"><value>Mniejsze osiedla</value></data>
-  <data name="Level_4" xml:space="preserve"><value>Województwa</value></data>
-  <data name="Level_6" xml:space="preserve"><value>Powiaty</value></data>
-  <data name="Level_7" xml:space="preserve"><value>Gminy</value></data>
-  <data name="Level_8" xml:space="preserve"><value>Miejscowości</value></data>
-  <data name="Level_9" xml:space="preserve"><value>Dzielnice</value></data>
   <data name="LogClaimedFormat" xml:space="preserve"><value>{0} zaklepują: {1}</value></data>
   <data name="LogClockFormat" xml:space="preserve"><value>{0}, zegar ruszył: {1}</value></data>
   <data name="LogCorrectedFormat" xml:space="preserve"><value>Poprawka gospodarza: {0}</value></data>
@@ -182,17 +166,13 @@ Budżet na skróty: {2} {3}</value></data>
   <data name="SettingsDelay" xml:space="preserve"><value>Kiedy region jest zaklepany</value></data>
   <data name="SettingsDuration" xml:space="preserve"><value>Czas gry</value></data>
   <data name="SettingsDurationHint" xml:space="preserve"><value>Dobrany tak, żeby opłacało się i zaklepywać, i plombować. W krótszej grze wygrywa samo zaklepywanie, w dłuższej plomby.</value></data>
+  <data name="SettingsLengthFormat" xml:space="preserve"><value>Czas gry: {0}</value></data>
   <data name="SettingsNight" xml:space="preserve"><value>Przerwa nocna</value></data>
   <data name="SettingsNightEnd" xml:space="preserve"><value>Do</value></data>
   <data name="SettingsNightStart" xml:space="preserve"><value>Od</value></data>
-  <data name="SettingsNoRegions" xml:space="preserve"><value>Wybierz podział obszaru</value></data>
   <data name="SettingsPreset" xml:space="preserve"><value>Rodzaj gry</value></data>
   <data name="SettingsPresetHint" xml:space="preserve"><value>Ustawia wartości poniżej. Miasto: dzielnice, jedno popołudnie. Wyprawa: powiaty, województwa lub kraje, kilka dni.</value></data>
   <data name="SettingsPrivacy" xml:space="preserve"><value>W tej grze obie drużyny widzą się na mapie przez cały czas gry, poza przerwą nocną.</value></data>
-  <data name="SettingsRegions" xml:space="preserve"><value>Regiony</value></data>
-  <data name="SettingsRegionsFormat" xml:space="preserve"><value>Regiony w grze: {0} z {1} · czas gry: {2}</value></data>
-  <data name="SettingsRegionsHintFormat" xml:space="preserve"><value>Najlepiej gra się na {0}–{1} regionach.</value></data>
-  <data name="SettingsRegionsList" xml:space="preserve"><value>Wyłącz regiony, do których trudno dojechać:</value></data>
   <data name="SetupGuest" xml:space="preserve"><value>Czekacie na start gospodarza</value></data>
   <data name="SetupHost" xml:space="preserve"><value>Czekacie na drugą drużynę</value></data>
   <data name="SetupReady" xml:space="preserve"><value>Obie drużyny są. Można startować</value></data>

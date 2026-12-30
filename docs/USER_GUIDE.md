@@ -195,6 +195,38 @@ Na mapie region wolny jest pusty, zaklepany kreskowany, a zaplombowany pełny z 
 Gdy jedna drużyna nie ma zasięgu, liczy się chwila wjazdu, a nie dotarcia wiadomości. Region, który wyglądał na wasz, może wtedy przejść do rywali, a
 aplikacja o tym informuje.
 
+## Rajd przez regiony (Region Rally)
+
+Dwie drużyny ścigają się komunikacją z jednego końca obszaru na drugi. **Z regionu nie wolno wyjechać, dopóki się go nie odblokuje**, także
+wtedy, gdy tylko przez niego przejeżdżacie. Wygrywa drużyna, która pierwsza dotrze do mety i ma odblokowany jej region. Gra działa tylko online, a w
+drużynie może być kilka telefonów.
+
+> W tej grze **obie drużyny widzą się na mapie**, poza przerwą nocną. Rywale widzą też, **ile** macie kart, ale nie jakie.
+
+**Tworzenie gry.** Wybierz drużynę, obszar, stacje (co najmniej kolej i metro) i podział na regiony. Aplikacja sama proponuje start i metę na
+przeciwnych krańcach i pokazuje drogę między nimi; możesz wybrać inne. Najlepiej, gdy na drodze jest 6–10 regionów w mieście i 12–20 na wyprawie.
+Minimum to 4.
+
+1. **Zadania.** Na wspólnej tablicy jest zawsze pięć zadań. Dowolne z nich odblokowuje region, w którym jesteście. Wykonane zadanie znika obu
+   drużynom, a na jego miejsce wchodzi nowe. Gdy rywale zrobią to samo chwilę wcześniej, region też się wam otworzy, ale bez nagrody.
+2. **Karty.** Liczba przy zadaniu mówi, z ilu kart wybieracie jedną. Ręka mieści pięć.
+3. **Szybka kolej** (w mieście metro i kolej, na wyprawie ekspresy i pociągi pospieszne) tylko z kartą „Ekspres”. Reszta komunikacji jest bez
+   ograniczeń, samoloty odpadają. Gdy wysiądziecie, naciśnijcie „Wysiadamy”.
+4. **Przepustka** odblokowuje region bez zadania, jeśli spełnia on warunek z karty.
+5. **Utrudnienia** (pomarańczowe) grają przeciwko rywalom: zabierają karty, zamykają zadania, opóźniają ekspresy. „Zwrot do nadawcy” odsyła
+   ostatnie z nich, ale tylko krótko po zagraniu.
+6. **Po nieudanej próbie** czekacie tyle, ile podaje karta. Przy zagadce próba jest jedna.
+7. **Granica.** Aplikacja ostrzega przed granicą zamkniętego regionu i podaje ostatni przystanek. Kto wyjedzie za wcześnie, musi wrócić.
+   Bez GPS (metro) zgłaszacie regiony przyciskiem „Nowy region” albo dotknięciem mapy.
+8. **Wymiana zadań** jest co 90 minut, a na wyprawie wieczorem i rano. Każda drużyna wskazuje do trzech zadań, znikają tylko te, które
+   wskazały obie.
+9. **Noc na wyprawie:** kto dojedzie po jej rozpoczęciu, naciska „Dojechaliśmy” i rano rusza później o tyle samo.
+10. **Taksówka** tylko do zadania, gdy jest co najmniej o 40% szybsza, i trzeba wrócić tam, gdzie się wsiadło. Tego pilnujecie sami.
+
+Gdy nikt nie dotrze do mety na czas, wygrywa drużyna, której zostało mniej regionów, a przy równej liczbie ta, która jest bliżej.
+
+**Gospodarz** może w karcie regionu poprawić, gdzie jest drużyna i czy region jest dla niej otwarty.
+
 ## Historia gier
 
 Zakładka *Historia* pokazuje rozegrane gry z wynikiem. Po dotknięciu gry zobaczysz:

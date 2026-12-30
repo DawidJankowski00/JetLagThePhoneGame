@@ -1,7 +1,6 @@
-using TransitGames.UI.Effects;
 using Font = Microsoft.Maui.Graphics.Font;
 
-namespace TransitGames.Games.HideAndSeek.Maui.Effects;
+namespace TransitGames.UI.Effects;
 
 /// <summary>New cards: luggage tags come along a baggage belt and turn over one by one.</summary>
 public sealed class LuggageScene(IReadOnlyList<(string Label, Color Color)> tags) : Scene

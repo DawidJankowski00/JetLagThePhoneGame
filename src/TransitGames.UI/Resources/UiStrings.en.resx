@@ -119,6 +119,27 @@ The other team taps “Join an online game” on the start screen and enters thi
   <data name="OnlineSharingPaused" xml:space="preserve"><value>🔒 Your position is not being sent right now</value></data>
   <data name="OnlineSharingPrivate" xml:space="preserve"><value>🔒 Your position is not shared with other teams</value></data>
   <data name="RecordingIndicator" xml:space="preserve"><value>● GPS</value></data>
+  <data name="RegionsBusyLevels" xml:space="preserve"><value>Looking for divisions of this area…</value></data>
+  <data name="RegionsBusyRegions" xml:space="preserve"><value>Downloading the borders…</value></data>
+  <data name="RegionsCountFormat" xml:space="preserve"><value>Regions in the game: {0} of {1}</value></data>
+  <data name="RegionsDivisionCountries" xml:space="preserve"><value>Countries of Europe</value></data>
+  <data name="RegionsDivisionFile" xml:space="preserve"><value>Load a GeoJSON file</value></data>
+  <data name="RegionsDivisionGrid" xml:space="preserve"><value>Equal fields</value></data>
+  <data name="RegionsDivisionGridFormat" xml:space="preserve"><value>About {0} fields</value></data>
+  <data name="RegionsDivisionLevelFormat" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="RegionsDivisionsFailed" xml:space="preserve"><value>The map server does not answer. Try later or divide the area into equal fields.</value></data>
+  <data name="RegionsHintFormat" xml:space="preserve"><value>It plays best with {0}–{1} regions.</value></data>
+  <data name="RegionsLevel10" xml:space="preserve"><value>Neighbourhoods</value></data>
+  <data name="RegionsLevel11" xml:space="preserve"><value>Small neighbourhoods</value></data>
+  <data name="RegionsLevel4" xml:space="preserve"><value>Voivodeships</value></data>
+  <data name="RegionsLevel6" xml:space="preserve"><value>Counties</value></data>
+  <data name="RegionsLevel7" xml:space="preserve"><value>Municipalities</value></data>
+  <data name="RegionsLevel8" xml:space="preserve"><value>Towns</value></data>
+  <data name="RegionsLevel9" xml:space="preserve"><value>Districts</value></data>
+  <data name="RegionsLevelFormat" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="RegionsList" xml:space="preserve"><value>Switch off regions that are hard to reach:</value></data>
+  <data name="RegionsNoRegions" xml:space="preserve"><value>Choose how to divide the area</value></data>
+  <data name="RegionsTitle" xml:space="preserve"><value>Regions</value></data>
   <data name="ResumeGameFormat" xml:space="preserve"><value>Resume: {0}</value></data>
   <data name="RoleLabel" xml:space="preserve"><value>Role</value></data>
   <data name="Searching" xml:space="preserve"><value>Searching…</value></data>

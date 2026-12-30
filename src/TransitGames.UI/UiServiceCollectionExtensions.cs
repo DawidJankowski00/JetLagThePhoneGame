@@ -36,6 +36,8 @@ public static class UiServiceCollectionExtensions
         services.TryAddSingleton<IMapLayerProvider>(
             _ => new MapLayerProvider(Path.Combine(FileSystem.CacheDirectory, "tiles", "osm")));
         services.TryAddSingleton<Effects.SoundBox>();
+        services.TryAddSingleton<Media.GameMedia>();
+        services.TryAddSingleton<Media.PhotoTaker>();
         services.AddTransient<ActiveSessionViewModel>();
         return services;
     }

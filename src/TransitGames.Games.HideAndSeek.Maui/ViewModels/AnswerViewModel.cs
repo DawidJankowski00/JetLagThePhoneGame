@@ -10,6 +10,7 @@ using TransitGames.Games.HideAndSeek.Maui.Services;
 using TransitGames.Games.HideAndSeek.Questions;
 using TransitGames.Games.HideAndSeek.Resources;
 using TransitGames.Sync;
+using TransitGames.UI.Media;
 using TransitGames.UI.Services;
 
 namespace TransitGames.Games.HideAndSeek.Maui.ViewModels;

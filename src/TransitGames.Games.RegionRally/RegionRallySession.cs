@@ -166,7 +166,8 @@ public sealed class RegionRallySession : GameSessionBase<RegionRallySettings, Re
             return;
         }
 
-        Mutate(s => s.StartedAt = at);
+        // The board first: the screen asks for it as soon as the game counts as started.
+        State.StartedAt = at;
         Recompute(at);
         Raise(GameEvent.Create(Id, at, RallyEventTypes.Started, RallyStrings.EventStarted));
         NotifyChanged();
@@ -194,6 +195,7 @@ public sealed class RegionRallySession : GameSessionBase<RegionRallySettings, Re
         if (State.Questions.All(q => q.Id != question.Id))
         {
             Mutate(s => s.Questions.Add(question with { Answer = null }));
+            Raise(GameEvent.Create(Id, question.At, RallyEventTypes.Question, RallyStrings.EventQuestion, ChallengeOf(question.ChallengeId)?.LocalizedTitle, actorRoleId: question.Team));
             Asked?.Invoke(this, question);
         }
     }
@@ -233,6 +235,10 @@ public sealed class RegionRallySession : GameSessionBase<RegionRallySettings, Re
         Announce(before, Recompute(now), now);
         NotifyChanged();
     }
+
+    /// <summary>A warning of this phone before a border that may not be crossed yet.</summary>
+    public void WarnOfBorder(string title, string detail, DateTimeOffset at) =>
+        Raise(GameEvent.Create(Id, at, RallyEventTypes.Border, title, detail, actorRoleId: LocalTeam));
 
     private void Announce(Board before, Board after, DateTimeOffset at)
     {

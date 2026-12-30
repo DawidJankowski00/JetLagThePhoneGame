@@ -2,7 +2,7 @@ using TransitGames.Core.Sync;
 using TransitGames.Sync;
 using TransitGames.UI.Services;
 
-namespace TransitGames.Games.HideAndSeek.Maui.Media;
+namespace TransitGames.UI.Media;
 
 /// <summary>Photos and sounds of the game: sent through the game server, kept in the cache of the phone.</summary>
 public sealed class GameMedia(OnlineServerClient server, OnlineSessionCoordinator online)

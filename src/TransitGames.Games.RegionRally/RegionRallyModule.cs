@@ -102,6 +102,8 @@ public sealed class RegionRallyModule : GameModule<RegionRallySettings, RegionRa
         {
             RallyEventTypes.Started => new("started", gameEvent.Title, RallyStrings.NotifyStartedBody),
             RallyEventTypes.Undone or RallyEventTypes.Finished or RallyEventTypes.Escaped => new(gameEvent.Type, gameEvent.Title, gameEvent.Details ?? string.Empty),
+            RallyEventTypes.Border => new("border", gameEvent.Title, gameEvent.Details ?? string.Empty),
+            RallyEventTypes.Question when isRival => new("question", RallyStrings.NotifyQuestionTitle, RallyStrings.NotifyQuestionBody),
             RallyEventTypes.Entered when !isRival => new("entered", gameEvent.Title, gameEvent.Details ?? string.Empty),
             RallyEventTypes.Opened or RallyEventTypes.Played or RallyEventTypes.Cards when isRival => new(gameEvent.Type, gameEvent.Title, gameEvent.Details ?? string.Empty),
             RallyEventTypes.Cards => new(gameEvent.Type, gameEvent.Title, gameEvent.Details ?? string.Empty),

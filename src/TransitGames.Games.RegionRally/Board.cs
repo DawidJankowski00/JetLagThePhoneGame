@@ -179,13 +179,16 @@ public sealed class Board
         _settings.Finish is { } finish && _settings.Map.Get(_teams[team].RegionId) is { } here
             ? here.Id == finish.RegionId ? 0 : here.Center.DistanceTo(finish.Location) / 1000 : 0;
 
+    /// <summary>Which try at the challenge this is, from 0; the tools draw anew for every try.</summary>
+    public int AttemptOf(string team, string challengeId) => _log.Count(o => o.IsApplied && o.Move is ResultMove m && m.Team == team && m.ChallengeId == challengeId);
+
     /// <summary>What would become of a move made now, without making it.</summary>
     public MoveProblem Check(Move move) => ProblemOf(move);
 
     public bool Meets(string team, RegionCondition condition, string regionId)
     {
         var traits = _settings.TraitsOf(regionId);
-        return condition switch
+        return _settings.Effective(condition) switch
         {
             RegionCondition.RivalOpened => _teams[Teams.Rival(team)].Opened.ContainsKey(regionId),
             RegionCondition.Inland => traits.IsInland,
@@ -229,7 +232,8 @@ public sealed class Board
         {
             var number = (int)((at - _startedAt) / _settings.ExchangeInterval);
             var opens = _startedAt + number * _settings.ExchangeInterval;
-            return number > 0 && at < opens + CityVote ? new ExchangeRound(number, opens, opens + CityVote) : null;
+            var closes = opens + (CityVote < _settings.ExchangeInterval ? CityVote : _settings.ExchangeInterval);
+            return number > 0 && at < closes ? new ExchangeRound(number, opens, closes) : null;
         }
 
         var night = _settings.Clock.At(at) ?? _settings.Clock.At(at - MorningVote);

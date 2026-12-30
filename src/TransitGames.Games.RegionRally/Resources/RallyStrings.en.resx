@@ -4,6 +4,43 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ActionAlight" xml:space="preserve"><value>🚉 We got off</value></data>
+  <data name="ActionArrived" xml:space="preserve"><value>🌙 We arrived</value></data>
+  <data name="ActionChallenges" xml:space="preserve"><value>📋 Challenges</value></data>
+  <data name="ActionCorrect" xml:space="preserve"><value>🔧 Correct</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>✅ We did it</value></data>
+  <data name="ActionExchange" xml:space="preserve"><value>🗳️ Exchange</value></data>
+  <data name="ActionFailed" xml:space="preserve"><value>❌ We failed</value></data>
+  <data name="ActionFinish" xml:space="preserve"><value>🏁 At the finish!</value></data>
+  <data name="ActionHandFormat" xml:space="preserve"><value>🎴 Cards {0}/{1}</value></data>
+  <data name="ActionMore" xml:space="preserve"><value>⋯ More</value></data>
+  <data name="ActionQuestion" xml:space="preserve"><value>📷 Rivals' question</value></data>
+  <data name="ActionRegion" xml:space="preserve"><value>🚏 New region</value></data>
+  <data name="ActionResults" xml:space="preserve"><value>🏆 Results</value></data>
+  <data name="ActionReward" xml:space="preserve"><value>🧳 Your choice!</value></data>
+  <data name="ActionStart" xml:space="preserve"><value>🚦 Start</value></data>
+  <data name="ActionTool" xml:space="preserve"><value>🧰 Open the tool</value></data>
+  <data name="ActionWeAreHere" xml:space="preserve"><value>🚏 We are here</value></data>
+  <data name="AlightQuestion" xml:space="preserve"><value>Have you left the express? The unused time is lost.</value></data>
+  <data name="ArrivedQuestion" xml:space="preserve"><value>Did you arrive after the night break had begun? You will start that much later in the morning.</value></data>
+  <data name="BorderNearFormat" xml:space="preserve"><value>To the border: {0}.</value></data>
+  <data name="BorderStopFormat" xml:space="preserve"><value>Last stop before the border: {0}.</value></data>
+  <data name="BorderTitleFormat" xml:space="preserve"><value>{0} is still locked</value></data>
+  <data name="CannotTitle" xml:space="preserve"><value>Not possible</value></data>
+  <data name="CardHit_ChosenBag" xml:space="preserve"><value>The rivals look at your hand and take a card of their choice.</value></data>
+  <data name="CardHit_ClosedTrack" xml:space="preserve"><value>You may not do the newest challenge on the board.</value></data>
+  <data name="CardHit_Companion" xml:space="preserve"><value>While the rivals are in this region you may not leave it.</value></data>
+  <data name="CardHit_DelayedExpress" xml:space="preserve"><value>You may not board fast trains in this region, unless there is no other way out.</value></data>
+  <data name="CardHit_DivertedCargo" xml:space="preserve"><value>The rewards you earn in this region go to the rivals.</value></data>
+  <data name="CardHit_LeakyRoof" xml:space="preserve"><value>The roof leaks in this region. After every hour you spend in it a coin decides whether you lose a random card.</value></data>
+  <data name="CardHit_LostBag" xml:space="preserve"><value>You lose a random card.</value></data>
+  <data name="CardHit_Reservation" xml:space="preserve"><value>The rivals reserved this departure. You may not board it.</value></data>
+  <data name="CardHit_SharedCoach" xml:space="preserve"><value>The next region you open opens for the rivals too, and they are rewarded for the challenge as well.</value></data>
+  <data name="CardHit_SwappedBag" xml:space="preserve"><value>The rivals take a random card from you.</value></data>
+  <data name="CardHit_SwitchTrack" xml:space="preserve"><value>The rivals replace the newest challenge on the board.</value></data>
+  <data name="CardHit_TicketCheck" xml:space="preserve"><value>The rivals took a photo of you. They take your whole hand and their region is open.</value></data>
+  <data name="CardHit_Trainee" xml:space="preserve"><value>The rivals may repeat your next challenge and be rewarded for it.</value></data>
+  <data name="CardOk" xml:space="preserve"><value>Got it</value></data>
   <data name="CardText_ChosenBag" xml:space="preserve"><value>You look at the rivals' hand and take a card of your choice.</value></data>
   <data name="CardText_ClosedTrack" xml:space="preserve"><value>The rivals may not do the newest challenge on the board.</value></data>
   <data name="CardText_Companion" xml:space="preserve"><value>Choose a region. While you are in it the rivals may not leave it.</value></data>
@@ -42,6 +79,20 @@
   <data name="Card_TicketCheck" xml:space="preserve"><value>Ticket inspection</value></data>
   <data name="Card_Timetable" xml:space="preserve"><value>New timetable</value></data>
   <data name="Card_Trainee" xml:space="preserve"><value>Trainee</value></data>
+  <data name="CardsFormat" xml:space="preserve"><value>Cards to choose from: {0}</value></data>
+  <data name="ChallengesHint" xml:space="preserve"><value>The number is how many cards you choose one from. The board is shared: a challenge that is done is gone for the rivals too.</value></data>
+  <data name="ChallengesLockedFormat" xml:space="preserve"><value>{0}: do any of these to be allowed to go on.</value></data>
+  <data name="ChallengesOpenFormat" xml:space="preserve"><value>{0} is open already. A challenge only brings a card.</value></data>
+  <data name="ChallengesTitle" xml:space="preserve"><value>Challenges</value></data>
+  <data name="ChoiceBag" xml:space="preserve"><value>The rivals' hand: choose a card</value></data>
+  <data name="ChoiceKeep" xml:space="preserve"><value>The rivals changed the timetable. Which challenge do you keep?</value></data>
+  <data name="ChoiceThis" xml:space="preserve"><value>This one</value></data>
+  <data name="ChoiceTrack" xml:space="preserve"><value>Which challenge goes on the board?</value></data>
+  <data name="CloseSheet" xml:space="preserve"><value>Close</value></data>
+  <data name="ClueQuestion" xml:space="preserve"><value>From then on you have one minute. Reveal?</value></data>
+  <data name="ClueReveal" xml:space="preserve"><value>Reveal the name</value></data>
+  <data name="ClueTouched" xml:space="preserve"><value>✅ We touched it!</value></data>
+  <data name="CompassNames" xml:space="preserve"><value>north north-east east south-east south south-west west north-west</value></data>
   <data name="Condition_Any" xml:space="preserve"><value>any region</value></data>
   <data name="Condition_Inland" xml:space="preserve"><value>a region that is not at the edge of the area</value></data>
   <data name="Condition_NameLetter" xml:space="preserve"><value>a region whose name ends with "{0}"</value></data>
@@ -49,14 +100,70 @@
   <data name="Condition_North" xml:space="preserve"><value>a region in the northern half</value></data>
   <data name="Condition_RivalOpened" xml:space="preserve"><value>a region the rivals have opened</value></data>
   <data name="Condition_South" xml:space="preserve"><value>a region in the southern half</value></data>
+  <data name="CorrectTitleFormat" xml:space="preserve"><value>{0}: which team is here?</value></data>
   <data name="DaysFormat" xml:space="preserve"><value>{0} days</value></data>
+  <data name="DoneQuestion" xml:space="preserve"><value>Did you do the challenge as written and in time?</value></data>
+  <data name="DrawNone" xml:space="preserve"><value>Take none</value></data>
+  <data name="DrawNoneQuestion" xml:space="preserve"><value>Really give all of them back?</value></data>
+  <data name="DrawTake" xml:space="preserve"><value>Take it</value></data>
+  <data name="DrawText" xml:space="preserve"><value>The rest go back to the deck.</value></data>
+  <data name="DrawTitle" xml:space="preserve"><value>Choose one card</value></data>
+  <data name="DrawTitleRoundFormat" xml:space="preserve"><value>Choose one card (draw {0} of {1})</value></data>
+  <data name="DrawWaiting" xml:space="preserve"><value>Waiting for the data of your team. Check the connection.</value></data>
+  <data name="DrawnHint" xml:space="preserve"><value>Report the result on the board of challenges afterwards.</value></data>
+  <data name="EffectDisruption" xml:space="preserve"><value>DISRUPTION</value></data>
+  <data name="EffectEnteredFormat" xml:space="preserve"><value>New region: {0}</value></data>
+  <data name="EffectEnteredLocked" xml:space="preserve"><value>Locked. Do a challenge.</value></data>
+  <data name="EffectEscaped" xml:space="preserve"><value>Too early!</value></data>
+  <data name="EffectExchanged" xml:space="preserve"><value>Exchange of challenges</value></data>
+  <data name="EffectExchangedFormat" xml:space="preserve"><value>Removed: {0}</value></data>
+  <data name="EffectExpress" xml:space="preserve"><value>Fast trains are yours now.</value></data>
+  <data name="EffectFailed" xml:space="preserve"><value>Not this time</value></data>
+  <data name="EffectGotBack" xml:space="preserve"><value>The rivals sent your disruption back</value></data>
+  <data name="EffectNight" xml:space="preserve"><value>Night break</value></data>
+  <data name="EffectOpened" xml:space="preserve"><value>The way is open</value></data>
+  <data name="EffectPlayedByFormat" xml:space="preserve"><value>Played by: {0}</value></data>
+  <data name="EffectReturnIt" xml:space="preserve"><value>Send it back</value></data>
+  <data name="EffectReward" xml:space="preserve"><value>Reward on the belt</value></data>
+  <data name="EffectRewardFormat" xml:space="preserve"><value>Suitcases to choose from: {0}</value></data>
+  <data name="EffectRewardHint" xml:space="preserve"><value>You keep one.</value></data>
+  <data name="EffectRobbed" xml:space="preserve"><value>The rivals took your cards</value></data>
+  <data name="EffectSeePhoto" xml:space="preserve"><value>See the photo</value></data>
+  <data name="EffectSentBack" xml:space="preserve"><value>Returned to sender</value></data>
+  <data name="EffectStart" xml:space="preserve"><value>The rally is on!</value></data>
+  <data name="EffectTaken" xml:space="preserve"><value>The luggage is yours</value></data>
+  <data name="EffectTakenFormat" xml:space="preserve"><value>Cards: {0}</value></data>
+  <data name="EffectTimetable" xml:space="preserve"><value>New timetable</value></data>
+  <data name="EffectWon" xml:space="preserve"><value>You won!</value></data>
+  <data name="EnterLockedFormat" xml:space="preserve"><value>{0} is still locked! If you have left it you will have to go back. Report it?</value></data>
+  <data name="EnterQuestion" xml:space="preserve"><value>Have you entered this region? The rivals will see "without GPS".</value></data>
+  <data name="EventQuestion" xml:space="preserve"><value>A photo question to the rivals</value></data>
   <data name="EventStarted" xml:space="preserve"><value>The rally has started</value></data>
+  <data name="ExpressFormat" xml:space="preserve"><value>Express: {0} left</value></data>
+  <data name="ExpressOpen" xml:space="preserve"><value>Express without a limit until you get off</value></data>
+  <data name="FailedQuestion" xml:space="preserve"><value>End the try? There is no second one.</value></data>
+  <data name="FinishFarFormat" xml:space="preserve"><value>GPS says the finish ({0}) is {1} away. Report anyway? The rivals will see "without GPS".</value></data>
+  <data name="FinishNoGpsFormat" xml:space="preserve"><value>There is no GPS signal. Are you at the finish ({0})? The rivals will see "without GPS".</value></data>
+  <data name="FinishQuestionFormat" xml:space="preserve"><value>Are you at the finish: {0}?</value></data>
   <data name="GameDescription" xml:space="preserve"><value>Two teams race from one end of the area to the other. You may not leave a region before doing a challenge in it. Challenges bring cards, and cards bring expresses, passes and trouble for the rivals.</value></data>
   <data name="GameName" xml:space="preserve"><value>Region Rally</value></data>
+  <data name="HandCountFormat" xml:space="preserve"><value>Your hand: {0} of {1}</value></data>
+  <data name="HandDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="HandDiscardQuestion" xml:space="preserve"><value>Discard this card for good?</value></data>
+  <data name="HandEmpty" xml:space="preserve"><value>You have no cards yet.</value></data>
+  <data name="HandHint" xml:space="preserve"><value>The rivals see how many cards you have but not which. A "card on its way" waits until the rivals' phone says what it is.</value></data>
+  <data name="HandPlay" xml:space="preserve"><value>Play</value></data>
+  <data name="HandTitle" xml:space="preserve"><value>Cards</value></data>
+  <data name="HandUnknown" xml:space="preserve"><value>Card on its way</value></data>
   <data name="HeadlineEven" xml:space="preserve"><value>Both teams are level</value></data>
   <data name="HeadlineFinishedFormat" xml:space="preserve"><value>{0} win the rally</value></data>
   <data name="HeadlineLeadsFormat" xml:space="preserve"><value>{0} lead: {1} regions left, the rivals have {2}</value></data>
   <data name="HeadlineNearerFormat" xml:space="preserve"><value>{0} win: {1} regions left, the rivals had {2}</value></data>
+  <data name="HeldByCompanion" xml:space="preserve"><value>The rivals hold you in this region while they are in it.</value></data>
+  <data name="HereDetailFormat" xml:space="preserve"><value>Finish: {0} · regions left: {1}
+Rivals' cards: {2}</value></data>
+  <data name="HereLockedFormat" xml:space="preserve"><value>🔒 {0}: locked</value></data>
+  <data name="HereOpenFormat" xml:space="preserve"><value>🔓 {0}: you may go on</value></data>
   <data name="HoursFormat" xml:space="preserve"><value>{0} h</value></data>
   <data name="LogArrivedLate" xml:space="preserve"><value>{0} arrived {4} min late and start that much later.</value></data>
   <data name="LogCameBack" xml:space="preserve"><value>{0} are back in {1}</value></data>
@@ -83,7 +190,16 @@
   <data name="LogSentBack" xml:space="preserve"><value>{0} send back: {3}</value></data>
   <data name="LogVoted" xml:space="preserve"><value>{0} have voted</value></data>
   <data name="MinutesFormat" xml:space="preserve"><value>{0} min</value></data>
+  <data name="MoreFinish" xml:space="preserve"><value>🏁 End the game for everybody</value></data>
+  <data name="MoreLeave" xml:space="preserve"><value>↩ Leave, the game goes on</value></data>
+  <data name="MoreRules" xml:space="preserve"><value>📖 Rules in short</value></data>
+  <data name="MoreSoundsOff" xml:space="preserve"><value>🔇 Turn sounds off</value></data>
+  <data name="MoreSoundsOn" xml:space="preserve"><value>🔊 Turn sounds on</value></data>
+  <data name="MoreWay" xml:space="preserve"><value>🗺️ Way to the finish</value></data>
+  <data name="MultiplierFormat" xml:space="preserve"><value>✖️ Next reward here ×{0}</value></data>
+  <data name="NightText" xml:space="preserve"><value>In the morning you go on from the same place. You may vote on the exchange of challenges.</value></data>
   <data name="NoGps" xml:space="preserve"><value>without GPS</value></data>
+  <data name="NoSignal" xml:space="preserve"><value>No GPS signal</value></data>
   <data name="NotifyAgainBody" xml:space="preserve"><value>You may try again.</value></data>
   <data name="NotifyEndBody" xml:space="preserve"><value>See the results.</value></data>
   <data name="NotifyEndSoonBody" xml:space="preserve"><value>If nobody reaches the finish, the team with fewer regions left wins.</value></data>
@@ -96,8 +212,46 @@
   <data name="NotifyNightEndTitle" xml:space="preserve"><value>Good morning!</value></data>
   <data name="NotifyNightSoonBody" xml:space="preserve"><value>Get to where you will stay for the night.</value></data>
   <data name="NotifyNightSoonTitle" xml:space="preserve"><value>Night break in half an hour</value></data>
+  <data name="NotifyQuestionBody" xml:space="preserve"><value>You have 5 minutes to answer.</value></data>
+  <data name="NotifyQuestionTitle" xml:space="preserve"><value>A question from the rivals</value></data>
   <data name="NotifyStartedBody" xml:space="preserve"><value>The first region has to be opened too.</value></data>
+  <data name="Now" xml:space="preserve"><value>now</value></data>
+  <data name="NumberFound" xml:space="preserve"><value>Found!</value></data>
+  <data name="NumberGuess" xml:space="preserve"><value>Name the number</value></data>
+  <data name="NumberGuessPrompt" xml:space="preserve"><value>How many grains?</value></data>
+  <data name="NumberHelperHint" xml:space="preserve"><value>Only the person who gives the grains looks at the number.</value></data>
+  <data name="NumberHidden" xml:space="preserve"><value>Hidden. Start seeking</value></data>
+  <data name="NumberHiderHint" xml:space="preserve"><value>Only the person who hides looks at the number and then hands the phone over.</value></data>
+  <data name="NumberNoClock" xml:space="preserve"><value>The app does not show how much time has passed.</value></data>
+  <data name="NumberShow" xml:space="preserve"><value>Show for 4 seconds</value></data>
+  <data name="NumberTookFormat" xml:space="preserve"><value>It should have been {0} min and was {1}.</value></data>
+  <data name="NumberWasFormat" xml:space="preserve"><value>It was {0}.</value></data>
+  <data name="OutsideFormat" xml:space="preserve"><value>Go back to {0}: it is not open yet.</value></data>
+  <data name="PhaseNightFormat" xml:space="preserve"><value>Break until {0}</value></data>
   <data name="PhaseOver" xml:space="preserve"><value>Game over</value></data>
+  <data name="PhaseSetup" xml:space="preserve"><value>Gathering</value></data>
+  <data name="PhotoNoPermission" xml:space="preserve"><value>The app may not use the camera.</value></data>
+  <data name="PhotoNotLoaded" xml:space="preserve"><value>The photo could not be loaded.</value></data>
+  <data name="PhotoNotSent" xml:space="preserve"><value>The photo could not be sent. Try with a better signal.</value></data>
+  <data name="PointAwayFormat" xml:space="preserve"><value>Distance to the point: {0}.</value></data>
+  <data name="PointBlocked" xml:space="preserve"><value>It cannot be reached</value></data>
+  <data name="PointBlockedQuestion" xml:space="preserve"><value>Give up this point? You will draw a new one from where you are.</value></data>
+  <data name="PointHere" xml:space="preserve"><value>We are there</value></data>
+  <data name="PointHint" xml:space="preserve"><value>The arrow is as on a map: up is north. The distance is from where you started and does not change.</value></data>
+  <data name="PointQuestion" xml:space="preserve"><value>You may check only once. Check now?</value></data>
+  <data name="PointWhereFormat" xml:space="preserve"><value>{0} to the {1}</value></data>
+  <data name="PrepareBack" xml:space="preserve"><value>Back</value></data>
+  <data name="PrepareCreate" xml:space="preserve"><value>Create the game</value></data>
+  <data name="PrepareNoRoute" xml:space="preserve"><value>Choose the regions, the start and the finish.</value></data>
+  <data name="PrepareNoWay" xml:space="preserve"><value>No way leads from the start to the finish over neighbouring regions.</value></data>
+  <data name="PrepareShortFormat" xml:space="preserve"><value>There are only {0} regions on the way and at least {1} are needed. Choose a farther finish or a finer division.</value></data>
+  <data name="PrepareSummaryFormat" xml:space="preserve"><value>Start: {0}
+Finish: {1}
+Regions on the shortest way: {2}
+At most: {3}</value></data>
+  <data name="PrepareTitle" xml:space="preserve"><value>The game is ready</value></data>
+  <data name="PresetCity" xml:space="preserve"><value>City</value></data>
+  <data name="PresetExpedition" xml:space="preserve"><value>Expedition</value></data>
   <data name="Problem_AlreadyActive" xml:space="preserve"><value>Such a card is working already.</value></data>
   <data name="Problem_AlreadyHere" xml:space="preserve"><value>You are here already.</value></data>
   <data name="Problem_AlreadyOpen" xml:space="preserve"><value>This region is open already.</value></data>
@@ -110,7 +264,6 @@
   <data name="Problem_MustWait" xml:space="preserve"><value>It is too early for another try.</value></data>
   <data name="Problem_Night" xml:space="preserve"><value>It is the night break.</value></data>
   <data name="Problem_NoSuchCard" xml:space="preserve"><value>You no longer have this card.</value></data>
-  <data name="Problem_None" xml:space="preserve"><value></value></data>
   <data name="Problem_NotAtFinish" xml:space="preserve"><value>You are not in the finish region yet.</value></data>
   <data name="Problem_NotOnBoard" xml:space="preserve"><value>This challenge is no longer on the board.</value></data>
   <data name="Problem_NotStarted" xml:space="preserve"><value>The game has not started yet.</value></data>
@@ -122,14 +275,98 @@
   <data name="Problem_UnknownRegion" xml:space="preserve"><value>Choose a region.</value></data>
   <data name="Problem_VoteClosed" xml:space="preserve"><value>Challenges cannot be exchanged now.</value></data>
   <data name="Problem_WrongRegion" xml:space="preserve"><value>You are in another region now.</value></data>
+  <data name="Quarters" xml:space="preserve"><value>Top left|Top right|Bottom left|Bottom right</value></data>
+  <data name="QuestionLater" xml:space="preserve"><value>Not now</value></data>
+  <data name="QuestionNames" xml:space="preserve"><value>What does this drawing show?</value></data>
+  <data name="QuestionOtherNameFormat" xml:space="preserve"><value>Wrong answer {0} of 3</value></data>
+  <data name="QuestionPhoto" xml:space="preserve"><value>📷 Take the photo</value></data>
+  <data name="QuestionQuarter" xml:space="preserve"><value>In which quarter of the photo is somebody hiding?</value></data>
+  <data name="QuestionRightName" xml:space="preserve"><value>What does the drawing show?</value></data>
+  <data name="QuestionSent" xml:space="preserve"><value>The rivals have the question. The result will come by itself.</value></data>
+  <data name="QuestionSentFormat" xml:space="preserve"><value>The rivals answer by {0} at the latest.</value></data>
+  <data name="QuestionShow" xml:space="preserve"><value>Show</value></data>
+  <data name="QuestionText" xml:space="preserve"><value>The rivals are doing a challenge and ask you about a photo. You have 5 minutes.</value></data>
+  <data name="QuestionTitle" xml:space="preserve"><value>A question from the rivals</value></data>
+  <data name="QuestionUntilFormat" xml:space="preserve"><value>Answer by {0}.</value></data>
+  <data name="QuestionWhere" xml:space="preserve"><value>Where in the photo is the hidden person?</value></data>
+  <data name="ReservationMinutes" xml:space="preserve"><value>In how many minutes does it leave?</value></data>
+  <data name="ReservationNote" xml:space="preserve"><value>Which departure? (e.g. IC 5310, 14:32, platform 3)</value></data>
   <data name="ResultLineFormat" xml:space="preserve"><value>Opened: {0} · challenges: {1} · left: {2}</value></data>
   <data name="ResultNotStarted" xml:space="preserve"><value>The game never started</value></data>
+  <data name="ResultsLog" xml:space="preserve"><value>Log</value></data>
+  <data name="ResultsReplay" xml:space="preserve"><value>The whole game on the map</value></data>
+  <data name="ResultsReplayAgain" xml:space="preserve"><value>▶ Play</value></data>
+  <data name="ResultsTeamFormat" xml:space="preserve"><value>Opened: {0} · challenges: {1} · passes: {2} · cards: {3}</value></data>
+  <data name="ResultsTitle" xml:space="preserve"><value>Results</value></data>
   <data name="RetryAtOnce" xml:space="preserve"><value>After a failure you may try again at once.</value></data>
+  <data name="RetryElsewhereFormat" xml:space="preserve"><value>After a failure: {0}</value></data>
   <data name="RetryNever" xml:space="preserve"><value>There is only one try.</value></data>
   <data name="RetryNextDay" xml:space="preserve"><value>Next try tomorrow.</value></data>
   <data name="RetryWaitFormat" xml:space="preserve"><value>After a failure you wait {0}.</value></data>
+  <data name="RiddleConfirmFormat" xml:space="preserve"><value>Your answer: {0}?</value></data>
+  <data name="RiddleOpen" xml:space="preserve"><value>We are under the bridge. Show the riddle</value></data>
+  <data name="RiddleRight" xml:space="preserve"><value>Right!</value></data>
+  <data name="RiddleWrongFormat" xml:space="preserve"><value>Wrong. The answer was: {0}.</value></data>
+  <data name="RowAnywhere" xml:space="preserve"><value>Possible anywhere</value></data>
+  <data name="RowClosed" xml:space="preserve"><value>Closed by the rivals</value></data>
+  <data name="RowNoMore" xml:space="preserve"><value>No more tries</value></data>
+  <data name="RowRepeat" xml:space="preserve"><value>Repeat of the rivals</value></data>
+  <data name="RowWaitFormat" xml:space="preserve"><value>Next try: {0}</value></data>
+  <data name="Rules" xml:space="preserve"><value>1. The first team to reach the finish and open its region wins.
+2. You may not leave a region before you open it. The first one too.
+3. Any challenge from the board or a pass opens a region. The board is shared.
+4. For a challenge you choose one of several cards. A hand holds five, and the rivals only see how many you have.
+5. Fast trains (in a city: metro and rail, on an expedition: express and long-distance trains) only with a card. Everything else is free. No planes.
+6. A taxi only to a challenge, when it is at least 40% quicker, and you must go back to where you got in.
+7. After a failure you wait as long as the card says.</value></data>
+  <data name="SettingsDeck" xml:space="preserve"><value>Deck of challenges</value></data>
+  <data name="SettingsDeckBuiltInFormat" xml:space="preserve"><value>Built-in, cards: {0}</value></data>
+  <data name="SettingsDeckCustomFormat" xml:space="preserve"><value>Your own, cards: {0}</value></data>
+  <data name="SettingsDeckInvalidFormat" xml:space="preserve"><value>This is not a valid deck: {0}</value></data>
+  <data name="SettingsDeckLoad" xml:space="preserve"><value>Load a file</value></data>
+  <data name="SettingsDeckReset" xml:space="preserve"><value>Built-in</value></data>
+  <data name="SettingsDuration" xml:space="preserve"><value>Length of the game</value></data>
+  <data name="SettingsDurationHint" xml:space="preserve"><value>The longest the game can take. Usually the first team at the finish ends it; otherwise the team with fewer regions left wins.</value></data>
+  <data name="SettingsExchange" xml:space="preserve"><value>Exchange of challenges every</value></data>
+  <data name="SettingsFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="SettingsNight" xml:space="preserve"><value>Night break</value></data>
+  <data name="SettingsNightEnd" xml:space="preserve"><value>Until</value></data>
+  <data name="SettingsNightStart" xml:space="preserve"><value>From</value></data>
+  <data name="SettingsPreset" xml:space="preserve"><value>Kind of game</value></data>
+  <data name="SettingsPresetHint" xml:space="preserve"><value>Sets the values below. City: districts, one afternoon. Expedition: counties, several days.</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>In this game both teams see each other on the map all the time, except during the night break.</value></data>
+  <data name="SettingsRoute" xml:space="preserve"><value>The race</value></data>
+  <data name="SettingsRouteFormat" xml:space="preserve"><value>Regions on the shortest way: {0}
+{1}</value></data>
+  <data name="SettingsRouteShort" xml:space="preserve"><value>A short race: a single pass means a lot. A finer division makes a better game.</value></data>
+  <data name="SettingsStart" xml:space="preserve"><value>Start</value></data>
+  <data name="SettingsSwap" xml:space="preserve"><value>Swap start and finish</value></data>
+  <data name="SetupGuest" xml:space="preserve"><value>Waiting for the host to start</value></data>
+  <data name="SetupHost" xml:space="preserve"><value>Waiting for the other team</value></data>
+  <data name="SetupReady" xml:space="preserve"><value>Both teams are here. Ready to start</value></data>
+  <data name="StartQuestionFormat" xml:space="preserve"><value>Is everybody at the start ({0}) and ready?</value></data>
+  <data name="StateHere" xml:space="preserve"><value>here</value></data>
   <data name="StateLocked" xml:space="preserve"><value>Locked</value></data>
   <data name="StateOpen" xml:space="preserve"><value>Open</value></data>
   <data name="TeamDescription" xml:space="preserve"><value>Travels from the start to the finish. Both teams see each other on the map.</value></data>
+  <data name="TicketCheckPhoto" xml:space="preserve"><value>Take a photo of at least one rival. Only the players will see it.</value></data>
+  <data name="TimerHint" xml:space="preserve"><value>Report the result on the board of challenges afterwards.</value></data>
+  <data name="ToolStartFormat" xml:space="preserve"><value>Start: {0}</value></data>
+  <data name="ToolTimeUp" xml:space="preserve"><value>Time is up.</value></data>
+  <data name="TraitEdge" xml:space="preserve"><value>at the edge</value></data>
+  <data name="TraitFast" xml:space="preserve"><value>fast trains stop</value></data>
+  <data name="TraitInland" xml:space="preserve"><value>inland</value></data>
+  <data name="TraitNoFast" xml:space="preserve"><value>no fast trains</value></data>
+  <data name="TraitNorth" xml:space="preserve"><value>north</value></data>
+  <data name="TraitSouth" xml:space="preserve"><value>south</value></data>
   <data name="Undone" xml:space="preserve"><value>Move undone</value></data>
+  <data name="VoteMarkFormat" xml:space="preserve"><value>To go: {0}</value></data>
+  <data name="VoteQuestionFormat" xml:space="preserve"><value>Vote for {0}? It cannot be changed.</value></data>
+  <data name="VoteSendFormat" xml:space="preserve"><value>Send the vote ({0})</value></data>
+  <data name="VoteTextFormat" xml:space="preserve"><value>Mark up to three challenges you want gone. Only those the rivals mark too will go. Until {0}.</value></data>
+  <data name="VoteTitle" xml:space="preserve"><value>Exchange of challenges</value></data>
+  <data name="VoteWaiting" xml:space="preserve"><value>You have voted. Waiting for the rivals.</value></data>
+  <data name="WayFormat" xml:space="preserve"><value>Regions from here to the finish: {0}</value></data>
+  <data name="WayHint" xml:space="preserve"><value>This way has the fewest regions. Another may be quicker.</value></data>
+  <data name="WhichRegion" xml:space="preserve"><value>Which region are you in?</value></data>
 </root>

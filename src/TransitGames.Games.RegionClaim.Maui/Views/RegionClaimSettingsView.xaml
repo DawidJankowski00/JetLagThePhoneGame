@@ -2,46 +2,15 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TransitGames.Games.RegionClaim.Maui.ViewModels"
-             xmlns:controls="clr-namespace:TransitGames.UI.Controls;assembly=TransitGames.UI"
+             xmlns:regions="clr-namespace:TransitGames.UI.Regions;assembly=TransitGames.UI"
              xmlns:res="clr-namespace:TransitGames.Games.RegionClaim.Resources;assembly=TransitGames.Games.RegionClaim"
              x:Class="TransitGames.Games.RegionClaim.Maui.Views.RegionClaimSettingsView"
-             x:Name="Root"
              x:DataType="vm:RegionClaimSettingsViewModel">
     <VerticalStackLayout Spacing="12">
         <Label Text="{x:Static res:RegionClaimStrings.SettingsPrivacy}" Style="{StaticResource Caption}" />
 
-        <Border Style="{StaticResource Card}">
-            <VerticalStackLayout Spacing="6">
-                <Label Text="{x:Static res:RegionClaimStrings.SettingsRegions}" FontAttributes="Bold" />
-                <HorizontalStackLayout Spacing="8" IsVisible="{Binding IsBusy}">
-                    <ActivityIndicator IsRunning="{Binding IsBusy}" HeightRequest="20" WidthRequest="20" />
-                    <Label Text="{Binding BusyText}" VerticalOptions="Center" />
-                </HorizontalStackLayout>
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Divisions}" Spacing="4">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="vm:Division">
-                            <Button Text="{Binding Label}" Style="{StaticResource ToolButton}"
-                                    Command="{Binding BindingContext.ChooseCommand, Source={x:Reference Root}, x:DataType='vm:RegionClaimSettingsViewModel'}" CommandParameter="{Binding .}" />
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
-                <Button Text="{x:Static res:RegionClaimStrings.DivisionFile}" Style="{StaticResource ToolButton}" Command="{Binding LoadFileCommand}" />
-                <Label Text="{Binding RegionsText}" FontAttributes="Bold" />
-                <controls:GameMapView x:Name="Preview" HeightRequest="240" InputTransparent="True" />
-                <Label Text="{x:Static res:RegionClaimStrings.SettingsRegionsList}" Style="{StaticResource Caption}" FontSize="12" />
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="0">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="vm:RegionItem">
-                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                                <Label Text="{Binding Region.Name}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                                <Label Grid.Column="1" Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="12" VerticalOptions="Center" />
-                                <Switch Grid.Column="2" IsToggled="{Binding IsOn}" />
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
-            </VerticalStackLayout>
-        </Border>
+        <regions:RegionDivisionView BindingContext="{Binding Division}" />
+        <Label Text="{Binding LengthText}" FontAttributes="Bold" />
 
         <Border Style="{StaticResource Card}">
             <VerticalStackLayout Spacing="4">

@@ -66,8 +66,6 @@ public sealed class HideAndSeekUiModule : GameUiModule<HideAndSeekModule>
         services.TryAddSingleton(MediaPicker.Default);
         services.TryAddSingleton(AudioManager.Current);
         services.AddSingleton<HideAndSeekController>();
-        services.AddSingleton<GameMedia>();
-        services.AddSingleton<PhotoTaker>();
         services.AddSingleton<SoundRecorder>();
         services.AddTransient<HideAndSeekGameViewModel>();
         services.AddTransient<QuestionMenuViewModel>();

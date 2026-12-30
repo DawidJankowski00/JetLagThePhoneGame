@@ -114,6 +114,9 @@ Przygotowania hosta tuż przed utworzeniem gry (np. pobranie danych z mapy do us
 `TransitGames.Geo.Network`, miejsca w pobliżu stacji: `PlacesNearStations`.
 Gra dwóch drużyn: role, nazwy i wzajemną widoczność daje `Teams` (Core), a kolory `TeamColors` (UI). Teksty kart w dwóch językach czyta
 `CardText.Pick`. Losowanie w narzędziu, które po ponownym otwarciu ma dać to samo: `ToolSeed`.
+Wspólny wybór podziału na regiony w kreatorze: `RegionDivisionView` i `RegionDivisionViewModel` (UI). Zdjęcia: `PhotoTaker` i `GameMedia` (UI).
+Tajne karty: ruchy mogą być jawne, jeśli karty wynikają z sekretnego ziarna drużyny wysłanego z `Audience = OwnTeam`; kartę ujawnia telefon właściciela
+dopiero, gdy zmienia ona właściciela (przykład: `RallyDeck.Draw` i `RegionRallySession.Owed`).
 Gra na regionach zamiast stacji: `UsesStations = false` w module UI, regiony z `RegionService` lub `RegionBuilder` (Geo), wejście do regionu z
 `RegionTracker`, rysowanie przez `IMapLayerProvider.SetRegions` (przykład: `RegionClaim`).
 Pozycji nie wysyłaj samodzielnie: robi to aplikacja zgodnie z `LocationSharing` i `GetLocationShareInterval`,

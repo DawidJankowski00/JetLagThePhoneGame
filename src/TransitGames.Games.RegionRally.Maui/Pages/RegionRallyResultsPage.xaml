@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.RegionRally.Maui.ViewModels"
+             xmlns:views="clr-namespace:TransitGames.Games.RegionRally.Maui.Views"
+             xmlns:controls="clr-namespace:TransitGames.UI.Controls;assembly=TransitGames.UI"
+             xmlns:effects="clr-namespace:TransitGames.UI.Effects;assembly=TransitGames.UI"
+             xmlns:res="clr-namespace:TransitGames.Games.RegionRally.Resources;assembly=TransitGames.Games.RegionRally"
+             x:Class="TransitGames.Games.RegionRally.Maui.Pages.RegionRallyResultsPage"
+             x:DataType="vm:RegionRallyResultsViewModel"
+             Title="{x:Static res:RallyStrings.ResultsTitle}"
+             Style="{StaticResource PageBackground}">
+    <CollectionView ItemsSource="{Binding Log}">
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="16,12" Spacing="8">
+                <Label Text="{Binding Headline}" FontAttributes="Bold" FontSize="20" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding TeamResults}" Spacing="6">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TeamResult">
+                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,6"
+                                    BackgroundColor="{Binding ColorKey, Converter={x:Static effects:ResourceColorConverter.Instance}}">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                    <Label Text="{Binding Name}" TextColor="White" FontAttributes="Bold" FontSize="16" />
+                                    <Label Grid.Column="1" Grid.RowSpan="2" Text="{Binding Left}" TextColor="White" FontAttributes="Bold" FontSize="30" VerticalOptions="Center" />
+                                    <Label Grid.Row="1" Text="{Binding Detail}" TextColor="White" FontSize="13" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{x:Static res:RallyStrings.ResultsReplay}" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Button x:Name="ReplayButton" Grid.Column="1" Text="{x:Static res:RallyStrings.ResultsReplayAgain}" Style="{StaticResource ToolButton}" Clicked="OnReplayClicked" />
+                </Grid>
+                <Grid BackgroundColor="#0B2A2A"><views:RaceView x:Name="RaceView" HeightRequest="58" /></Grid>
+                <controls:GameMapView x:Name="Map" HeightRequest="280" InputTransparent="True" />
+                <Label Text="{Binding ReplayText}" Style="{StaticResource Caption}" />
+                <Label Text="{x:Static res:RallyStrings.ResultsLog}" FontAttributes="Bold" />
+            </VerticalStackLayout>
+        </CollectionView.Header>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:LogRow">
+                <Grid ColumnDefinitions="30,*,Auto" ColumnSpacing="6" Padding="16,4">
+                    <Label Text="{Binding Icon}" FontSize="17" />
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="{Binding Title}" FontSize="14" />
+                        <Label Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="12" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="{Binding Time}" Style="{StaticResource Caption}" FontSize="12" />
+                </Grid>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

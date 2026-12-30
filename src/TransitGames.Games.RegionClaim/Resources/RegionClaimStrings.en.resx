@@ -25,8 +25,6 @@
   <data name="BorderHint" xml:space="preserve"><value>GPS is a few metres off. Find a spot where the app lets you press the button and stand astride.</value></data>
   <data name="BorderStand" xml:space="preserve"><value>We stand on the border</value></data>
   <data name="BudgetFormat" xml:space="preserve"><value>Budget: {0} {1}</value></data>
-  <data name="BusyLevels" xml:space="preserve"><value>Looking for divisions of this area…</value></data>
-  <data name="BusyRegions" xml:space="preserve"><value>Downloading the borders…</value></data>
   <data name="CannotTitle" xml:space="preserve"><value>Not possible</value></data>
   <data name="CardOk" xml:space="preserve"><value>Got it</value></data>
   <data name="ClaimingFormat" xml:space="preserve"><value>Free region, yours in {0}</value></data>
@@ -34,12 +32,6 @@
   <data name="CloseSheet" xml:space="preserve"><value>Close</value></data>
   <data name="CorrectTitleFormat" xml:space="preserve"><value>{0}: whose is it really?</value></data>
   <data name="DaysFormat" xml:space="preserve"><value>{0} days</value></data>
-  <data name="DivisionCountries" xml:space="preserve"><value>Countries of Europe</value></data>
-  <data name="DivisionFile" xml:space="preserve"><value>Load a GeoJSON file</value></data>
-  <data name="DivisionGrid" xml:space="preserve"><value>Equal fields</value></data>
-  <data name="DivisionGridFormat" xml:space="preserve"><value>About {0} fields</value></data>
-  <data name="DivisionLevelFormat" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="DivisionsFailed" xml:space="preserve"><value>The map server does not answer. Try later or divide the area into equal fields.</value></data>
   <data name="DoneQuestion" xml:space="preserve"><value>Did you do the challenge as written and in time?</value></data>
   <data name="DrawHint" xml:space="preserve"><value>Drawn once. Opening it again shows the same.</value></data>
   <data name="EffectClaimed" xml:space="preserve"><value>Dibs!</value></data>
@@ -75,14 +67,6 @@
   <data name="HundredDone" xml:space="preserve"><value>A hundred it is!</value></data>
   <data name="HundredPartsFormat" xml:space="preserve"><value>Squats {0} · sums {1} · twisters {2} (at least {3} of each)</value></data>
   <data name="HundredTwisterFormat" xml:space="preserve"><value>👅 Tongue twister, no mistake +{0}</value></data>
-  <data name="LevelFormat" xml:space="preserve"><value>Level {0}</value></data>
-  <data name="Level_10" xml:space="preserve"><value>Neighbourhoods</value></data>
-  <data name="Level_11" xml:space="preserve"><value>Small neighbourhoods</value></data>
-  <data name="Level_4" xml:space="preserve"><value>Voivodeships</value></data>
-  <data name="Level_6" xml:space="preserve"><value>Counties</value></data>
-  <data name="Level_7" xml:space="preserve"><value>Municipalities</value></data>
-  <data name="Level_8" xml:space="preserve"><value>Towns</value></data>
-  <data name="Level_9" xml:space="preserve"><value>Districts</value></data>
   <data name="LogClaimedFormat" xml:space="preserve"><value>{0} claim {1}</value></data>
   <data name="LogClockFormat" xml:space="preserve"><value>{0}, the clock runs: {1}</value></data>
   <data name="LogCorrectedFormat" xml:space="preserve"><value>Correction by the host: {0}</value></data>
@@ -182,17 +166,13 @@ Budget for shortcuts: {2} {3}</value></data>
   <data name="SettingsDelay" xml:space="preserve"><value>When a region is claimed</value></data>
   <data name="SettingsDuration" xml:space="preserve"><value>Length of the game</value></data>
   <data name="SettingsDurationHint" xml:space="preserve"><value>Chosen so that both claiming and sealing pay. In a shorter game claiming alone wins, in a longer one seals do.</value></data>
+  <data name="SettingsLengthFormat" xml:space="preserve"><value>Length: {0}</value></data>
   <data name="SettingsNight" xml:space="preserve"><value>Night break</value></data>
   <data name="SettingsNightEnd" xml:space="preserve"><value>Until</value></data>
   <data name="SettingsNightStart" xml:space="preserve"><value>From</value></data>
-  <data name="SettingsNoRegions" xml:space="preserve"><value>Choose how to divide the area</value></data>
   <data name="SettingsPreset" xml:space="preserve"><value>Kind of game</value></data>
   <data name="SettingsPresetHint" xml:space="preserve"><value>Sets the values below. City: districts, one afternoon. Expedition: counties, voivodeships or countries, several days.</value></data>
   <data name="SettingsPrivacy" xml:space="preserve"><value>In this game both teams see each other on the map all the time, except during the night break.</value></data>
-  <data name="SettingsRegions" xml:space="preserve"><value>Regions</value></data>
-  <data name="SettingsRegionsFormat" xml:space="preserve"><value>Regions in the game: {0} of {1} · length: {2}</value></data>
-  <data name="SettingsRegionsHintFormat" xml:space="preserve"><value>It plays best with {0}–{1} regions.</value></data>
-  <data name="SettingsRegionsList" xml:space="preserve"><value>Switch off regions that are hard to reach:</value></data>
   <data name="SetupGuest" xml:space="preserve"><value>Waiting for the host to start</value></data>
   <data name="SetupHost" xml:space="preserve"><value>Waiting for the other team</value></data>
   <data name="SetupReady" xml:space="preserve"><value>Both teams are here. Ready to start</value></data>

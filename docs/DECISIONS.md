@@ -441,6 +441,25 @@ Plan przyjęty przez użytkownika: [PLAN_ZAKLEPANE.md](PLAN_ZAKLEPANE.md), ze ws
   główny serwer przestał odpowiadać, a zapasowego `maps.mail.ru` starsze telefony nie akceptują, bo nie znają jego certyfikatu.
 - **Protokół 8**, choć serwer się nie zmienił: starsza aplikacja nie zna tej gry.
 
+## Rajd przez regiony (2026-12-30)
+
+Plan przyjęty przez użytkownika: [PLAN_RAJD.md](PLAN_RAJD.md), ze wszystkimi propozycjami z jego ostatniej sekcji.
+
+- **Ta sama zasada co w innych grach:** odtworzone są mechaniki, a nazwy, teksty, grafika i animacje są nasze.
+- **Tajne karty bez tajnych ruchów.** Drużyna ma sekretne ziarno, które serwer przekazuje tylko jej telefonom. Karty wynikają z ziarna i numeru
+  losowania, więc wszystkie ruchy są jawne i leżą na jednej osi czasu. Rywal zna klucze kart (ile ich jest), a nie treść.
+- **Zabrana karta** zmienia właściciela od razu, a telefon poprzedniego właściciela mówi, co to było. Bez zasięgu karta jest „w drodze”.
+- **Nowy ruch jest zawsze późniejszy niż to, na co odpowiada**, także po korekcie zegara. Inaczej wybór karty mógł wypaść przed jej wylosowaniem.
+- **Kto zrobi to samo zadanie jako drugi**, ma 15 minut (na wyprawie 30), żeby odblokować region bez nagrody.
+- **Dach i rezerwacja działają bez ruchów graczy**, więc stan liczy się „do chwili”, nie tylko po wiadomości.
+- **Sąsiedzi do przejazdu** to regiony ze wspólną granicą. Te, które stykają się tylko rogiem, skracałyby drogę.
+- **Warunek karty, którego nie spełnia żaden region gry**, zamienia się na „rywale już go odblokowali”, żeby nie było martwych kart.
+- **Odstępstwo: głosy ukrywa aplikacja, nie serwer**, do czasu oddania obu. Tak samo jest z listą następnych zadań.
+- **Odstępstwo: ostrzeżenie przed granicą** wynika z kierunku jazdy w linii prostej i przystanków blisko niej, a nie z rozkładu.
+- **Odstępstwo: remis na koniec czasu** rozstrzyga odległość ze środka regionu, a potem wcześniejszy wjazd. Pozycji GPS rywali nie ma w ruchach.
+- **Wspólne z „Zaklepane”:** wybór podziału na regiony. Zdjęcia, zegar i taśma bagażowa przeszły do części wspólnej.
+- **Protokół 9**, choć serwer się nie zmienił: starsza aplikacja nie zna tej gry.
+
 ## Build
 
 - **TFM-y MAUI** ustawiane centralnie (`MauiTargetFrameworks` w `Directory.Build.props`): Android zawsze,

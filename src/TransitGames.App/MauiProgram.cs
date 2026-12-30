@@ -14,6 +14,7 @@ using TransitGames.Games.HideAndSeek.Maui;
 using TransitGames.Games.Tag.Maui;
 using TransitGames.Games.StationControl.Maui;
 using TransitGames.Games.RegionClaim.Maui;
+using TransitGames.Games.RegionRally.Maui;
 using TransitGames.UI;
 using TransitGames.UI.Games;
 using TransitGames.UI.Services;
@@ -65,6 +66,7 @@ public static class MauiProgram
         services.AddGame<TagUiModule>();
         services.AddGame<StationControlUiModule>();
         services.AddGame<RegionClaimUiModule>();
+        services.AddGame<RegionRallyUiModule>();
 
         services.AddTransient<AppShell>().AddSingleton<LanguageSwitcher>();
         services.AddTransient<StartPage>().AddTransient<StartViewModel>();

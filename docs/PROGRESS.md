@@ -457,3 +457,43 @@ Zapasowy serwer Overpass bywa przeciążony, więc pobieranie podziału czasem s
 - Testy: 428/428 (Core 60, Geo 84, Tracking 29, Sync 31, HideAndSeek 62, Tag 95, StationControl 41, RegionClaim 26).
 
 **Do zrobienia przy wdrożeniu:** przebudować kontener serwera (protokół 8) i zaktualizować aplikację na wszystkich telefonach.
+
+## ✅ Rajd przez regiony (2026-12-30, wersja 0.6.0)
+
+Piąta gra, według planu [PLAN_RAJD.md](PLAN_RAJD.md). Zasady dla graczy: [USER_GUIDE.md](USER_GUIDE.md), uzasadnienia i odstępstwa od planu:
+[DECISIONS.md](DECISIONS.md), sekcja „Rajd przez regiony”.
+
+**Działa:** wyścig przez zamknięte regiony; wspólna tablica pięciu zadań; 37 zadań, z tego 16 z narzędziem w aplikacji, 20 zagadek i 20 wskazówek; tajna ręka
+kart; talia 60 kart z ekspresami, przepustkami, mnożnikami i 13 utrudnieniami; „Zwrot do nadawcy”; wymiana zadań głosami obu drużyn; ostrzeganie przed granicą;
+noc ze spóźnionym dojazdem; pytania ze zdjęciem do rywali; poprawki gospodarza; dziennik i mapa odtwarzająca wyścig; animacje i dźwięki.
+
+**Przeszło do części wspólnej:** wybór podziału na regiony w kreatorze, zdjęcia (`PhotoTaker`, `GameMedia`), zegar, taśma bagażowa, szybkie wyznaczanie
+sąsiadów (`RegionSet.Adjacent`: 42 powiaty w 0,05 s zamiast 2,2 s). Protokół 9.
+
+**Symulacja balansu** (`tools/RegionRallySim`; model, a nie prognoza; 1500 i 800 gier na parę stylów):
+
+| Mapa | Regionów na drodze | Czas do mety | Prowadzący w połowie wygrywa | Zmian prowadzenia | Regiony z przepustką |
+|---|---|---|---|---|---|
+| Warszawa, dzielnice | 5 | 4,2 h | 73% | 1,1–1,2 | 15% |
+| Kraków, dzielnice | 5 | 3,9 h | 72–74% | 1,2–1,3 | 14% |
+| Mazowieckie, powiaty | 9 | 19 h gry | 69–72% | 2,0–2,1 | 18% |
+
+Plan zakładał 60–70%, więc prowadzący ma trochę większą przewagę, zwłaszcza na krótkich trasach w mieście. Większy udział przepustek dla goniących zmieniał
+to tylko o 1–3 punkty, dlatego talia ma proporcje z planu. Granie łatwymi zadaniami i granie „na karty” wygrywa równie często (47–53%). Żadna częsta karta
+nie rozstrzyga sama: drużyna, która zagrała ich więcej, wygrywa w 50–65% gier. „Towarzysz podróży” ma 72–77%, ale pada w około 2% gier.
+
+**Zweryfikowano na telefonie** (Samsung, Android 13, bez dźwięku, serwer z kodu, bot jako rywal i jako drugi telefon drużyny, wydaniowa wersja testowa obok
+właściwej): kreator na Mazowszu, gospodarz i gość, tajność kart, nagroda, ekspres, zmiana regionu bez GPS, ostrzeżenie i wyjazd za wcześnie z symulowanym
+GPS, utrudnienie i jego odesłanie, „Bagaż na wybór”, „Nowy rozkład”, „Kontrola biletów”, zagadka, wskazówka, liczba, lista, sekretny punkt, pytanie ze zdjęciem
+(odpowiadanie), wymiana zadań, noc, meta, wyniki, poprawka gospodarza, aktualizacja w trakcie gry, wersja angielska; kreator „Zaklepane” po przeniesieniu.
+
+**Znalezione i poprawione przy testach:** regiony stykające się rogiem skracały trasę; wybór karty czekał na kartę, której rywal już nie miał; animacje
+przepadały, gdy wynik zgłaszało się z innej strony; karta czytana przez ofiarę była napisana dla grającego; bez GPS nie dało się zgłosić powrotu.
+
+**Niesprawdzone na urządzeniu:** robienie zdjęć aparatem w tej grze (ta sama część co w Chowanym), „Kryjówka na czas” i sam minutnik, pozostałe
+utrudnienia z ekranu (zasady pokrywają testy), wczytanie własnej talii, ostrzeżenie z telefonem w kieszeni, prawdziwe dźwięki, wielodniowa wyprawa, iPhone
+(kompilacja w CI), prawdziwa gra w terenie.
+
+- Testy: 459/459 (Core 61, Geo 84, Tracking 29, Sync 31, HideAndSeek 62, Tag 95, StationControl 41, RegionClaim 26, RegionRally 30).
+
+**Do zrobienia przy wdrożeniu:** przebudować kontener serwera (protokół 9) i zaktualizować aplikację na wszystkich telefonach.

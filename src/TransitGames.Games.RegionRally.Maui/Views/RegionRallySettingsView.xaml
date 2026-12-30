@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.RegionRally.Maui.ViewModels"
+             xmlns:regions="clr-namespace:TransitGames.UI.Regions;assembly=TransitGames.UI"
+             xmlns:res="clr-namespace:TransitGames.Games.RegionRally.Resources;assembly=TransitGames.Games.RegionRally"
+             x:Class="TransitGames.Games.RegionRally.Maui.Views.RegionRallySettingsView"
+             x:DataType="vm:RegionRallySettingsViewModel">
+    <VerticalStackLayout Spacing="12">
+        <Label Text="{x:Static res:RallyStrings.SettingsPrivacy}" Style="{StaticResource Caption}" />
+
+        <!-- The race comes first: the list of regions below is long. -->
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:RallyStrings.SettingsRoute}" FontAttributes="Bold" />
+                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="8">
+                    <Picker ItemsSource="{Binding Ends}" SelectedItem="{Binding SelectedStart}" Title="{x:Static res:RallyStrings.SettingsStart}" />
+                    <Button Grid.Column="1" Text="⇄" Style="{StaticResource ToolButton}" Command="{Binding SwapEndsCommand}" SemanticProperties.Description="{x:Static res:RallyStrings.SettingsSwap}" />
+                    <Picker Grid.Column="2" ItemsSource="{Binding Ends}" SelectedItem="{Binding SelectedFinish}" Title="{x:Static res:RallyStrings.SettingsFinish}" />
+                </Grid>
+                <Label Text="{Binding RouteText}" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <regions:RegionDivisionView BindingContext="{Binding Division}" />
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:RallyStrings.SettingsPreset}" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" />
+                <Label Text="{x:Static res:RallyStrings.SettingsPresetHint}" Style="{StaticResource Caption}" FontSize="12" />
+                <Label Text="{x:Static res:RallyStrings.SettingsDuration}" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding Durations}" SelectedItem="{Binding SelectedDuration}" />
+                <Label Text="{x:Static res:RallyStrings.SettingsDurationHint}" Style="{StaticResource Caption}" FontSize="12" />
+                <VerticalStackLayout IsVisible="{Binding HasNoNight}">
+                    <Label Text="{x:Static res:RallyStrings.SettingsExchange}" FontAttributes="Bold" Margin="0,8,0,0" />
+                    <Picker ItemsSource="{Binding Exchanges}" SelectedItem="{Binding SelectedExchange}" />
+                </VerticalStackLayout>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <Label Text="{x:Static res:RallyStrings.SettingsNight}" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding NightBreakEnabled}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" IsVisible="{Binding NightBreakEnabled}">
+                    <Label Text="{x:Static res:RallyStrings.SettingsNightStart}" />
+                    <TimePicker Grid.Row="1" Time="{Binding NightBreakStart}" Format="HH:mm" />
+                    <Label Grid.Column="1" Text="{x:Static res:RallyStrings.SettingsNightEnd}" />
+                    <TimePicker Grid.Row="1" Grid.Column="1" Time="{Binding NightBreakEnd}" Format="HH:mm" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{x:Static res:RallyStrings.SettingsDeck}" FontAttributes="Bold" />
+                <Label Text="{Binding DeckText}" Style="{StaticResource Caption}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="{x:Static res:RallyStrings.SettingsDeckLoad}" Style="{StaticResource ToolButton}" Command="{Binding LoadDeckCommand}" />
+                    <Button Grid.Column="1" Text="{x:Static res:RallyStrings.SettingsDeckReset}" Style="{StaticResource ToolButton}" Command="{Binding ResetDeckCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

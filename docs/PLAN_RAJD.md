@@ -1,4 +1,6 @@
-# Plan: „Rajd przez regiony” (do akceptacji)
+# Plan: „Rajd przez regiony” (przyjęty, wdrożony)
+
+> Gra powstała 2026-12-30. Odstępstwa od planu są w [DECISIONS.md](DECISIONS.md), sekcja „Rajd przez regiony”.
 
 Dwie drużyny ścigają się komunikacją z jednego końca obszaru na drugi. Z żadnego regionu nie wolno wyjechać, dopóki nie wykona się w nim
 zadania ze wspólnej tablicy. Za zadania dostaje się karty, a karty dają ekspresy, przepustki i kłopoty dla rywala. Wygrywa ten, kto

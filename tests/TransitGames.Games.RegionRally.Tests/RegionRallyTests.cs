@@ -200,6 +200,17 @@ public class BoardTests
     }
 
     [Fact]
+    public void A_condition_no_region_meets_is_replaced()
+    {
+        // Without stations every region counts as one with fast trains.
+        var table = new Table();
+        Assert.Equal(RegionCondition.RivalOpened, table.Settings.Effective(RegionCondition.NoFastRail));
+        Assert.False(table.Board.Meets(A, RegionCondition.NoFastRail, table.Way[0].Id));
+        table.Do(B, 1, table.Board.Slots[0]);
+        Assert.True(table.Board.Meets(A, RegionCondition.NoFastRail, table.Way[0].Id));
+    }
+
+    [Fact]
     public void A_multiplier_repeats_the_whole_draw_in_that_region_only()
     {
         var table = new Table();
@@ -624,6 +635,7 @@ public class ContentTests
                 Assert.DoesNotContain("Card", RallyTexts.CardName(card, settings), StringComparison.Ordinal);
                 Assert.DoesNotContain("CardText_", RallyTexts.CardText(card, settings), StringComparison.Ordinal);
                 Assert.DoesNotContain("Condition_", RallyTexts.CardText(card, settings), StringComparison.Ordinal);
+                Assert.True(!card.IsDisruption || !RallyTexts.CardHit(card).StartsWith("CardHit_", StringComparison.Ordinal), card.Id);
             }
 
             foreach (var problem in Enum.GetValues<MoveProblem>())

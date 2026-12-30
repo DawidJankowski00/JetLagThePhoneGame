@@ -14,6 +14,7 @@ using TransitGames.Games.HideAndSeek.Questions;
 using TransitGames.Games.HideAndSeek.Resources;
 using TransitGames.Sync;
 using TransitGames.UI.Effects;
+using TransitGames.UI.Media;
 using TransitGames.UI.Services;
 using TransitGames.UI.ViewModels;
 

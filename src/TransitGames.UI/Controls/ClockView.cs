@@ -1,6 +1,6 @@
 using TransitGames.UI.Effects;
 
-namespace TransitGames.Games.RegionClaim.Maui.Views;
+namespace TransitGames.UI.Controls;
 
 /// <summary>The station clock for lists: shows the share of the time left.</summary>
 public sealed class ClockView : GraphicsView

@@ -101,6 +101,14 @@ public sealed class RegionRallySettings : GameSettings
 
     public RegionTraits TraitsOf(string regionId) => (_traits ??= Traits.ToDictionary(t => t.RegionId)).GetValueOrDefault(regionId) ?? new(regionId, true, true, true);
 
+    /// <summary>A condition no region of this game meets would make a dead card: it asks for the rival's regions instead.</summary>
+    public RegionCondition Effective(RegionCondition condition) => condition switch
+    {
+        RegionCondition.Inland when !Traits.Any(t => t.IsInland) => RegionCondition.RivalOpened,
+        RegionCondition.NoFastRail when Traits.All(t => t.HasFastRail) => RegionCondition.RivalOpened,
+        _ => condition,
+    };
+
     /// <summary>Waiting time after a failure; null when there is none or it is not counted in minutes.</summary>
     public TimeSpan? RetryAfter(RallyChallenge challenge) => challenge.RetryMinutes is { } minutes
         ? TimeSpan.FromMinutes(Math.Max(3, Math.Round(minutes * RetryPercent / 100.0)))

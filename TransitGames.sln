@@ -67,6 +67,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TransitGames.Games.RegionRa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RegionRallySim", "tools\RegionRallySim\RegionRallySim.csproj", "{D19DA14E-B22D-4EB1-906B-24DFFDD22644}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TransitGames.Games.RegionRally.Maui", "src\TransitGames.Games.RegionRally.Maui\TransitGames.Games.RegionRally.Maui.csproj", "{6DDFD240-C25D-4797-A067-7B7C3A825336}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -425,6 +427,18 @@ Global
 		{D19DA14E-B22D-4EB1-906B-24DFFDD22644}.Release|x64.Build.0 = Release|Any CPU
 		{D19DA14E-B22D-4EB1-906B-24DFFDD22644}.Release|x86.ActiveCfg = Release|Any CPU
 		{D19DA14E-B22D-4EB1-906B-24DFFDD22644}.Release|x86.Build.0 = Release|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Debug|x64.Build.0 = Debug|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Debug|x86.Build.0 = Debug|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Release|x64.ActiveCfg = Release|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Release|x64.Build.0 = Release|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Release|x86.ActiveCfg = Release|Any CPU
+		{6DDFD240-C25D-4797-A067-7B7C3A825336}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -459,5 +473,6 @@ Global
 		{7684A357-62D4-4D74-9638-AC24F423BEAA} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{40AA7F92-C97A-43F4-BA7D-4BA909903206} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{D19DA14E-B22D-4EB1-906B-24DFFDD22644} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
+		{6DDFD240-C25D-4797-A067-7B7C3A825336} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

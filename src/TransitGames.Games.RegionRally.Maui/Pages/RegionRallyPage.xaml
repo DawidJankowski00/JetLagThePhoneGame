@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TransitGames.Games.RegionRally.Maui.ViewModels"
+             xmlns:views="clr-namespace:TransitGames.Games.RegionRally.Maui.Views"
+             xmlns:controls="clr-namespace:TransitGames.UI.Controls;assembly=TransitGames.UI"
+             xmlns:panel="clr-namespace:TransitGames.UI.ViewModels;assembly=TransitGames.UI"
+             xmlns:res="clr-namespace:TransitGames.Games.RegionRally.Resources;assembly=TransitGames.Games.RegionRally"
+             x:Class="TransitGames.Games.RegionRally.Maui.Pages.RegionRallyPage"
+             x:DataType="vm:RegionRallyViewModel"
+             Shell.NavBarIsVisible="False"
+             Style="{StaticResource PageBackground}">
+    <ContentPage.Resources>
+        <DataTemplate x:Key="ActionTemplate" x:DataType="panel:PanelAction">
+            <Grid FlexLayout.Basis="49%" Margin="0,3">
+                <Button Text="{Binding Text}" Command="{Binding Command}" IsEnabled="{Binding IsEnabled}" IsVisible="{Binding IsPrimary}"
+                        Style="{StaticResource BigButton}" FontSize="14" Padding="4,0" MinimumHeightRequest="42" HeightRequest="42" />
+                <Button Text="{Binding Text}" Command="{Binding Command}" IsEnabled="{Binding IsEnabled}" IsVisible="{Binding IsSecondary}"
+                        Style="{StaticResource BigSecondaryButton}" FontSize="14" Padding="4,0" MinimumHeightRequest="42" HeightRequest="42" />
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <controls:SessionHeaderView BindingContext="{Binding Header}" />
+
+        <!-- The race: a line for each team with the regions on the way, and how many are left. -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" BackgroundColor="#0B2A2A" HeightRequest="66">
+            <views:RaceView x:Name="RaceView" />
+            <VerticalStackLayout Grid.Column="1" WidthRequest="34" Spacing="0" VerticalOptions="Center">
+                <Label Text="{Binding FirstScore}" FontSize="20" FontAttributes="Bold" TextColor="#FFB74D" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding SecondScore}" FontSize="20" FontAttributes="Bold" TextColor="#4DD0C0" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+            <Label Grid.Column="2" Text="{Binding TimeText}" TextColor="White" FontSize="14" FontAttributes="Bold" Margin="4,0,12,0" MaximumWidthRequest="110"
+                   VerticalOptions="Center" HorizontalTextAlignment="Center" />
+        </Grid>
+
+        <controls:GameMapView x:Name="Map" Grid.Row="2" Area="{Binding Header.Area}"
+                              OwnLocation="{Binding Header.OwnLocation}" Players="{Binding Players}" AnimatePlayers="True" />
+
+        <VerticalStackLayout Grid.Row="3" Padding="16,6,16,4" Spacing="4">
+            <Label Text="{Binding Notice}" IsVisible="{Binding HasNotice}" Style="{StaticResource HintBanner}" Margin="-16,-6,-16,0" />
+            <Border IsVisible="{Binding HasWarning}" StrokeThickness="0" StrokeShape="RoundRectangle 10" BackgroundColor="#EF6C00" Padding="12,6">
+                <Label Text="{Binding Warning}" TextColor="White" FontAttributes="Bold" FontSize="14" />
+            </Border>
+            <Border IsVisible="{Binding HasExpress}" Style="{StaticResource Card}" Padding="10,5">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <controls:ClockView WidthRequest="38" HeightRequest="38" Left="{Binding ExpressLeft}" IsLastMinute="{Binding IsExpressEnding}" />
+                    <Label Grid.Column="1" Text="{Binding ExpressText}" FontAttributes="Bold" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <VerticalStackLayout IsVisible="{Binding HasSheet}" Spacing="2">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="{Binding SheetTitle}" FontSize="19" FontAttributes="Bold" />
+                        <Label Text="{Binding SheetDetail}" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="✕" Command="{Binding CloseSheetCommand}" Style="{StaticResource ToolButton}" WidthRequest="44" VerticalOptions="Start"
+                            SemanticProperties.Description="{x:Static res:RallyStrings.CloseSheet}" />
+                </Grid>
+                <FlexLayout BindableLayout.ItemsSource="{Binding SheetActions}" BindableLayout.ItemTemplate="{StaticResource ActionTemplate}" Wrap="Wrap" JustifyContent="SpaceBetween" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout IsVisible="{Binding HasNoSheet}" Spacing="0">
+                <Label Text="{Binding HereTitle}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                <Label Text="{Binding HereDetail}" Style="{StaticResource Caption}" />
+                <FlexLayout BindableLayout.ItemsSource="{Binding Actions}" BindableLayout.ItemTemplate="{StaticResource ActionTemplate}" Wrap="Wrap" JustifyContent="SpaceBetween" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <Grid x:Name="EffectsHost" Grid.RowSpan="4" InputTransparent="True" CascadeInputTransparent="False" />
+    </Grid>
+</ContentPage>
