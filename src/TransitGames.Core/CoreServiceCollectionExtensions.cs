@@ -20,6 +20,7 @@ public static class CoreServiceCollectionExtensions
     public static IServiceCollection AddTransitGamesCore(this IServiceCollection services, string databasePath)
     {
         services.TryAddSingleton<IClock>(SystemClock.Instance);
+        services.TryAddSingleton<GameClock>();
         services.TryAddSingleton(new DatabaseOptions(databasePath));
         services.TryAddSingleton<AppDatabase>();
         services.TryAddSingleton<IGameSessionStore, SqliteGameSessionStore>();

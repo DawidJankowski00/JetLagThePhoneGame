@@ -56,7 +56,7 @@ public class OverpassParserTests
     [InlineData("Centrum 07", "701307", "Centrum")]
     [InlineData("Plac Bankowy 08", "08", "Plac Bankowy")]
     [InlineData("Linia 15", "3", "Linia 15")] // number is part of the name, not the platform ref
-    [InlineData("Rondo ONZ 03", null, "Rondo ONZ 03")]
+    [InlineData("Rondo ONZ 03", null, "Rondo ONZ")]
     public void StopName_DropsPlatformNumberMatchingRef(string name, string? reference, string expected)
     {
         var tags = new List<(string, string)> { ("railway", "tram_stop"), ("name", name) };

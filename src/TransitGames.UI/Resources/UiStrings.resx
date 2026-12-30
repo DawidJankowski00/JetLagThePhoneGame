@@ -37,6 +37,7 @@
   <data name="FinishGameTitle" xml:space="preserve"><value>Zakończyć grę?</value></data>
   <data name="GameSetupNoOptions" xml:space="preserve"><value>Ta gra nie ma dodatkowych ustawień.</value></data>
   <data name="GameSetupOnlineRequired" xml:space="preserve"><value>Ta gra działa tylko online: gracze dołączą kodem gry.</value></data>
+  <data name="GameSetupPreparing" xml:space="preserve"><value>Przygotowuję grę…</value></data>
   <data name="GameSetupSummaryFormat" xml:space="preserve"><value>{0} · {1} · stacje: {2}</value></data>
   <data name="GameSetupTitle" xml:space="preserve"><value>Ustawienia gry</value></data>
   <data name="HistoryDelete" xml:space="preserve"><value>Usuń z historii</value></data>

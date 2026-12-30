@@ -42,7 +42,7 @@ public static partial class OverpassStationParser
     /// <summary>
     /// Name of the station the element belongs to. Stop positions/platforms are often named after the stop plus
     /// a platform number that repeats the end of their <c>ref</c>/<c>local_ref</c> (Warsaw: "Centrum 07",
-    /// ref 701307). The number is dropped so all platforms of one stop share a name and get merged.
+    /// ref 701307). A number written with a zero ("Cystersów 01", Kraków) is always a platform. The number is dropped so all platforms of one stop share a name and get merged.
     /// </summary>
     public static string? StationName(OverpassElement element)
     {
@@ -54,7 +54,7 @@ public static partial class OverpassStationParser
 
         var match = PlatformSuffix().Match(name);
         var reference = element.Tag("local_ref") ?? element.Tag("ref");
-        return match.Success && reference is not null && reference.EndsWith(match.Groups[1].Value, StringComparison.Ordinal)
+        return match.Success && (match.Groups[1].Value[0] == '0' || reference?.EndsWith(match.Groups[1].Value, StringComparison.Ordinal) == true)
             ? name[..match.Index].TrimEnd()
             : name;
     }

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TransitGames.Geo.Areas;
+using TransitGames.Geo.Network;
 using TransitGames.Geo.Overpass;
 using TransitGames.Geo.Places;
 using TransitGames.Geo.Stations;
@@ -20,6 +21,8 @@ public static class GeoServiceCollectionExtensions
         services.AddHttpClient<IOverpassClient, OverpassClient>(http => http.Timeout = Timeout.InfiniteTimeSpan);
         services.TryAddTransient<StationCatalog>();
         services.TryAddTransient<BoundaryService>();
+        services.TryAddTransient<NetworkService>();
+        services.TryAddTransient<PlacesNearStations>();
         services.TryAddTransient<PlaceCatalog>();
         services.TryAddSingleton(_ => new WeatherService(new HttpClient { Timeout = TimeSpan.FromSeconds(20) }));
         return services;

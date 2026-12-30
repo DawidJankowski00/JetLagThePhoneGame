@@ -6,7 +6,7 @@ namespace TransitGames.Core.Sync;
 /// <summary>Wire contract between the app and TransitGames.Server. Bump <see cref="Version"/> on breaking changes, also of a game's messages: all phones of a game must agree.</summary>
 public static class OnlineProtocol
 {
-    public const int Version = 6;
+    public const int Version = 7;
 
     public const string HubPath = "/hubs/game";
 
@@ -24,6 +24,9 @@ public static class OnlineProtocol
 
     /// <summary>Client → server: the newest location of every device whose location this device may see.</summary>
     public const string LatestLocationsMethod = "LatestLocations";
+
+    /// <summary>Client → server: the server's time, see <see cref="Timing.GameClock"/>.</summary>
+    public const string TimeMethod = "Time";
 
     /// <summary>Alphabet of game codes: no 0/O, 1/I/L, so codes can be read out over the phone.</summary>
     public const string CodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";

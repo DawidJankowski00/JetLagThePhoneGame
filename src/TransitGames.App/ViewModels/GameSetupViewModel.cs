@@ -100,16 +100,29 @@ public sealed partial class GameSetupViewModel : ObservableObject
         settings.Area = area.ToDefinition();
         settings.Stations = [.. _wizard.Stations];
 
+        if ((PlayOnline || module.RequiresOnline) && !_onlinePreferences.IsConfigured)
+        {
+            await _dialogs.AlertAsync(UiStrings.OnlineErrorTitle, UiStrings.OnlineServerMissing);
+            return;
+        }
+
+        try
+        {
+            BusyText = UiStrings.GameSetupPreparing;
+            if (!await _uiRegistry.Get(module.Id).PrepareAsync(settings, _services))
+            {
+                return;
+            }
+        }
+        finally
+        {
+            BusyText = null;
+        }
+
         string? code = null;
         IGameSession session;
         if (PlayOnline || module.RequiresOnline)
         {
-            if (!_onlinePreferences.IsConfigured)
-            {
-                await _dialogs.AlertAsync(UiStrings.OnlineErrorTitle, UiStrings.OnlineServerMissing);
-                return;
-            }
-
             try
             {
                 BusyText = UiStrings.OnlineCreating;

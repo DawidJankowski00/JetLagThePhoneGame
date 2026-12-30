@@ -14,7 +14,7 @@ namespace TransitGames.Server.Hubs;
 /// game is delivered (<see cref="SessionGate"/>), so no message reaches a device under a role it no longer has.
 /// </summary>
 [Authorize(AuthenticationSchemes = DeviceTokenAuthenticationHandler.SchemeName)]
-public sealed class GameHub(LobbyService lobbies, PresenceTracker presence, SessionGate gate, ILogger<GameHub> logger) : Hub
+public sealed class GameHub(LobbyService lobbies, PresenceTracker presence, SessionGate gate, TimeProvider time, ILogger<GameHub> logger) : Hub
 {
     public static string SessionGroup(Guid sessionId) => $"session:{sessionId}";
 
@@ -93,6 +93,9 @@ public sealed class GameHub(LobbyService lobbies, PresenceTracker presence, Sess
 
     /// <summary>Last known positions this device may see (e.g. after an app restart).</summary>
     public Task<IReadOnlyList<SequencedMessage>> LatestLocations() => lobbies.GetLatestLocationsAsync(Device);
+
+    /// <summary>The common clock of all phones of a game.</summary>
+    public DateTimeOffset Time() => time.GetUtcNow();
 
     private async Task MoveConnectionsAsync(Guid sessionId, IReadOnlyList<RoleMove> moves)
     {

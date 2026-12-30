@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using TransitGames.Core.Sync;
+using TransitGames.Core.Timing;
 
 namespace TransitGames.Sync;
 
@@ -36,6 +37,7 @@ public sealed class SignalRGameSyncService : IGameSyncService, IAsyncDisposable
 {
     private readonly OnlineSessionStore _store;
     private readonly OnlineConnectionOptions _options;
+    private readonly GameClock? _clock;
     private readonly ILogger<SignalRGameSyncService> _logger;
     private readonly SemaphoreSlim _deliverLock = new(1, 1);
     private readonly SemaphoreSlim _flushLock = new(1, 1);
@@ -49,9 +51,10 @@ public sealed class SignalRGameSyncService : IGameSyncService, IAsyncDisposable
     private bool _catchingUp;
     private bool _latestLocationsDelivered;
 
-    public SignalRGameSyncService(OnlineSessionStore store, OnlineConnectionOptions? options = null, ILogger<SignalRGameSyncService>? logger = null)
+    public SignalRGameSyncService(OnlineSessionStore store, OnlineConnectionOptions? options = null, ILogger<SignalRGameSyncService>? logger = null, GameClock? clock = null)
     {
         _store = store;
+        _clock = clock;
         _options = options ?? new OnlineConnectionOptions();
         _logger = logger ?? NullLogger<SignalRGameSyncService>.Instance;
     }
@@ -242,6 +245,13 @@ public sealed class SignalRGameSyncService : IGameSyncService, IAsyncDisposable
         try
         {
             SetState(SyncConnectionState.Connected);
+            if (_clock is not null)
+            {
+                var asked = DateTimeOffset.UtcNow;
+                var serverTime = await connection.InvokeAsync<DateTimeOffset>(OnlineProtocol.TimeMethod).ConfigureAwait(false);
+                _clock.Synchronize(asked, serverTime, DateTimeOffset.UtcNow);
+            }
+
             var missed = await connection.InvokeAsync<List<SequencedMessage>>(OnlineProtocol.SyncMethod, _lastSequence).ConfigureAwait(false);
 
             await _deliverLock.WaitAsync().ConfigureAwait(false);

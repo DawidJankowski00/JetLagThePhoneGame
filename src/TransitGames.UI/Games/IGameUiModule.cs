@@ -26,6 +26,12 @@ public interface IGameUiModule
     /// <param name="services">App services, e.g. for downloading places or opening a page.</param>
     View? CreateSettingsView(GameSettings settings, IServiceProvider services);
 
+    /// <summary>
+    /// Last preparations before the host creates the game, e.g. downloading map data into the settings.
+    /// </summary>
+    /// <returns>False: the host changed their mind, the wizard stays open.</returns>
+    Task<bool> PrepareAsync(GameSettings settings, IServiceProvider services);
+
     /// <summary>Icon (emoji) of a timeline event type in the game history.</summary>
     string EventIcon(string eventType);
 
@@ -44,6 +50,8 @@ public abstract class GameUiModule<TGameModule> : IGameUiModule
     public abstract string GetGameRoute(string roleId);
 
     public virtual View? CreateSettingsView(GameSettings settings, IServiceProvider services) => null;
+
+    public virtual Task<bool> PrepareAsync(GameSettings settings, IServiceProvider services) => Task.FromResult(true);
 
     /// <summary>Default: icons of the common event types; override for the game's own types.</summary>
     public virtual string EventIcon(string eventType) => EventIcons.For(eventType);
