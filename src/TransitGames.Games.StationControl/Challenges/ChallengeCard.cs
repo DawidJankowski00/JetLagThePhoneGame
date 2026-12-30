@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using TransitGames.Core.Games;
 
@@ -64,16 +63,11 @@ public sealed record ChallengeCard
     /// <summary>Call your shot: what is counted, e.g. "answers".</summary>
     public Dictionary<string, string>? Unit { get; init; }
 
-    public string LocalizedTitle => Pick(Title);
+    public string LocalizedTitle => CardText.Pick(Title);
 
-    public string LocalizedText => Pick(Text);
+    public string LocalizedText => CardText.Pick(Text);
 
-    public string LocalizedUnit => Unit is null ? string.Empty : Pick(Unit);
-
-    private static string Pick(Dictionary<string, string> texts) =>
-        texts.TryGetValue(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, out var text) || texts.TryGetValue("en", out text) || texts.TryGetValue("pl", out text)
-            ? text
-            : string.Empty;
+    public string LocalizedUnit => CardText.Pick(Unit);
 }
 
 public static class ChallengeDeck

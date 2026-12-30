@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace TransitGames.Games.StationControl.Tools;
+namespace TransitGames.Core.Games;
 
 /// <summary>
 /// Everything drawn in a tool follows from the game, the challenge and the team, so opening it again does not draw anew.

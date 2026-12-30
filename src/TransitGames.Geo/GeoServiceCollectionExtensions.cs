@@ -22,6 +22,8 @@ public static class GeoServiceCollectionExtensions
         services.TryAddTransient<StationCatalog>();
         services.TryAddTransient<BoundaryService>();
         services.TryAddTransient<NetworkService>();
+        services.TryAddTransient<Regions.RegionService>();
+        services.TryAddTransient<Regions.PlacesInRegions>();
         services.TryAddTransient<PlacesNearStations>();
         services.TryAddTransient<PlaceCatalog>();
         services.TryAddSingleton(_ => new WeatherService(new HttpClient { Timeout = TimeSpan.FromSeconds(20) }));

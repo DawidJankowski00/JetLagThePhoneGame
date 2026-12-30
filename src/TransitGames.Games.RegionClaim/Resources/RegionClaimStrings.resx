@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="EventStarted" xml:space="preserve"><value>Start gry</value></data>
+  <data name="GameDescription" xml:space="preserve"><value>Kto pierwszy wjedzie do regionu, ten go zaklepuje. Region jest pewny dopiero po wykonaniu w nim zadania, wcześniej można go ukraść. Wygrywa drużyna z większą liczbą regionów.</value></data>
+  <data name="GameName" xml:space="preserve"><value>Zaklepane</value></data>
+  <data name="HeadlineByArea" xml:space="preserve"><value>(decyduje powierzchnia)</value></data>
+  <data name="HeadlineDrawFormat" xml:space="preserve"><value>Remis {0} : {0}</value></data>
+  <data name="HeadlineEvenFormat" xml:space="preserve"><value>Równo, {0} : {0}</value></data>
+  <data name="HeadlineLeadsFormat" xml:space="preserve"><value>{0} prowadzą {1} : {2}</value></data>
+  <data name="HeadlineWonFormat" xml:space="preserve"><value>{0} wygrywają {1} : {2}</value></data>
+  <data name="LogClaimedFormat" xml:space="preserve"><value>{0} zaklepują: {1}</value></data>
+  <data name="LogClockFormat" xml:space="preserve"><value>{0}, zegar ruszył: {1}</value></data>
+  <data name="LogCorrectedFormat" xml:space="preserve"><value>Poprawka gospodarza: {0}</value></data>
+  <data name="LogFailedFormat" xml:space="preserve"><value>{0}, nieudane zadanie: {1}</value></data>
+  <data name="LogOpenedFormat" xml:space="preserve"><value>{0} otwierają zadanie: {1}</value></data>
+  <data name="LogSealedFormat" xml:space="preserve"><value>{0} plombują: {1}</value></data>
+  <data name="LogSpentFormat" xml:space="preserve"><value>{0}, wydatek: {1} {2}</value></data>
+  <data name="LogStolenFormat" xml:space="preserve"><value>{0} kradną i plombują: {1}</value></data>
+  <data name="NoGps" xml:space="preserve"><value>bez GPS</value></data>
+  <data name="NotifyChallengeTime" xml:space="preserve"><value>Zostały 2 minuty na zadanie.</value></data>
+  <data name="NotifyClaimedBody" xml:space="preserve"><value>Jest wasz. Zadanie czeka, a dopóki go nie zrobicie, można go ukraść.</value></data>
+  <data name="NotifyEndBody" xml:space="preserve"><value>Zobaczcie wyniki.</value></data>
+  <data name="NotifyEndSoonBody" xml:space="preserve"><value>Liczą się regiony zdobyte przed końcem.</value></data>
+  <data name="NotifyEndSoonTitle" xml:space="preserve"><value>Zostało 30 minut</value></data>
+  <data name="NotifyNightEndBody" xml:space="preserve"><value>Przerwa nocna się skończyła.</value></data>
+  <data name="NotifyNightEndTitle" xml:space="preserve"><value>Gra trwa dalej</value></data>
+  <data name="NotifyNightSoonBody" xml:space="preserve"><value>Rano ruszacie z tego samego miejsca.</value></data>
+  <data name="NotifyNightSoonTitle" xml:space="preserve"><value>Za 30 minut przerwa nocna</value></data>
+  <data name="NotifyStartedBody" xml:space="preserve"><value>Ruszajcie. Region, w którym stoicie, zaraz będzie czyjś.</value></data>
+  <data name="PhaseOver" xml:space="preserve"><value>Koniec gry</value></data>
+  <data name="PresetCity" xml:space="preserve"><value>Miasto</value></data>
+  <data name="PresetExpedition" xml:space="preserve"><value>Wyprawa</value></data>
+  <data name="Problem_AlreadyClaimed" xml:space="preserve"><value>Ktoś był tu pierwszy.</value></data>
+  <data name="Problem_AlreadyTried" xml:space="preserve"><value>Mieliście już swoją próbę.</value></data>
+  <data name="Problem_Closed" xml:space="preserve"><value>Tego regionu nie da się już zmienić.</value></data>
+  <data name="Problem_GameOver" xml:space="preserve"><value>Gra już się skończyła.</value></data>
+  <data name="Problem_Night" xml:space="preserve"><value>Trwa przerwa nocna.</value></data>
+  <data name="Problem_NotClaimed" xml:space="preserve"><value>Najpierw trzeba zaklepać ten region.</value></data>
+  <data name="Problem_NotOpened" xml:space="preserve"><value>Najpierw otwórzcie zadanie.</value></data>
+  <data name="Problem_NotStarted" xml:space="preserve"><value>Gra jeszcze się nie zaczęła.</value></data>
+  <data name="Problem_OverBudget" xml:space="preserve"><value>Tyle nie zostało w budżecie.</value></data>
+  <data name="Problem_StartRegion" xml:space="preserve"><value>To region startu. Przez pierwszą dziesiątą część gry jest niczyj.</value></data>
+  <data name="Problem_TeammateWasFirst" xml:space="preserve"><value>Zrobił to już ktoś z waszej drużyny.</value></data>
+  <data name="Problem_UnknownRegion" xml:space="preserve"><value>Tego regionu nie ma w grze.</value></data>
+  <data name="ResultLineFormat" xml:space="preserve"><value>Regiony: {0} · plomby: {1} · {2}</value></data>
+  <data name="ResultNotStarted" xml:space="preserve"><value>Gra się nie zaczęła</value></data>
+  <data name="StatusClaimedFormat" xml:space="preserve"><value>{0}, można ukraść</value></data>
+  <data name="StatusFree" xml:space="preserve"><value>Wolny region</value></data>
+  <data name="StatusSealedFormat" xml:space="preserve"><value>{0}, zaplombowany</value></data>
+  <data name="StatusStuckFormat" xml:space="preserve"><value>{0}, nikt go już nie zmieni</value></data>
+  <data name="TeamDescription" xml:space="preserve"><value>Zaklepuje regiony i wykonuje w nich zadania. Obie drużyny widzą się na mapie.</value></data>
+  <data name="UndoneFormat" xml:space="preserve"><value>Ruch cofnięty: {0}</value></data>
+  <data name="UndoneOther" xml:space="preserve"><value>Ruch cofnięty</value></data>
+</root>

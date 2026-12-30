@@ -8,7 +8,7 @@ public class OverpassClientTests
 {
     private const string Answer = """{"version":0.6,"elements":[{"type":"node","id":7,"lat":52.1,"lon":21.1,"tags":{"name":"X"}}]}""";
 
-    private static readonly OverpassOptions Options = new()
+    private static OverpassOptions Options => new()
     {
         Endpoints = [new("https://first.test/api"), new("https://second.test/api")],
         UserAgent = "TransitGames-Test/1.0",
@@ -43,6 +43,17 @@ public class OverpassClientTests
 
         Assert.Equal(["first.test", "second.test"], handler.Requests.Select(r => r.Uri.Host));
         Assert.Single(response.Elements);
+    }
+
+    [Fact]
+    public async Task TheServerThatAnsweredIsAskedFirstNextTime()
+    {
+        var handler = new FakeHandler(r => r.RequestUri!.Host == "first.test" ? new HttpResponseMessage(HttpStatusCode.GatewayTimeout) : Json(Answer));
+        var options = Options;
+        await new OverpassClient(new HttpClient(handler), options).QueryAsync("q");
+        await new OverpassClient(new HttpClient(handler), options).QueryAsync("q");
+
+        Assert.Equal(["first.test", "second.test", "second.test"], handler.Requests.Select(r => r.Uri.Host));
     }
 
     [Fact]

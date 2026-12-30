@@ -1,3 +1,4 @@
+using TransitGames.Core.Games;
 using TransitGames.Core.Geography;
 using TransitGames.Core.Stations;
 using TransitGames.Games.StationControl.Challenges;

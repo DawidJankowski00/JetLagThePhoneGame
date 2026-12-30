@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="EventStarted" xml:space="preserve"><value>The game starts</value></data>
+  <data name="GameDescription" xml:space="preserve"><value>Whoever enters a region first has dibs on it. It is safe only after the challenge in it is done; until then it can be stolen. The team with more regions wins.</value></data>
+  <data name="GameName" xml:space="preserve"><value>Dibs</value></data>
+  <data name="HeadlineByArea" xml:space="preserve"><value>(by area)</value></data>
+  <data name="HeadlineDrawFormat" xml:space="preserve"><value>Draw {0} : {0}</value></data>
+  <data name="HeadlineEvenFormat" xml:space="preserve"><value>Even, {0} : {0}</value></data>
+  <data name="HeadlineLeadsFormat" xml:space="preserve"><value>{0} lead {1} : {2}</value></data>
+  <data name="HeadlineWonFormat" xml:space="preserve"><value>{0} win {1} : {2}</value></data>
+  <data name="LogClaimedFormat" xml:space="preserve"><value>{0} claim {1}</value></data>
+  <data name="LogClockFormat" xml:space="preserve"><value>{0}, the clock runs: {1}</value></data>
+  <data name="LogCorrectedFormat" xml:space="preserve"><value>Correction by the host: {0}</value></data>
+  <data name="LogFailedFormat" xml:space="preserve"><value>{0} failed the challenge of {1}</value></data>
+  <data name="LogOpenedFormat" xml:space="preserve"><value>{0} open the challenge of {1}</value></data>
+  <data name="LogSealedFormat" xml:space="preserve"><value>{0} seal {1}</value></data>
+  <data name="LogSpentFormat" xml:space="preserve"><value>{0} spent {1} {2}</value></data>
+  <data name="LogStolenFormat" xml:space="preserve"><value>{0} steal and seal {1}</value></data>
+  <data name="NoGps" xml:space="preserve"><value>no GPS</value></data>
+  <data name="NotifyChallengeTime" xml:space="preserve"><value>2 minutes left for the challenge.</value></data>
+  <data name="NotifyClaimedBody" xml:space="preserve"><value>It is yours. Its challenge is waiting; until it is done the region can be stolen.</value></data>
+  <data name="NotifyEndBody" xml:space="preserve"><value>See the results.</value></data>
+  <data name="NotifyEndSoonBody" xml:space="preserve"><value>Only regions won before the end count.</value></data>
+  <data name="NotifyEndSoonTitle" xml:space="preserve"><value>30 minutes left</value></data>
+  <data name="NotifyNightEndBody" xml:space="preserve"><value>The night break is over.</value></data>
+  <data name="NotifyNightEndTitle" xml:space="preserve"><value>The game goes on</value></data>
+  <data name="NotifyNightSoonBody" xml:space="preserve"><value>In the morning you go on from the same place.</value></data>
+  <data name="NotifyNightSoonTitle" xml:space="preserve"><value>Night break in 30 minutes</value></data>
+  <data name="NotifyStartedBody" xml:space="preserve"><value>Off you go. The region you stand in will soon be somebody's.</value></data>
+  <data name="PhaseOver" xml:space="preserve"><value>Game over</value></data>
+  <data name="PresetCity" xml:space="preserve"><value>City</value></data>
+  <data name="PresetExpedition" xml:space="preserve"><value>Expedition</value></data>
+  <data name="Problem_AlreadyClaimed" xml:space="preserve"><value>Somebody was here first.</value></data>
+  <data name="Problem_AlreadyTried" xml:space="preserve"><value>You have had your try.</value></data>
+  <data name="Problem_Closed" xml:space="preserve"><value>This region cannot be changed any more.</value></data>
+  <data name="Problem_GameOver" xml:space="preserve"><value>The game is over.</value></data>
+  <data name="Problem_Night" xml:space="preserve"><value>It is the night break.</value></data>
+  <data name="Problem_NotClaimed" xml:space="preserve"><value>This region has to be claimed first.</value></data>
+  <data name="Problem_NotOpened" xml:space="preserve"><value>Open the challenge first.</value></data>
+  <data name="Problem_NotStarted" xml:space="preserve"><value>The game has not started yet.</value></data>
+  <data name="Problem_OverBudget" xml:space="preserve"><value>There is not that much left in the budget.</value></data>
+  <data name="Problem_StartRegion" xml:space="preserve"><value>This is where you all started. For the first tenth of the game it is nobody's.</value></data>
+  <data name="Problem_TeammateWasFirst" xml:space="preserve"><value>Somebody of your team has already done it.</value></data>
+  <data name="Problem_UnknownRegion" xml:space="preserve"><value>This region is not in the game.</value></data>
+  <data name="ResultLineFormat" xml:space="preserve"><value>Regions: {0} · seals: {1} · {2}</value></data>
+  <data name="ResultNotStarted" xml:space="preserve"><value>The game did not start</value></data>
+  <data name="StatusClaimedFormat" xml:space="preserve"><value>{0}, can be stolen</value></data>
+  <data name="StatusFree" xml:space="preserve"><value>Free region</value></data>
+  <data name="StatusSealedFormat" xml:space="preserve"><value>{0}, sealed</value></data>
+  <data name="StatusStuckFormat" xml:space="preserve"><value>{0}, nobody can change it now</value></data>
+  <data name="TeamDescription" xml:space="preserve"><value>Claims regions and does their challenges. Both teams see each other on the map.</value></data>
+  <data name="UndoneFormat" xml:space="preserve"><value>Move undone: {0}</value></data>
+  <data name="UndoneOther" xml:space="preserve"><value>Move undone</value></data>
+</root>

@@ -232,8 +232,6 @@ Największa przewaga: {3}</value></data>
   <data name="StopsWon" xml:space="preserve"><value>Jest bilet!</value></data>
   <data name="SwapQuestion" xml:space="preserve"><value>Obie drużyny się zgadzają? W zamian pojawi się inne zadanie.</value></data>
   <data name="TeamDescription" xml:space="preserve"><value>Zajmuje stacje i wykonuje zadania. Obie drużyny widzą się na mapie.</value></data>
-  <data name="TeamFirst" xml:space="preserve"><value>Bursztynowi</value></data>
-  <data name="TeamSecond" xml:space="preserve"><value>Turkusowi</value></data>
   <data name="TimeIsUp" xml:space="preserve"><value>Czas minął</value></data>
   <data name="TimeLimitFormat" xml:space="preserve"><value>Limit: {0}</value></data>
   <data name="TollQuestion" xml:space="preserve"><value>Przejedziecie, ale stacja zostaje u rywali, a wy zapłacicie im na minus. Jedziecie?</value></data>

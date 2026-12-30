@@ -6,4 +6,6 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="SessionFinished" xml:space="preserve"><value>Game over</value></data>
   <data name="SessionStarted" xml:space="preserve"><value>Game started</value></data>
+  <data name="TeamFirst" xml:space="preserve"><value>Amber</value></data>
+  <data name="TeamSecond" xml:space="preserve"><value>Teal</value></data>
 </root>

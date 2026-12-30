@@ -1,3 +1,4 @@
+using TransitGames.Core.Games;
 using System.Globalization;
 using TransitGames.Core.Geography;
 using TransitGames.Games.StationControl.Challenges;

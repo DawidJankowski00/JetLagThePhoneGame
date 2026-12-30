@@ -7,6 +7,7 @@ using TransitGames.Core.Geography;
 using TransitGames.Core.Timing;
 using TransitGames.Geo.Areas;
 using TransitGames.Geo.Overpass;
+using TransitGames.UI.Games;
 using TransitGames.UI.Resources;
 using TransitGames.UI.Services;
 
@@ -29,6 +30,7 @@ public sealed partial class AreaSetupViewModel : ObservableObject
     private readonly IDialogService _dialogs;
     private readonly INavigationService _navigation;
     private readonly IClock _clock;
+    private readonly GameUiRegistry _uiRegistry;
     private readonly ILogger<AreaSetupViewModel> _logger;
 
     public AreaSetupViewModel(
@@ -39,6 +41,7 @@ public sealed partial class AreaSetupViewModel : ObservableObject
         IDialogService dialogs,
         INavigationService navigation,
         IClock clock,
+        GameUiRegistry uiRegistry,
         ILogger<AreaSetupViewModel> logger)
     {
         _wizard = wizard;
@@ -48,6 +51,7 @@ public sealed partial class AreaSetupViewModel : ObservableObject
         _dialogs = dialogs;
         _navigation = navigation;
         _clock = clock;
+        _uiRegistry = uiRegistry;
         _logger = logger;
     }
 
@@ -178,17 +182,21 @@ public sealed partial class AreaSetupViewModel : ObservableObject
     [RelayCommand]
     private async Task UseSavedAsync()
     {
-        var saved = await _savedAreas.ListAsync();
+        // Areas a game brings along come first.
+        var ready = _uiRegistry.Get(_wizard.RequireModule().Id).ReadyAreas;
+        var saved = ready.Select(r => (Name: r.Key, Create: r.Value))
+            .Concat((await _savedAreas.ListAsync()).Select(s => (s.Definition.Name, Create: (Func<GameArea>)(() => GameArea.FromDefinition(s.Definition)))))
+            .ToList();
         if (saved.Count == 0)
         {
             await _dialogs.AlertAsync(UiStrings.AreaSaved, UiStrings.AreaNoSaved);
             return;
         }
 
-        var chosen = await _dialogs.ChooseAsync(UiStrings.AreaSaved, saved, s => s.Definition.Name);
-        if (chosen is not null)
+        var chosen = await _dialogs.ChooseAsync(UiStrings.AreaSaved, saved, s => s.Name);
+        if (chosen.Create is { } create)
         {
-            SetArea(GameArea.FromDefinition(chosen.Definition));
+            SetArea(create());
         }
     }
 
@@ -199,7 +207,7 @@ public sealed partial class AreaSetupViewModel : ObservableObject
     {
         _wizard.Area = Area;
         await _savedAreas.SaveAsync(Area!.Key, Area.ToDefinition(), _clock.UtcNow);
-        await _navigation.GoToAsync(Routes.NewGameStations);
+        await _navigation.GoToAsync(_uiRegistry.Get(_wizard.RequireModule().Id).UsesStations ? Routes.NewGameStations : Routes.NewGameSetup);
     }
 
     private async Task PickCityAtAsync(GeoPoint point)

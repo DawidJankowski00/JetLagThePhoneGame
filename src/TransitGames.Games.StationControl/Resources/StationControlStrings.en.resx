@@ -232,8 +232,6 @@ Biggest lead: {3}</value></data>
   <data name="StopsWon" xml:space="preserve"><value>The ticket is here!</value></data>
   <data name="SwapQuestion" xml:space="preserve"><value>Do both teams agree? Another challenge will take its place.</value></data>
   <data name="TeamDescription" xml:space="preserve"><value>Claims stations and does challenges. Both teams see each other on the map.</value></data>
-  <data name="TeamFirst" xml:space="preserve"><value>Amber</value></data>
-  <data name="TeamSecond" xml:space="preserve"><value>Teal</value></data>
   <data name="TimeIsUp" xml:space="preserve"><value>Time is up</value></data>
   <data name="TimeLimitFormat" xml:space="preserve"><value>Limit: {0}</value></data>
   <data name="TollQuestion" xml:space="preserve"><value>You pass, but the station stays with the rivals and you pay them on credit. Go?</value></data>

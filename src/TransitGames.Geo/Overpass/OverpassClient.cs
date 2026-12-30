@@ -26,6 +26,9 @@ public sealed class OverpassOptions
     public int Rounds { get; set; } = 2;
 
     public TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(4);
+
+    /// <summary>The one that answered last goes first: waiting for a dead server at every question would take minutes.</summary>
+    internal Uri? LastWorking { get; set; }
 }
 
 public interface IOverpassClient
@@ -69,7 +72,7 @@ public sealed class OverpassClient : IOverpassClient
     /// <summary>Tries every endpoint once; null when all failed with a retryable error (recorded in <paramref name="failures"/>).</summary>
     private async Task<OverpassResponse?> TryEndpointsAsync(string query, List<string> failures, CancellationToken cancellationToken)
     {
-        foreach (var endpoint in _options.Endpoints)
+        foreach (var endpoint in _options.Endpoints.OrderBy(e => e == _options.LastWorking ? 0 : 1).ToList())
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(_options.RequestTimeout);
@@ -103,6 +106,7 @@ public sealed class OverpassClient : IOverpassClient
                     continue;
                 }
 
+                _options.LastWorking = endpoint;
                 return result;
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)

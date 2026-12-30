@@ -58,7 +58,6 @@ public sealed class StationControlUiModule : GameUiModule<StationControlModule>
     protected override void RegisterUiServices(IServiceCollection services)
     {
         services.AddSingleton<StationControlController>();
-        services.AddSingleton<SoundBox>();
         services.AddTransient<GamePreparer>();
         services.AddTransient<StationControlViewModel>();
         services.AddTransient<StationControlResultsViewModel>();

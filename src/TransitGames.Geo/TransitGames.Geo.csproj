@@ -19,4 +19,9 @@
     <InternalsVisibleTo Include="TransitGames.Geo.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Countries of Europe from Natural Earth 1:50m (public domain, naturalearthdata.com), without overseas parts. -->
+    <EmbeddedResource Include="Regions\europe.json" LogicalName="europe.json" />
+  </ItemGroup>
+
 </Project>

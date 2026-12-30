@@ -23,6 +23,17 @@ namespace TransitGames.UI.Maps;
 public sealed record MapMarker(
     GeoPoint Point, string ColorKey, string? Label = null, double Scale = 0.5, string? Id = null, double? LabelMaxResolution = null, bool IsSign = false);
 
+/// <summary>How a region is painted; told apart without colours too.</summary>
+public enum RegionFill
+{
+    None,
+    Hatched,
+    Solid,
+}
+
+/// <param name="ColorKey">Outline and fill.</param>
+public sealed record RegionShape(Geometry Wgs84, string ColorKey, RegionFill Fill, double OutlineWidth = 2);
+
 /// <summary>
 /// Shared map layers for all games. Layers are plain Mapsui <see cref="MemoryLayer"/>s; update them with the
 /// <c>Set*</c> methods, which convert domain objects (WGS84) to map features.
@@ -50,6 +61,9 @@ public interface IMapLayerProvider
 
     /// <summary>One polyline per list; lists with fewer than two points are skipped.</summary>
     void SetLines(MemoryLayer layer, IEnumerable<IReadOnlyList<GeoPoint>> lines);
+
+    /// <summary>Regions of a game, each painted on its own.</summary>
+    void SetRegions(MemoryLayer layer, IEnumerable<RegionShape> regions);
 
     /// <summary>Markers with their own colour and an always visible label.</summary>
     void SetMarkers(MemoryLayer layer, IEnumerable<MapMarker> markers);
@@ -136,6 +150,26 @@ public sealed class MapLayerProvider : IMapLayerProvider
             .Select(l => new GeometryFeature(MapCoordinates.ToWorld(
                 GeometryFactories.Wgs84.CreateLineString(l.Select(p => new Coordinate(p.Longitude, p.Latitude)).ToArray()))))
             .ToList();
+        layer.DataHasChanged();
+    }
+
+    public void SetRegions(MemoryLayer layer, IEnumerable<RegionShape> regions)
+    {
+        layer.Features = regions.Select(r =>
+        {
+            var feature = new GeometryFeature(MapCoordinates.ToWorld(r.Wgs84));
+            feature.Styles.Add(new VectorStyle
+            {
+                Fill = r.Fill switch
+                {
+                    RegionFill.None => new Brush(MapPalette.Get(r.ColorKey, 0.06)),
+                    RegionFill.Hatched => new Brush(MapPalette.Get(r.ColorKey, 0.75)) { FillStyle = FillStyle.ForwardDiagonal },
+                    _ => new Brush(MapPalette.Get(r.ColorKey, 0.5)),
+                },
+                Outline = new Pen(MapPalette.Get(r.ColorKey), r.OutlineWidth),
+            });
+            return feature;
+        }).ToList();
         layer.DataHasChanged();
     }
 

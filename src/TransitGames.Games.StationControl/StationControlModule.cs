@@ -26,16 +26,15 @@ public sealed class StationControlModule : GameModule<StationControlSettings, St
 
     public override IReadOnlyList<GameRole> Roles =>
     [
-        new(Teams.First, StationControlStrings.TeamFirst, StationControlStrings.TeamDescription),
-        new(Teams.Second, StationControlStrings.TeamSecond, StationControlStrings.TeamDescription),
+        new(Teams.First, Teams.NameOf(Teams.First), StationControlStrings.TeamDescription),
+        new(Teams.Second, Teams.NameOf(Teams.Second), StationControlStrings.TeamDescription),
     ];
 
     /// <summary>
     /// Both teams see each other: guarding stations, racing to a challenge and bluffing all depend on it. In the other games
     /// sharing stays one-way.
     /// </summary>
-    public override LocationSharingPolicy LocationSharing { get; } =
-        new([new LocationSharingRule(Teams.First, Teams.Second), new LocationSharingRule(Teams.Second, Teams.First)]);
+    public override LocationSharingPolicy LocationSharing => Teams.SeeEachOther;
 
     protected override bool IsLocationShared(StationControlSession session, DateTimeOffset now) => session.SharesLocation(now);
 

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Plugin.Maui.Audio;
 
-namespace TransitGames.Games.StationControl.Maui.Services;
+namespace TransitGames.UI.Effects;
 
 public enum GameSound
 {
@@ -15,7 +15,7 @@ public enum GameSound
 /// <summary>Short sounds made of plain tones, computed here so that no recording is needed. Can be switched off.</summary>
 public sealed class SoundBox(IPreferences preferences, ILogger<SoundBox> logger)
 {
-    private const string EnabledKey = "stationcontrol.sounds";
+    private const string EnabledKey = "games.sounds";
     private const int Rate = 22050;
 
     private readonly Dictionary<GameSound, IAudioPlayer> _players = [];

@@ -76,7 +76,9 @@ public sealed partial class GameSetupViewModel : ObservableObject
         var module = _wizard.RequireModule();
         IsOnlineRequired = module.RequiresOnline;
         PlayOnline |= module.RequiresOnline;
-        Summary = string.Format(UiStrings.GameSetupSummaryFormat, module.DisplayName, _wizard.Role?.DisplayName, _wizard.Stations.Count);
+        Summary = _uiRegistry.Get(module.Id).UsesStations
+            ? string.Format(UiStrings.GameSetupSummaryFormat, module.DisplayName, _wizard.Role?.DisplayName, _wizard.Stations.Count)
+            : $"{module.DisplayName} · {_wizard.Role?.DisplayName} · {_wizard.RequireArea().Name}";
         var settings = _wizard.RequireSettings();
         settings.Area = _wizard.RequireArea().ToDefinition();
         settings.Stations = [.. _wizard.Stations];
@@ -90,7 +92,7 @@ public sealed partial class GameSetupViewModel : ObservableObject
     {
         var module = _wizard.RequireModule();
         var area = _wizard.RequireArea();
-        if (_wizard.Role is not { } role || _wizard.Stations.Count == 0)
+        if (_wizard.Role is not { } role || (_uiRegistry.Get(module.Id).UsesStations && _wizard.Stations.Count == 0))
         {
             await _dialogs.AlertAsync(UiStrings.Error, UiStrings.StationsNoneEnabled);
             return;

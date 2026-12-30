@@ -35,6 +35,7 @@ public static class UiServiceCollectionExtensions
         services.TryAddSingleton<ITextFilePicker, TextFilePicker>();
         services.TryAddSingleton<IMapLayerProvider>(
             _ => new MapLayerProvider(Path.Combine(FileSystem.CacheDirectory, "tiles", "osm")));
+        services.TryAddSingleton<Effects.SoundBox>();
         services.AddTransient<ActiveSessionViewModel>();
         return services;
     }

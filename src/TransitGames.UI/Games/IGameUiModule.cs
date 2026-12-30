@@ -19,6 +19,12 @@ public interface IGameUiModule
     /// <summary>Route of the main in-game screen for the given role.</summary>
     string GetGameRoute(string roleId);
 
+    /// <summary>The wizard lets the host choose stations; false for games played on something else (regions).</summary>
+    bool UsesStations { get; }
+
+    /// <summary>Areas ready to use that this game offers beside drawn and downloaded ones, by name.</summary>
+    IReadOnlyDictionary<string, Func<Geo.Areas.GameArea>> ReadyAreas { get; }
+
     /// <summary>
     /// Editor of the game's own settings, shown in the last step of the new-game wizard (it edits the given
     /// settings object in place; its area and stations are already set). Null when the game has nothing to configure.
@@ -48,6 +54,10 @@ public abstract class GameUiModule<TGameModule> : IGameUiModule
     public abstract IReadOnlyList<GameRoute> Routes { get; }
 
     public abstract string GetGameRoute(string roleId);
+
+    public virtual bool UsesStations => true;
+
+    public virtual IReadOnlyDictionary<string, Func<Geo.Areas.GameArea>> ReadyAreas { get; } = new Dictionary<string, Func<Geo.Areas.GameArea>>();
 
     public virtual View? CreateSettingsView(GameSettings settings, IServiceProvider services) => null;
 

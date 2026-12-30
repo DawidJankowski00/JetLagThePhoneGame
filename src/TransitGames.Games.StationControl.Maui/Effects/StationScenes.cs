@@ -1,18 +1,9 @@
 using System.Globalization;
+using TransitGames.Core.Games;
 using TransitGames.UI.Effects;
 using Font = Microsoft.Maui.Graphics.Font;
 
 namespace TransitGames.Games.StationControl.Maui.Effects;
-
-/// <summary>Colours of the teams in the effects; lighter than on the map, because the background is dark.</summary>
-public static class TeamColors
-{
-    public static readonly Color First = Color.FromArgb("#FFFFB74D");
-    public static readonly Color Second = Color.FromArgb("#FF4DD0C0");
-    public static readonly Color Dark = Color.FromArgb("#FF0B2A2A");
-
-    public static Color Of(string team) => team == Teams.First ? First : Second;
-}
 
 /// <summary>A row of signal lamps: how many chips more than the rival a team has at a station.</summary>
 public sealed class LampsDrawable : IDrawable
@@ -272,51 +263,6 @@ public sealed class StackDrawable : IDrawable
             canvas.FillColor = i % 2 == 0 ? Color : Color.WithLuminosity(0.75f);
             canvas.FillRoundedRectangle(area.Center.X - 30 + MathF.Sin(i * 1.7f) * 3, y, 60, Math.Max(2, each - 1), 3);
         }
-    }
-}
-
-/// <summary>A station clock whose face empties as the time runs out; the last minute is red.</summary>
-public sealed class ClockDrawable : IDrawable
-{
-    /// <summary>Time left as a share of the whole.</summary>
-    public double Left { get; set; } = 1;
-
-    public bool IsLastMinute { get; set; }
-
-    public void Draw(ICanvas canvas, RectF area)
-    {
-        var radius = Math.Min(area.Width, area.Height) / 2 - 3;
-        var center = area.Center;
-        var color = IsLastMinute ? Color.FromArgb("#FFD32F2F") : EffectColors.Challenge;
-        canvas.FillColor = EffectColors.Paper;
-        canvas.FillCircle(center, radius);
-        if (Left > 0)
-        {
-            var path = new PathF(center);
-            for (var i = 0; i <= 40; i++)
-            {
-                var angle = -Math.PI / 2 + 2 * Math.PI * Left * i / 40;
-                path.LineTo(center.X + (float)Math.Cos(angle) * radius * 0.8f, center.Y + (float)Math.Sin(angle) * radius * 0.8f);
-            }
-
-            path.Close();
-            canvas.FillColor = color.WithAlpha(0.35f);
-            canvas.FillPath(path);
-        }
-
-        canvas.StrokeColor = EffectColors.Ink;
-        canvas.StrokeSize = 1.5f;
-        for (var i = 0; i < 12; i++)
-        {
-            var (sin, cos) = MathF.SinCos(i * MathF.PI / 6);
-            canvas.DrawLine(center.X + cos * radius * 0.82f, center.Y + sin * radius * 0.82f, center.X + cos * radius * 0.95f, center.Y + sin * radius * 0.95f);
-        }
-
-        var hand = -MathF.PI / 2 + 2 * MathF.PI * (float)Left;
-        canvas.StrokeSize = 3;
-        canvas.StrokeColor = color;
-        canvas.DrawLine(center.X, center.Y, center.X + MathF.Cos(hand) * radius * 0.75f, center.Y + MathF.Sin(hand) * radius * 0.75f);
-        canvas.DrawCircle(center, radius);
     }
 }
 

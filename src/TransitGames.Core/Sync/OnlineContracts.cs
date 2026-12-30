@@ -6,7 +6,7 @@ namespace TransitGames.Core.Sync;
 /// <summary>Wire contract between the app and TransitGames.Server. Bump <see cref="Version"/> on breaking changes, also of a game's messages: all phones of a game must agree.</summary>
 public static class OnlineProtocol
 {
-    public const int Version = 7;
+    public const int Version = 8;
 
     public const string HubPath = "/hubs/game";
 

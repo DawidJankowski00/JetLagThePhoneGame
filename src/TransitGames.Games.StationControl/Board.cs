@@ -1,18 +1,9 @@
+using TransitGames.Core.Games;
 using TransitGames.Core.Stations;
 using TransitGames.Games.StationControl.Challenges;
 using TransitGames.Geo.Network;
 
 namespace TransitGames.Games.StationControl;
-
-public static class Teams
-{
-    public const string First = "team-1";
-    public const string Second = "team-2";
-
-    public static IReadOnlyList<string> All { get; } = [First, Second];
-
-    public static string Rival(string team) => team == First ? Second : First;
-}
 
 /// <summary>Who holds a station and with how many chips more than the rival.</summary>
 public sealed record StationHold(string Team, int Lead, DateTimeOffset Since);

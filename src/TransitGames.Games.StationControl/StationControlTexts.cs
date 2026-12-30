@@ -1,5 +1,6 @@
 using System.Globalization;
 using TransitGames.Core.Events;
+using TransitGames.Core.Games;
 using TransitGames.Core.Geography;
 using TransitGames.Games.StationControl.Challenges;
 using TransitGames.Games.StationControl.Resources;
@@ -9,7 +10,7 @@ namespace TransitGames.Games.StationControl;
 /// <summary>Localized texts built from game data.</summary>
 public static class StationControlTexts
 {
-    public static string Team(string team) => team == Teams.First ? StationControlStrings.TeamFirst : StationControlStrings.TeamSecond;
+    public static string Team(string team) => Teams.NameOf(team);
 
     public static string Chips(int amount) => string.Format(StationControlStrings.ChipsFormat, amount);
 

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TransitGames.Games.StationControl.Maui.ViewModels"
              xmlns:controls="clr-namespace:TransitGames.UI.Controls;assembly=TransitGames.UI"
+             xmlns:core="clr-namespace:TransitGames.Core.Resources;assembly=TransitGames.Core"
              xmlns:panel="clr-namespace:TransitGames.UI.ViewModels;assembly=TransitGames.UI"
              xmlns:res="clr-namespace:TransitGames.Games.StationControl.Resources;assembly=TransitGames.Games.StationControl"
              x:Class="TransitGames.Games.StationControl.Maui.Pages.StationControlPage"
@@ -27,7 +28,7 @@
             <Grid BackgroundColor="{StaticResource MapTeam1}" Padding="12,4" ColumnDefinitions="Auto,*" ColumnSpacing="8">
                 <Label Text="{Binding FirstScore}" FontSize="26" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                    <Label Text="{x:Static res:StationControlStrings.TeamFirst}" FontSize="12" TextColor="White" LineBreakMode="TailTruncation" />
+                    <Label Text="{x:Static core:CoreStrings.TeamFirst}" FontSize="12" TextColor="White" LineBreakMode="TailTruncation" />
                     <Label Text="{Binding FirstChips}" FontSize="14" FontAttributes="Bold" TextColor="White" />
                 </VerticalStackLayout>
             </Grid>
@@ -35,7 +36,7 @@
                    VerticalOptions="Center" HorizontalTextAlignment="Center" />
             <Grid Grid.Column="2" BackgroundColor="{StaticResource MapTeam2}" Padding="12,4" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                 <VerticalStackLayout VerticalOptions="Center">
-                    <Label Text="{x:Static res:StationControlStrings.TeamSecond}" FontSize="12" TextColor="White" HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
+                    <Label Text="{x:Static core:CoreStrings.TeamSecond}" FontSize="12" TextColor="White" HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
                     <Label Text="{Binding SecondChips}" FontSize="14" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="End" />
                 </VerticalStackLayout>
                 <Label Grid.Column="1" Text="{Binding SecondScore}" FontSize="26" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
