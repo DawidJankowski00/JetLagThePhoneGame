@@ -33,9 +33,9 @@ public class ToolAndSiteTests
     {
         var settings = new StationControlSettings { Stations = [.. Enumerable.Range(0, 60).Select(Table.Station)] };
         var deck = ChallengeDeck.BuiltIn;
-        Assert.Equal(12, settings.EffectiveStartingChips);
-        Assert.Equal(5, settings.BaseReward(deck.First(c => c.Id == "last-train")));
-        Assert.Equal(25, settings.BaseReward(deck.First(c => c.Id == "terminus")));
+        Assert.Equal(20, settings.EffectiveStartingChips);
+        Assert.Equal(8, settings.BaseReward(deck.First(c => c.Id == "last-train")));
+        Assert.Equal(40, settings.BaseReward(deck.First(c => c.Id == "terminus")));
         Assert.Equal(45, settings.BaseReward(deck.First(c => c.Kind == ChallengeKind.Multiplier)));
 
         settings.ApplyPreset(StationControlPreset.Expedition);
@@ -50,7 +50,7 @@ public class ToolAndSiteTests
         {
             var sites = ChallengeSiteBuilder.Build(ChallengeDeck.BuiltIn, Stations, Network, Stations, places, new Random(seed));
             var kinds = ChallengeDeck.BuiltIn.ToDictionary(c => c.Id, c => c.Kind);
-            Assert.Equal(60, sites.Count);
+            Assert.Equal(90, sites.Count);
             Assert.All(sites.Take(3), s => Assert.Equal(ChallengeKind.Fixed, kinds[s.CardId]));
             Assert.Contains("bakery", sites.First(s => s.CardId == "bakery").Place);
             Assert.All(sites.Where(s => s.CardId == "terminus"), s => Assert.Contains(s.StationId, new[] { "S0", "S29" }));

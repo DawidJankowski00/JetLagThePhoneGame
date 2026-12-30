@@ -49,6 +49,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TransitGames.Games.StationC
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TransitGames.Games.StationControl.Tests", "tests\TransitGames.Games.StationControl.Tests\TransitGames.Games.StationControl.Tests.csproj", "{F8B0951A-7A19-41BC-9210-23426523A017}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StationControlSim", "tools\StationControlSim\StationControlSim.csproj", "{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -299,6 +301,18 @@ Global
 		{F8B0951A-7A19-41BC-9210-23426523A017}.Release|x64.Build.0 = Release|Any CPU
 		{F8B0951A-7A19-41BC-9210-23426523A017}.Release|x86.ActiveCfg = Release|Any CPU
 		{F8B0951A-7A19-41BC-9210-23426523A017}.Release|x86.Build.0 = Release|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Debug|x64.Build.0 = Debug|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Debug|x86.Build.0 = Debug|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Release|x64.ActiveCfg = Release|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Release|x64.Build.0 = Release|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Release|x86.ActiveCfg = Release|Any CPU
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -324,5 +338,6 @@ Global
 		{834E9BCF-296C-4589-8BB5-2928D019789E} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 		{5141CDC6-8AAA-492B-9184-BCCD4D3ED593} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{F8B0951A-7A19-41BC-9210-23426523A017} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{3D2EAAFC-1E30-4D9F-AFE5-6A721C6479B5} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 	EndGlobalSection
 EndGlobal

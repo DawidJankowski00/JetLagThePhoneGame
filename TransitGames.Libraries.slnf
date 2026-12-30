@@ -17,7 +17,8 @@
       "src\\TransitGames.Sync\\TransitGames.Sync.csproj",
       "src\\TransitGames.Server\\TransitGames.Server.csproj",
       "tests\\TransitGames.Sync.Tests\\TransitGames.Sync.Tests.csproj",
-      "tools\\HideAndSeekSim\\HideAndSeekSim.csproj"
+      "tools\\HideAndSeekSim\\HideAndSeekSim.csproj",
+      "tools\\StationControlSim\\StationControlSim.csproj"
     ]
   }
 }

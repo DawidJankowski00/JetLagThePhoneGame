@@ -47,7 +47,7 @@ public static class ChallengeSiteBuilder
     public const int MaxSearchedStations = 60;
 
     /// <summary>The deck is laid out this many times, at other places, so a long game does not run out of challenges.</summary>
-    private const int Rounds = 2;
+    private const int Rounds = 3;
 
     /// <summary>Stations to look around: drawn, but no two close to each other while others are left.</summary>
     public static IReadOnlyList<Station> StationsToSearch(IReadOnlyList<Station> stations, Random random) =>

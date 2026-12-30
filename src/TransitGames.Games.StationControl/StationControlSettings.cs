@@ -22,8 +22,11 @@ public sealed class StationControlSettings : GameSettings
     /// <summary>Challenges on the map at the start.</summary>
     public const int FirstChallenges = 3;
 
-    /// <summary>The rewards of the deck are written for a network of this size.</summary>
-    private const int DeckStations = 243;
+    /// <summary>
+    /// A game in a city pays the full rewards of the deck with this many stations. Fewer chips leave the teams stuck for a
+    /// quarter of the game (tools/StationControlSim).
+    /// </summary>
+    private const int FullRewardStations = 150;
 
     private NightBreak? _clock;
     private NetworkGraph? _network;
@@ -74,11 +77,11 @@ public sealed class StationControlSettings : GameSettings
 
     [JsonIgnore]
     public int EffectiveStartingChips => StartingChips
-        ?? (Preset == StationControlPreset.Expedition ? 50 : Math.Max(10, (int)Math.Round(Stations.Count / 5.0)));
+        ?? (Preset == StationControlPreset.Expedition ? 50 : Math.Max(10, (int)Math.Round(Stations.Count / 3.0)));
 
     [JsonIgnore]
     public int EffectiveRewardPercent => RewardPercent
-        ?? (Preset == StationControlPreset.Expedition ? 100 : Math.Clamp((int)Math.Round(100.0 * Stations.Count / DeckStations), 10, 100));
+        ?? (Preset == StationControlPreset.Expedition ? 100 : Math.Clamp((int)Math.Round(100.0 * Stations.Count / FullRewardStations), 10, 100));
 
     /// <summary>Counts playing time (skips the nights). Do not change the settings after the first use.</summary>
     [JsonIgnore]
