@@ -289,9 +289,10 @@ public sealed partial class HideAndSeekGameViewModel : ObservableObject
         // the map keeps as much of the screen as possible.
         var actions = BuildActions(session, phase, now);
         actions.Add(new(HideAndSeekStrings.ButtonLeave, Header.LeaveCommand));
-        if (phase == HideAndSeekPhase.GameOver || phase == HideAndSeekPhase.Setup && session.IsHost)
+        if (phase == HideAndSeekPhase.GameOver || phase == HideAndSeekPhase.Setup && (session.IsHost || _game.Peers.Count(p => p.IsConnected) <= 1))
         {
             // "End game" closes the game on every phone. While it is played only the host may end it, and with a result.
+            // A guest left alone in a game that never started can get rid of it.
             actions.Add(new(HideAndSeekStrings.ButtonFinish, Header.FinishCommand));
         }
 
