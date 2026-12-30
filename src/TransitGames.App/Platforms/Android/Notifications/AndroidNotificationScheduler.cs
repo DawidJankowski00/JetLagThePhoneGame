@@ -3,6 +3,7 @@ using Android.Content;
 using AndroidX.Core.App;
 using TransitGames.UI.Notifications;
 using TransitGames.UI.Resources;
+using TransitGames.UI.Services;
 
 namespace TransitGames.App.Notifications;
 
@@ -26,13 +27,7 @@ public sealed class AndroidNotificationScheduler : INotificationScheduler
             return NotificationManagerCompat.From(Platform.AppContext)!.AreNotificationsEnabled();
         }
 
-        var status = await Permissions.CheckStatusAsync<Permissions.PostNotifications>();
-        if (status != PermissionStatus.Granted)
-        {
-            status = await MainThread.InvokeOnMainThreadAsync(Permissions.RequestAsync<Permissions.PostNotifications>);
-        }
-
-        return status == PermissionStatus.Granted;
+        return await PermissionRequests.EnsureAsync<Permissions.PostNotifications>() == PermissionStatus.Granted;
     }
 
     public void Show(string id, string title, string body) => Post(Platform.AppContext, id, title, body);

@@ -9,7 +9,7 @@ public static class LocationPermissions
     /// </summary>
     public static Task EnsureTrackingAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
     {
-        if (await RequestAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
+        if (await PermissionRequests.EnsureAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
         {
             throw new PermissionException("Location permission was denied.");
         }
@@ -17,14 +17,7 @@ public static class LocationPermissions
         if (DeviceInfo.Platform == DevicePlatform.Android && OperatingSystem.IsAndroidVersionAtLeast(33))
         {
             // Optional: without it the foreground service still runs, only its notification is hidden.
-            await RequestAsync<Permissions.PostNotifications>();
+            await PermissionRequests.EnsureAsync<Permissions.PostNotifications>();
         }
     });
-
-    private static async Task<PermissionStatus> RequestAsync<T>()
-        where T : Permissions.BasePermission, new()
-    {
-        var status = await Permissions.CheckStatusAsync<T>();
-        return status == PermissionStatus.Granted ? status : await Permissions.RequestAsync<T>();
-    }
 }

@@ -213,7 +213,7 @@ public sealed partial class ActiveSessionViewModel : ObservableObject
 
     private string SharingNow() => _online.IsSharingPaused ? UiStrings.OnlineSharingPaused : DescribeSharing(_online.Sharing);
 
-    private static string DescribeSharing(LocationShareInfo sharing)
+    private string DescribeSharing(LocationShareInfo sharing)
     {
         if (!sharing.IsShared)
         {
@@ -228,7 +228,7 @@ public sealed partial class ActiveSessionViewModel : ObservableObject
             interval = string.Format(UiStrings.OnlineSharingLastFormat, interval, last.ToLocalTime());
         }
 
-        return string.Format(UiStrings.OnlineSharingFormat, string.Join(", ", sharing.ViewerRoleNames), interval);
+        return string.Format(UiStrings.OnlineSharingFormat, string.Join(", ", sharing.ViewerRoleIds.Select(_online.RoleName)), interval);
     }
 
     private static string Age(TimeSpan age) =>

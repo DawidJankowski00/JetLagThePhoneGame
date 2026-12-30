@@ -25,14 +25,7 @@ public sealed class DeviceLocationService : IDeviceLocationService
     {
         try
         {
-            var status = await MainThread.InvokeOnMainThreadAsync(async () =>
-            {
-                var current = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-                return current == PermissionStatus.Granted
-                    ? current
-                    : await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-            });
-            if (status != PermissionStatus.Granted)
+            if (await PermissionRequests.EnsureAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
             {
                 return null;
             }

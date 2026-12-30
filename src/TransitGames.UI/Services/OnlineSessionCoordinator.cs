@@ -17,7 +17,7 @@ public sealed record RemotePlayer(Guid DeviceId, string Name, string RoleId, Geo
 public sealed record RemoteLocationNews(Guid SessionId, string SenderRoleId, string LocalRoleId);
 
 /// <summary>What the local role reveals about its position: to whom, how often, and when it last did.</summary>
-public sealed record LocationShareInfo(bool IsShared, IReadOnlyList<string> ViewerRoleNames, TimeSpan Interval, DateTimeOffset? LastSharedAt)
+public sealed record LocationShareInfo(bool IsShared, IReadOnlyList<string> ViewerRoleIds, TimeSpan Interval, DateTimeOffset? LastSharedAt)
 {
     public static LocationShareInfo Private { get; } = new(false, [], TimeSpan.Zero, null);
 }
@@ -207,7 +207,7 @@ public sealed class OnlineSessionCoordinator
         return policy.IsShared(roleId)
             ? new LocationShareInfo(
                 true,
-                policy.ViewersOf(roleId).Select(RoleName).ToList(),
+                policy.ViewersOf(roleId).ToList(),
                 module.GetLocationShareInterval(settings),
                 null)
             : LocationShareInfo.Private;

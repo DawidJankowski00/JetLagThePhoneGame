@@ -358,6 +358,17 @@ Przejrzane wszystkie teksty: bez braków w żadnym z języków.
 Samo ukrycie trwa tyle, co w zwykłym trybie; dłuższy wynik biorą premie. W pierwowzorze premie dały około 3 godzin, tak jak tutaj.
 
 **Znalezione i poprawione przy testach:** karta i zakłócenie z tabeli kostek o tym samym identyfikatorze zmieniały zwykły tryb;
-brak GPS był pokazywany jako brak pogody; mapa ukrywającego robiła się za niska.
+brak GPS był pokazywany jako brak pogody; mapa ukrywającego robiła się za niska; **na świeżo zainstalowanym telefonie gra nie pytała
+o lokalizację**, bo Android odrzucał prośbę wysłaną równocześnie z prośbą o powiadomienia (dotyczyło też Berka).
+
+**Zweryfikowano na telefonie** (Samsung, Android 13, bez dźwięku, symulowana pozycja, serwer z kodu, dwa boty): jako szukający —
+pogoda, termometr z „przejazdem”, zakłócenie z karty; jako ukrywający — losowe miejsce, wybór kart, limit ręki, odmowa,
+zmiana pytania z prawdziwymi danymi OpenStreetMap, zakłócenie za dwie karty, premie w wyniku; jako host — kreator, start, wynik; zmiana
+języka w trakcie gry, aktualizacja w trakcie gry i wznowienie; zwykły tryb z monetami i kostką.
+
+**Niesprawdzone na urządzeniu:** zdjęcie z aparatu w tym trybie (ta sama ścieżka co w zwykłym), karty „Mgła nad torami”, „Pociąg osobowy”,
+„Bilet łączony” i „Przesiadka” (testy jednostkowe), iPhone (kompilacja w CI), prawdziwa gra w terenie.
+
+- Testy: 338/338 (Core 57, Geo 66, Tracking 29, Sync 29, HideAndSeek 62, Tag 95).
 
 **Do zrobienia przy wdrożeniu:** przebudować kontener serwera (protokół 6) i zaktualizować aplikację na wszystkich telefonach.

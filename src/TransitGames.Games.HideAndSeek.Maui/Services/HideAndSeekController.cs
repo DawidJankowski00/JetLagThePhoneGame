@@ -27,6 +27,7 @@ namespace TransitGames.Games.HideAndSeek.Maui.Services;
 public sealed class HideAndSeekController
 {
     private static readonly TimeSpan FreshLocation = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan SwapPatience = TimeSpan.FromSeconds(20);
 
     private readonly GameSessionManager _sessions;
     private readonly IGameSyncService _sync;
@@ -366,8 +367,12 @@ public sealed class HideAndSeekController
         if (session.Settings.Deck.Find(held.CardId)?.Kind == CardKind.Swap && session.MostUrgentQuestion is { } open)
         {
             var options = session.SwapOptions(open);
+            var question = options[Random.Shared.Next(options.Count)];
             var spec = open.Spec;
-            swapped = await SpecAsync(session, area, options[Random.Shared.Next(options.Count)], spec.Seekers, spec.AltitudeMeters, null, spec.From);
+            var load = SpecAsync(session, area, question, spec.Seekers, spec.AltitudeMeters, null, spec.From);
+
+            // The hider's time is running: rather a question without a hint than minutes of waiting for map data.
+            swapped = await Task.WhenAny(load, Task.Delay(SwapPatience)) == load ? await load : new QuestionSpec(question.Id, spec.Seekers);
             if (session.MostUrgentQuestion?.Id != open.Id || session.CanPlay(held, Now) != PlayBlock.None)
             {
                 return false;

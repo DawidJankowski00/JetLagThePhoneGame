@@ -1,4 +1,5 @@
 using Plugin.Maui.Audio;
+using TransitGames.UI.Services;
 
 namespace TransitGames.Games.HideAndSeek.Maui.Media;
 
@@ -24,7 +25,7 @@ public sealed class SoundRecorder(IAudioManager audio)
     /// <summary>False when the microphone is not allowed or missing.</summary>
     public async Task<bool> StartAsync()
     {
-        if (await Permissions.RequestAsync<Permissions.Microphone>() != PermissionStatus.Granted)
+        if (await PermissionRequests.EnsureAsync<Permissions.Microphone>() != PermissionStatus.Granted)
         {
             return false;
         }
